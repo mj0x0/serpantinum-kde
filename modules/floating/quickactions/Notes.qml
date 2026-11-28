@@ -21,9 +21,11 @@ Item {
     property string safeActiveEdge: typeof activeEdge !== "undefined" ? activeEdge : "left"
 
     property bool stateLoaded: false
+    // In the list the arrows and Return drive the cursor, so the host must release them.
     property var interceptedShortcuts: isEditing
         ? ["Return", "Enter", "Left", "Right", "Up", "Down", "Escape"]
-        : (selectedCount > 0 ? ["Escape"] : [])
+        : (selectedCount > 0 ? ["Up", "Down", "Return", "Enter", "Escape"]
+                             : ["Up", "Down", "Return", "Enter"])
     readonly property bool hasInputFocus: (typeof nameInput !== "undefined" && nameInput.hasFocus) || (typeof contentInput !== "undefined" && contentInput.hasFocus)
 
     // Off-screen tabs must not answer keys: the host keeps Escape while collapsed, and two
@@ -58,6 +60,50 @@ Item {
             root.persistCurrentNote();
             root.createNewNote();
         }
+    }
+
+    Shortcut {
+        enabled: root.shortcutsLive && !root.isEditing
+        sequence: "Down"
+        onActivated: root.moveCursor(1)
+    }
+
+    Shortcut {
+        enabled: root.shortcutsLive && !root.isEditing
+        sequence: "Up"
+        onActivated: root.moveCursor(-1)
+    }
+
+    Shortcut {
+        enabled: root.shortcutsLive && !root.isEditing && root.cursorNote() !== null
+        sequence: "Return"
+        onActivated: root.openNote(root.cursorNote())
+    }
+
+    Shortcut {
+        enabled: root.shortcutsLive && !root.isEditing && root.cursorNote() !== null
+        sequence: "Enter"
+        onActivated: root.openNote(root.cursorNote())
+    }
+
+    Shortcut {
+        enabled: root.shortcutsLive && !root.isEditing && root.cursorNote() !== null
+        sequence: "Space"
+        onActivated: root.toggleSelection(root.cursorNote().id)
+    }
+
+    // Tab only ever reaches a Shortcut from the single-line title; the content field
+    // swallows it, so Ctrl+Tab is the one that works in both directions.
+    Shortcut {
+        enabled: root.shortcutsLive && root.isEditing && !root.isMarkdownPreview && nameInput.hasFocus
+        sequence: "Tab"
+        onActivated: contentInput.forceInputFocus()
+    }
+
+    Shortcut {
+        enabled: root.shortcutsLive && root.isEditing && !root.isMarkdownPreview
+        sequence: "Ctrl+Tab"
+        onActivated: root.focusOtherField()
     }
 
     Shortcut {
@@ -339,6 +385,30 @@ Item {
 
     // Dragged past full travel leaves it already 0, so assigning it emits no change
     // signal and onExpandProgressChanged never clears the editing state.
+    // Keyboard cursor through the list; -1 until an arrow moves it.
+    property int cursorIndex: -1
+    onShortcutsLiveChanged: if (!root.shortcutsLive) root.cursorIndex = -1
+
+    function cursorNote() {
+        let l = root.displayNotesList;
+        return (root.cursorIndex >= 0 && root.cursorIndex < l.length) ? l[root.cursorIndex] : null;
+    }
+
+    function moveCursor(delta) {
+        let n = root.displayNotesList.length;
+        if (n === 0) { root.cursorIndex = -1; return; }
+        root.cursorIndex = root.cursorIndex < 0
+            ? (delta > 0 ? 0 : n - 1)
+            : Math.max(0, Math.min(n - 1, root.cursorIndex + delta));
+        if (typeof notesListView !== "undefined")
+            notesListView.positionViewAtIndex(root.cursorIndex, ListView.Contain);
+    }
+
+    function focusOtherField() {
+        if (contentInput.hasFocus) nameInput.forceInputFocus();
+        else contentInput.forceInputFocus();
+    }
+
     function collapseEditor() {
         if (root.expandProgress <= 0.001) {
             root.isEditing = false;
@@ -580,6 +650,7 @@ Item {
                         width: notesListView.width
 
                         readonly property bool isSelected: root && modelData ? root.isSelected(modelData.id) : false
+                        readonly property bool isCursor: root.cursorIndex === index
                         readonly property bool isTargetNote: root.editingNoteId === modelData.id
                         property real relativeUpdateTracker: root.currentTimeTicker
 
@@ -600,6 +671,8 @@ Item {
                             }
                             color: legacyColor
                             clip: true
+                            border.width: noteDelegateWrapper.isCursor ? 1 : 0
+                            border.color: root.cMauve
 
                             Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
 

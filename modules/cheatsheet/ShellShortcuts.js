@@ -1,7 +1,7 @@
 .pragma library
 
 // Tripwire: repo-wide `grep -rn 'Shortcut {' --include='*.qml' .` when this was written.
-var declarationCount = 138;
+var declarationCount = 145;
 
 // "a/b" inside a chord is one key family, rendered as a single chip: "Up/Down", "Shift + 1/2/3".
 var groups = [
@@ -119,6 +119,11 @@ var groups = [
     {
         name: "Notes tab",
         items: [
+            { chords: ["Up/Down"], label: "Move through the list", condition: "While no note is open" },
+            { chords: ["Return", "Enter"], label: "Open the note under the cursor", condition: "While no note is open — toggles its selection instead when notes are already selected" },
+            { chords: ["Space"], label: "Select or deselect", condition: "The note under the cursor, while no note is open" },
+            { chords: ["Tab"], label: "Title to content", condition: "While the title field has focus — the content field swallows Tab, so it only goes one way" },
+            { chords: ["Ctrl + Tab"], label: "Swap title and content", condition: "While editing a note" },
             { chords: ["Ctrl + N"], label: "New note", condition: "Saves the open note first" },
             { chords: ["Ctrl + S"], label: "Save, keep editing", condition: "While editing a note" },
             { chords: ["Ctrl + Return", "Ctrl + Enter"], label: "Save and close", condition: "While editing a note" },
