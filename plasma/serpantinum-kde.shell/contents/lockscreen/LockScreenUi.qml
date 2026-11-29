@@ -232,6 +232,8 @@ Item {
             lockScreenUi.handleMessage(i18ndc("plasma_shell_org.kde.plasma.desktop", "@info:status", "Unlocking failed"));
             lockScreenUi.awaitingAuth = false;
             lockScreenUi.failed = true;
+            // Clear now, not when the grace ends: the retype can happen during it.
+            root.clearPassword();
             passwordPill.shake();
             graceLockTimer.restart();
             notificationRemoveTimer.restart();
@@ -267,7 +269,8 @@ Item {
     Timer { id: notificationRemoveTimer; interval: 3000; onTriggered: root.notification = "" }
     Timer {
         id: graceLockTimer
-        interval: 3000
+        // KDE ships 3000; this is the only client-side rate limit, PAM has its own underneath.
+        interval: 1000
         onTriggered: {
             root.clearPassword();
             authenticator.startAuthenticating();
