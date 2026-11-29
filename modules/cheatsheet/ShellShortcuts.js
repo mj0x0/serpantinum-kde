@@ -104,7 +104,7 @@ var groups = [
             { chords: ["Up"], label: "One tab up the rail", condition: "While the sidebar is docked to the left or right edge, unless the open tab has claimed Up" },
             { chords: ["Down"], label: "One tab down the rail", condition: "While the sidebar is docked to the left or right edge, unless the open tab has claimed Down" },
             { chords: ["Escape"], label: "Collapse, then hide", condition: "While the sidebar is showing and unpinned, unless the open tab has claimed Escape" },
-            { chords: ["Ctrl + Shift + P"], label: "Pin or unpin the panel", condition: "While the sidebar is showing — works while typing, unlike the plain keys" }
+            { chords: ["Ctrl + Shift + P"], label: "Pin or unpin the panel", condition: "While the sidebar is expanded — a pinned panel deliberately takes no keyboard unless hovered, so unpinning needs the pointer over it" }
         ]
     },
     {

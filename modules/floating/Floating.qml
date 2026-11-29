@@ -684,7 +684,9 @@ Variants {
             }
 
             function showSidebar(edge, pos) {
-                if (isPinned) return;
+                // Pinned only blocks re-showing a panel already up; refusing while hidden
+                // left isSidebarVisible stuck false, so toggle() could never hide it again.
+                if (isPinned && isSidebarVisible) return;
 
                 if (activeEdge !== edge) {
                     if (isSidebarVisible || isExpanded || edgeTransitionTimer.running) {
