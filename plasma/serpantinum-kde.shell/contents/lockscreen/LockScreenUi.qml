@@ -270,7 +270,7 @@ Item {
     Timer {
         id: graceLockTimer
         // KDE ships 3000; this is the only client-side rate limit, PAM has its own underneath.
-        interval: 1000
+        interval: 3000
         onTriggered: {
             root.clearPassword();
             authenticator.startAuthenticating();
