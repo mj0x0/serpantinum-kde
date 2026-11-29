@@ -114,7 +114,10 @@ Item {
     property bool isUnlocking: false
     property bool wingsEverNeeded: false
     property bool failed: false
-    readonly property bool busy: authenticator.busy
+    // Scoped to our own submit: authenticator.busy alone can stay true after a failure,
+    // which left the spinner turning and the field looking dead for good.
+    property bool awaitingAuth: false
+    readonly property bool busy: authenticator.busy && awaitingAuth
     readonly property string statusText: failed ? "Access denied"
                                        : (busy ? "Authenticating..."
                                        : (passwordBox.text.length > 0 ? "Enter PIN" : "Locked"))
@@ -227,12 +230,14 @@ Item {
                 return;
             }
             lockScreenUi.handleMessage(i18ndc("plasma_shell_org.kde.plasma.desktop", "@info:status", "Unlocking failed"));
+            lockScreenUi.awaitingAuth = false;
             lockScreenUi.failed = true;
             passwordPill.shake();
             graceLockTimer.restart();
             notificationRemoveTimer.restart();
         }
         function onSucceeded() {
+            lockScreenUi.awaitingAuth = false;
             lockScreenUi.failed = false;
             if (authenticator.hadPrompt) {
                 lockScreenUi.startUnlock();
@@ -266,6 +271,7 @@ Item {
         onTriggered: {
             root.clearPassword();
             authenticator.startAuthenticating();
+            lockScreenUi.awaitingAuth = false;
             lockScreenUi.failed = false;
         }
     }
@@ -479,9 +485,12 @@ Item {
                         Binding { target: PasswordSync; property: "password"; value: passwordBox.text }
 
                         function startLogin() {
-                            if (passwordBox.text.length === 0 || lockScreenUi.busy || lockScreenUi.isUnlocking) return;
+                            // Gate on the grace timer, never on authenticator.busy: busy is KDE's
+                            // and can stay true after a failure, which locks the field for good.
+                            if (passwordBox.text.length === 0 || graceLockTimer.running || lockScreenUi.isUnlocking) return;
                             const password = passwordBox.text;
                             lockScreenUi.failed = false;
+                            lockScreenUi.awaitingAuth = true;
                             authenticator.respond(password);
                         }
 
