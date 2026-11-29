@@ -223,20 +223,33 @@ Item {
         }
     }
 
+    // PAM's verdict comes first, as loginFailedDelayStarted; `failed` only follows after PAM's own delay.
+    // Whichever arrives first shows the failure, once: nothing may clear the field under a retype.
+    function denyAttempt() {
+        if (!awaitingAuth) return;
+        awaitingAuth = false;
+        handleMessage(i18ndc("plasma_shell_org.kde.plasma.desktop", "@info:status", "Unlocking failed"));
+        failed = true;
+        root.clearPassword();
+        passwordPill.shake();
+        notificationRemoveTimer.restart();
+    }
+
     Connections {
         target: authenticator
+        function onLoginFailedDelayStarted(kind, source, uSecDelay) {
+            if (kind != 0) return;
+            lockScreenUi.denyAttempt();
+            pamDelayTimer.interval = Math.ceil(uSecDelay / 1000);
+            pamDelayTimer.restart();
+        }
         function onFailed(kind) {
             if (kind != 0) { // if this is coming from the noninteractive authenticators
                 return;
             }
-            lockScreenUi.handleMessage(i18ndc("plasma_shell_org.kde.plasma.desktop", "@info:status", "Unlocking failed"));
-            lockScreenUi.awaitingAuth = false;
-            lockScreenUi.failed = true;
-            // Clear now, not when the grace ends: the retype can happen during it.
-            root.clearPassword();
-            passwordPill.shake();
+            lockScreenUi.denyAttempt();
+            pamDelayTimer.stop();
             graceLockTimer.restart();
-            notificationRemoveTimer.restart();
         }
         function onSucceeded() {
             lockScreenUi.awaitingAuth = false;
@@ -267,12 +280,13 @@ Item {
     PW.KeyboardLayoutSwitcher { id: kbSwitcher; acceptedButtons: Qt.NoButton }
 
     Timer { id: notificationRemoveTimer; interval: 3000; onTriggered: root.notification = "" }
+    // Holds submission through PAM's delay; fires only if `failed` never follows the verdict.
+    Timer { id: pamDelayTimer; onTriggered: graceLockTimer.restart() }
     Timer {
         id: graceLockTimer
         // KDE ships 3000; this is the only client-side rate limit, PAM has its own underneath.
         interval: 3000
         onTriggered: {
-            root.clearPassword();
             authenticator.startAuthenticating();
             lockScreenUi.awaitingAuth = false;
             lockScreenUi.failed = false;
@@ -488,9 +502,9 @@ Item {
                         Binding { target: PasswordSync; property: "password"; value: passwordBox.text }
 
                         function startLogin() {
-                            // Gate on the grace timer, never on authenticator.busy: busy is KDE's
+                            // Gate on our own timers, never on authenticator.busy: busy is KDE's
                             // and can stay true after a failure, which locks the field for good.
-                            if (passwordBox.text.length === 0 || graceLockTimer.running || lockScreenUi.isUnlocking) return;
+                            if (passwordBox.text.length === 0 || pamDelayTimer.running || graceLockTimer.running || lockScreenUi.isUnlocking) return;
                             const password = passwordBox.text;
                             lockScreenUi.failed = false;
                             lockScreenUi.awaitingAuth = true;
