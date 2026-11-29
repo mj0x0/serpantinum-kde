@@ -651,7 +651,9 @@ Variants {
             }
 
             function showPeek(edge, pos) {
-                if (isPinned || isSidebarVisible || pendingMode === "sidebar") return;
+                // isSidebarVisible already covers "the panel is up"; also refusing while
+                // pinned left a hidden pinned panel with no pointer route back.
+                if (isSidebarVisible || pendingMode === "sidebar") return;
 
                 if (activeEdge !== edge) {
                     if (isPeekVisible || edgeTransitionTimer.running) {
