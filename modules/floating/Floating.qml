@@ -283,6 +283,8 @@ Variants {
             Shortcut { enabled: floatingWidget.isSidebarVisible && !floatingWidget.hasInputFocus && !floatingWidget.childIntercepts("Shift+Tab"); sequence: "Shift+Tab"; onActivated: { floatingWidget.activeIndex = (floatingWidget.activeIndex + (floatingWidget.tabCount - 1)) % floatingWidget.tabCount; floatingWidget.kickTimer(); } }
             Shortcut { enabled: floatingWidget.isSidebarVisible && !floatingWidget.childIntercepts("Return"); sequence: "Return"; onActivated: { floatingWidget.isExpanded = !floatingWidget.isExpanded; floatingWidget.kickTimer(); } }
             Shortcut { enabled: floatingWidget.isSidebarVisible && !floatingWidget.childIntercepts("Enter"); sequence: "Enter"; onActivated: { floatingWidget.isExpanded = !floatingWidget.isExpanded; floatingWidget.kickTimer(); } }
+            // kickTimer so unpinning by keyboard restarts auto-hide, as leaving the pin button does.
+            Shortcut { enabled: floatingWidget.isSidebarVisible && !floatingWidget.childIntercepts("Ctrl+Shift+P"); sequence: "Ctrl+Shift+P"; onActivated: { floatingWidget.isPinned = !floatingWidget.isPinned; floatingWidget.kickTimer(); } }
 
             // Instantiator, not Repeater: a Repeater silently drops non-Item delegates, and
             // Shortcut is a plain QtObject - which is why the digits did nothing.

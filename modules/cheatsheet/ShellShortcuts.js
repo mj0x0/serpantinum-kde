@@ -1,7 +1,7 @@
 .pragma library
 
 // Tripwire: repo-wide `grep -rn 'Shortcut {' --include='*.qml' .` when this was written.
-var declarationCount = 145;
+var declarationCount = 146;
 
 // "a/b" inside a chord is one key family, rendered as a single chip: "Up/Down", "Shift + 1/2/3".
 var groups = [
@@ -103,7 +103,8 @@ var groups = [
             { chords: ["Right"], label: "Forward along the rail", condition: "While the sidebar is docked to the bottom edge, unless the open tab has claimed Right" },
             { chords: ["Up"], label: "One tab up the rail", condition: "While the sidebar is docked to the left or right edge, unless the open tab has claimed Up" },
             { chords: ["Down"], label: "One tab down the rail", condition: "While the sidebar is docked to the left or right edge, unless the open tab has claimed Down" },
-            { chords: ["Escape"], label: "Collapse, then hide", condition: "While the sidebar is showing and unpinned, unless the open tab has claimed Escape" }
+            { chords: ["Escape"], label: "Collapse, then hide", condition: "While the sidebar is showing and unpinned, unless the open tab has claimed Escape" },
+            { chords: ["Ctrl + Shift + P"], label: "Pin or unpin the panel", condition: "While the sidebar is showing — works while typing, unlike the plain keys" }
         ]
     },
     {
