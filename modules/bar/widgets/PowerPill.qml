@@ -24,7 +24,7 @@ StatusWidget {
 
     active: shownHold
     stateAccent: power.accent
-    subWidth: powerRow.implicitWidth + barWindow.s(24)
+    subWidth: powerRow.implicitWidth + barWindow.s(power.count > 0 ? 24 : 12)
     hovered: powerMouse.containsMouse
 
     function reportPos() {
@@ -55,7 +55,7 @@ StatusWidget {
     Row {
         id: powerRow
         anchors.verticalCenter: parent.verticalCenter
-        x: power.vertical ? (parent.width - width) / 2 : barWindow.s(12)
+        x: (parent.width - width) / 2
         spacing: barWindow.s(6)
         Text {
             anchors.verticalCenter: parent.verticalCenter
