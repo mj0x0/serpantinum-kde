@@ -8,7 +8,7 @@ StatusWidget {
     id: awake
     stateAccent: Colors.palette.secondary60
     active: KeepAwakeState.active
-    subWidth: awakeRow.implicitWidth + barWindow.s(24)
+    subWidth: awakeRow.implicitWidth + barWindow.s(12)
     hovered: awakeMouse.containsMouse
 
     Rectangle {
@@ -25,7 +25,7 @@ StatusWidget {
     Row {
         id: awakeRow
         anchors.verticalCenter: parent.verticalCenter
-        x: awake.vertical ? (parent.width - width) / 2 : barWindow.s(12)
+        x: (parent.width - width) / 2
         spacing: barWindow.s(8)
         Text {
             anchors.verticalCenter: parent.verticalCenter
