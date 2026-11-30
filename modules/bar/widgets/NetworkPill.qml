@@ -1,4 +1,5 @@
 // WiFi / ethernet / VPN state; opens the network popup beneath itself.
+import "../../../services/settings"
 import "../../../services/audio"
 import "../../../services/network"
 import "../../network"
@@ -10,6 +11,7 @@ StatusWidget {
     id: net
     stateAccent: Colors.md3.primary
     subWidth: netRow.implicitWidth + barWindow.s(24)
+    readonly property bool showLabel: ShellSettings.value("bar.networkShowLabel", true) !== false
     hovered: netMouse.containsMouse
 
     function reportPos() {
@@ -53,7 +55,7 @@ StatusWidget {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: barWindow.showEthernet ? barWindow.ethStatus : ((barWindow.isWifiOn ? (barWindow.wifiSsid !== "" ? barWindow.wifiSsid : "On") : "Off"))
-            visible: !net.vertical && text !== ""
+            visible: !net.vertical && net.showLabel && text !== ""
             font.family: Fonts.ui; font.pixelSize: barWindow.s(13); font.weight: Font.Black
             color: barWindow.showEthernet ? (barWindow.ethStatus === "Connected" ? net.onColor : net.offText) : (barWindow.isWifiOn ? net.onColor : net.offText)
             width: Math.min(implicitWidth, barWindow.s(100)); elide: Text.ElideRight

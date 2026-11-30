@@ -17,4 +17,16 @@ BarModuleCard {
             onPicked: v => ShellSettings.setValue("bar.batStyle", v)
         }
     }
+
+    SettingsRow {
+        host: card.host
+        label: "Show percentage"
+        glyph: "\u{f03f0}"
+        desc: "Charge level beside the icon; off leaves the icon alone. Desktops never show it"
+        SettingsToggle {
+            host: card.host
+            checked: ShellSettings.value("bar.batShowPercent", true) !== false
+            onToggled: v => ShellSettings.setValue("bar.batShowPercent", v)
+        }
+    }
 }

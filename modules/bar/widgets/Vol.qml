@@ -1,4 +1,5 @@
 // Volume: click opens the audio popup, right-click mutes, wheel nudges 5%.
+import "../../../services/settings"
 import "../../volume"
 import "../../../services/audio"
 import "../../../services/theme"
@@ -8,6 +9,7 @@ StatusWidget {
     id: vol
     stateAccent: Colors.md3.tertiary
     subWidth: volRow.implicitWidth + barWindow.s(24)
+    readonly property bool showPercent: ShellSettings.value("bar.volShowPercent", true) !== false
     hovered: volMouse.containsMouse
 
     function reportPos() {
@@ -46,7 +48,7 @@ StatusWidget {
             color: barWindow.isSoundActive ? vol.onColor : vol.offColor
         }
         Text {
-            visible: !vol.vertical
+            visible: !vol.vertical && vol.showPercent
             anchors.verticalCenter: parent.verticalCenter
             text: barWindow.volPercent
             font.family: Fonts.ui; font.pixelSize: barWindow.s(13); font.weight: Font.Black

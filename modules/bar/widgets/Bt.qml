@@ -1,4 +1,5 @@
 // Bluetooth: visible only while the adapter is on; opens the Bluetooth popup beneath itself.
+import "../../../services/settings"
 import "../../../services/audio"
 import "../../bluetooth"
 import "../../../services/theme"
@@ -9,6 +10,7 @@ StatusWidget {
     active: barWindow.btEnabled
     stateAccent: Colors.md3.secondary
     subWidth: btRow.implicitWidth + barWindow.s(24)
+    readonly property bool showName: ShellSettings.value("bar.btShowName", true) !== false
     hovered: btMouse.containsMouse
 
     function reportPos() {
@@ -45,7 +47,7 @@ StatusWidget {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: barWindow.btDevice
-            visible: !bt.vertical && text !== ""
+            visible: !bt.vertical && bt.showName && text !== ""
             font.family: Fonts.ui; font.pixelSize: barWindow.s(13); font.weight: Font.Black
             color: barWindow.isBtOn ? bt.onColor : bt.offText
             width: Math.min(implicitWidth, barWindow.s(100)); elide: Text.ElideRight
