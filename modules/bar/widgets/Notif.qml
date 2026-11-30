@@ -7,6 +7,7 @@ import QtQuick
 
 StatusWidget {
     id: notif
+    accentKey: "bar.notifAccent"
     subWidth: barWindow.s(34)
     hovered: bellMouse.containsMouse
     subColor: hovered ? Qt.rgba(mocha.surface1.r, mocha.surface1.g, mocha.surface1.b, 0.6) : "transparent"
@@ -30,7 +31,7 @@ StatusWidget {
         anchors.centerIn: parent
         text: DndState.enabled ? "󰂛" : "󰂚"
         font.family: "Iosevka Nerd Font"; font.pixelSize: barWindow.s(20)
-        color: DndState.enabled ? mocha.red : (bellMouse.containsMouse ? mocha.blue : mocha.text)
+        color: DndState.enabled ? mocha.red : (bellMouse.containsMouse ? mocha.blue : notif.stateAccent)
         Behavior on color { ColorAnimation { duration: 300 } }
     }
     Rectangle {

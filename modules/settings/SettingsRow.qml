@@ -15,6 +15,7 @@ Rectangle {
     // when picked from the results. Upstream's reusables/guide/SettingsRow.qml.
     property string settingId: ""
     property string searchKeywords: ""
+    property string searchTitle: ""
     property bool searchable: true
     readonly property string effectiveSettingId: settingId !== "" ? settingId : label.toLowerCase().replace(/[^a-z0-9_]/g, "_")
     property string registeredSearchKey: ""
@@ -94,7 +95,7 @@ Rectangle {
         r.registerSearchItem({
             key: searchKey,
             id: row.effectiveSettingId,
-            title: row.label,
+            title: row.searchTitle !== "" ? row.searchTitle : row.label,
             desc: row.desc,
             tab: info.tab,
             subtab: info.subtab,
@@ -203,6 +204,7 @@ Rectangle {
     Component.onDestruction: unregisterFromSearch()
 
     onLabelChanged: searchRegTimer.restart()
+    onSearchTitleChanged: searchRegTimer.restart()
     onDescChanged: searchRegTimer.restart()
     onGlyphChanged: searchRegTimer.restart()
     onSearchableChanged: searchRegTimer.restart()
