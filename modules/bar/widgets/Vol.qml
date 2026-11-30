@@ -8,7 +8,7 @@ import QtQuick
 StatusWidget {
     id: vol
     stateAccent: Colors.md3.tertiary
-    subWidth: volRow.implicitWidth + barWindow.s(24)
+    subWidth: volRow.implicitWidth + barWindow.s(vol.showPercent ? 24 : 12)
     readonly property bool showPercent: ShellSettings.value("bar.volShowPercent", true) !== false
     hovered: volMouse.containsMouse
 
@@ -40,7 +40,7 @@ StatusWidget {
     Row {
         id: volRow
         anchors.verticalCenter: parent.verticalCenter
-        x: vol.vertical ? (parent.width - width) / 2 : barWindow.s(12)
+        x: (parent.width - width) / 2
         spacing: barWindow.s(8)
         Text {
             anchors.verticalCenter: parent.verticalCenter

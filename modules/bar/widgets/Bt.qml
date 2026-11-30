@@ -9,7 +9,7 @@ StatusWidget {
     id: bt
     active: barWindow.btEnabled
     stateAccent: Colors.md3.secondary
-    subWidth: btRow.implicitWidth + barWindow.s(24)
+    subWidth: btRow.implicitWidth + barWindow.s(bt.showName ? 24 : 12)
     readonly property bool showName: ShellSettings.value("bar.btShowName", true) !== false
     hovered: btMouse.containsMouse
 
@@ -41,7 +41,7 @@ StatusWidget {
     Row {
         id: btRow
         anchors.verticalCenter: parent.verticalCenter
-        x: bt.vertical ? (parent.width - width) / 2 : barWindow.s(12)
+        x: (parent.width - width) / 2
         spacing: barWindow.s(8)
         Text { anchors.verticalCenter: parent.verticalCenter; text: barWindow.btIcon; font.family: "Iosevka Nerd Font"; font.pixelSize: barWindow.s(16); color: barWindow.isBtOn ? bt.onColor : bt.offColor }
         Text {

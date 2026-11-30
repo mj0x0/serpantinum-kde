@@ -10,7 +10,7 @@ import Quickshell
 StatusWidget {
     id: net
     stateAccent: Colors.md3.primary
-    subWidth: netRow.implicitWidth + barWindow.s(24)
+    subWidth: netRow.implicitWidth + barWindow.s(net.showLabel ? 24 : 12)
     readonly property bool showLabel: ShellSettings.value("bar.networkShowLabel", true) !== false
     hovered: netMouse.containsMouse
 
@@ -44,7 +44,7 @@ StatusWidget {
     Row {
         id: netRow
         anchors.verticalCenter: parent.verticalCenter
-        x: net.vertical ? (parent.width - width) / 2 : barWindow.s(12)
+        x: (parent.width - width) / 2
         spacing: barWindow.s(8)
         Text {
             anchors.verticalCenter: parent.verticalCenter
