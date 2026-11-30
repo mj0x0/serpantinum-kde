@@ -10,8 +10,7 @@ var table = {
     network:     { w: 860,  h: 620, attach: true, comp: "../network/NetworkPopup.qml",     pos: nearIcon() },
     bluetooth:   { w: 860,  h: 620, attach: true, comp: "../bluetooth/BluetoothPopup.qml", pos: nearIcon() },
     power:       { w: 860,  h: 620, attach: true, comp: "../power/PowerPopup.qml",         pos: nearIcon() },
-    volume:      { w: 450,  h: 700, attach: true, comp: "../volume/VolumePopup.qml",
-                   pos: { top: "top-end", bottom: "bottom-end", left: "near-icon", right: "near-icon" } },
+    volume:      { w: 450,  h: 700, attach: true, comp: "../volume/VolumePopup.qml",       pos: nearIcon() },
     // v2's System Panel: a full-height sheet on the right, or the left when the bar is there.
     notifcenter: { w: 500,  h: "fill", comp: "../notifcenter/SystemPanel.qml",
                    pos: { top: "right-edge", bottom: "right-edge", left: "right-edge", right: "left-edge" } },
