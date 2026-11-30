@@ -18,6 +18,7 @@ BarStyleSection 1.0 BarStyleSection.qml
 BarAutohideSection 1.0 BarAutohideSection.qml
 BarLayoutSection 1.0 BarLayoutSection.qml
 BarModuleCard 1.0 BarModuleCard.qml
+BarAccentsCard 1.0 BarAccentsCard.qml
 BarMenuCard 1.0 BarMenuCard.qml
 BarWorkspacesCard 1.0 BarWorkspacesCard.qml
 BarTimeDateCard 1.0 BarTimeDateCard.qml

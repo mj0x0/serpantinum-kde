@@ -9,7 +9,8 @@ import Quickshell
 
 StatusWidget {
     id: net
-    stateAccent: Colors.md3.primary
+    accentKey: "bar.networkAccent"
+    stockAccent: Colors.md3.primary
     subWidth: netRow.implicitWidth + barWindow.s(net.showLabel ? 24 : 12)
     readonly property bool showLabel: ShellSettings.value("bar.networkShowLabel", true) !== false
     hovered: netMouse.containsMouse
@@ -36,8 +37,8 @@ StatusWidget {
         Behavior on opacity { NumberAnimation { duration: 300 } }
         gradient: Gradient {
             orientation: Gradient.Horizontal
-            GradientStop { position: 0.0; color: Colors.md3.primary }
-            GradientStop { position: 1.0; color: Qt.lighter(Colors.md3.primary, 1.3) }
+            GradientStop { position: 0.0; color: net.stateAccent }
+            GradientStop { position: 1.0; color: net.accentHi }
         }
     }
 

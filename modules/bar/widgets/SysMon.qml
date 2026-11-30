@@ -1,6 +1,7 @@
 // CPU, RAM and temperature from SysData, subscribed only while placed; click opens the
 // System Usage quick action. Pill is ours; wave and circle are serpantinum v2's ring gauge.
 import "../../../services/audio"
+import "../../../services/settings"
 import "../../../services/sysdata"
 import "../../../services/theme"
 import QtQuick
@@ -199,7 +200,9 @@ Rectangle {
             return isNaN(SysData.cpu) ? 0 : SysData.cpu / 100.0;
         }
         readonly property string icon: statKey === "ram" ? "\u{f035b}" : (statKey === "temp" ? "\u{f050f}" : "\u{f035c}")
-        readonly property color accent: statKey === "ram" ? mocha.sapphire : (statKey === "temp" ? mocha.red : mocha.mauve)
+        readonly property string stockRole: statKey === "ram" ? "sapphire" : (statKey === "temp" ? "red" : "mauve")
+        readonly property string accentName: "" + ShellSettings.value("bar.sysmon" + statKey.charAt(0).toUpperCase() + statKey.slice(1) + "Accent", stockRole)
+        readonly property color accent: mocha[accentName] !== undefined ? mocha[accentName] : mocha[stockRole]
         readonly property string reading: {
             if (statKey === "ram") return Math.round(SysData.ramPercent) + "";
             if (statKey === "temp") return Math.round(SysData.temp) + "";

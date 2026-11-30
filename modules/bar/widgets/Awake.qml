@@ -6,7 +6,9 @@ import QtQuick
 
 StatusWidget {
     id: awake
-    stateAccent: Colors.palette.secondary60
+    accentKey: "bar.awakeAccent"
+    stockAccent: Colors.palette.secondary60
+    stockAccentHi: Colors.palette.secondary80
     active: KeepAwakeState.active
     subWidth: awakeRow.implicitWidth + barWindow.s(12)
     hovered: awakeMouse.containsMouse
@@ -18,8 +20,8 @@ StatusWidget {
         Behavior on opacity { NumberAnimation { duration: 300 } }
         gradient: Gradient {
             orientation: Gradient.Horizontal
-            GradientStop { position: 0.0; color: Colors.palette.secondary60 }
-            GradientStop { position: 1.0; color: Colors.palette.secondary80 }
+            GradientStop { position: 0.0; color: awake.stateAccent }
+            GradientStop { position: 1.0; color: awake.accentHi }
         }
     }
     Row {

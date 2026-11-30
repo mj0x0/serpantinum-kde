@@ -1,6 +1,7 @@
 // Base for the split status pills: the old StatusPill's sub-pill chrome inside a bar
 // pill that vanishes when the widget is grouped, since the group then draws one pill.
 // Publishes targetWidth/targetHeight (0 when collapsed) for the placement engine.
+import "../../../services/settings"
 import QtQuick
 
 Rectangle {
@@ -27,7 +28,14 @@ Rectangle {
     readonly property bool nakedIcons: barWindow.isSolid && !barWindow.distinctPills
     // With no fill behind it, an active glyph carries the accent itself instead of
     // being knocked out dark. Each widget sets its own accent.
-    property color stateAccent: mocha.text
+    // accentKey names a setting holding a palette role; unset keeps the stock pair.
+    property string accentKey: ""
+    property color stockAccent: mocha.text
+    property color stockAccentHi: Qt.lighter(stockAccent, 1.3)
+    readonly property string accentName: accentKey !== "" ? "" + ShellSettings.value(accentKey, "") : ""
+    readonly property bool accentSet: accentName !== "" && mocha[accentName] !== undefined
+    readonly property color stateAccent: accentSet ? mocha[accentName] : stockAccent
+    readonly property color accentHi: accentSet ? Qt.lighter(stateAccent, 1.3) : stockAccentHi
     readonly property bool fillVisible: !nakedIcons
     readonly property color onColor: nakedIcons ? stateAccent : mocha.base
     // Naked state reads by chroma alone, so the off side dims a step to keep the gap.

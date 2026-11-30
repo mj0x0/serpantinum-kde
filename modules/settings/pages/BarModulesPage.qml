@@ -6,6 +6,7 @@ import QtQuick.Layouts
 SettingsPage {
     id: page
 
+    BarAccentsCard { host: page.host }
     BarMenuCard { host: page.host }
     BarWorkspacesCard { host: page.host }
     BarTimeDateCard { host: page.host }

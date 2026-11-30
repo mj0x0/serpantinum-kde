@@ -23,7 +23,8 @@ StatusWidget {
     }
 
     active: shownHold
-    stateAccent: power.accent
+    accentKey: "bar.powerAccent"
+    stockAccent: power.accent
     subWidth: powerRow.implicitWidth + barWindow.s(power.count > 0 ? 24 : 12)
     hovered: powerMouse.containsMouse
 
@@ -48,8 +49,8 @@ StatusWidget {
         Behavior on opacity { NumberAnimation { duration: 300 } }
         gradient: Gradient {
             orientation: Gradient.Horizontal
-            GradientStop { position: 0.0; color: power.accent; Behavior on color { ColorAnimation { duration: 400 } } }
-            GradientStop { position: 1.0; color: Qt.lighter(power.accent, 1.3); Behavior on color { ColorAnimation { duration: 400 } } }
+            GradientStop { position: 0.0; color: power.stateAccent; Behavior on color { ColorAnimation { duration: 400 } } }
+            GradientStop { position: 1.0; color: power.accentHi; Behavior on color { ColorAnimation { duration: 400 } } }
         }
     }
     Row {

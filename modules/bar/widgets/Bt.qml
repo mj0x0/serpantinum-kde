@@ -8,7 +8,8 @@ import QtQuick
 StatusWidget {
     id: bt
     active: barWindow.btEnabled
-    stateAccent: Colors.md3.secondary
+    accentKey: "bar.btAccent"
+    stockAccent: Colors.md3.secondary
     subWidth: btRow.implicitWidth + barWindow.s(bt.showName ? 24 : 12)
     readonly property bool showName: ShellSettings.value("bar.btShowName", true) !== false
     hovered: btMouse.containsMouse
@@ -34,8 +35,8 @@ StatusWidget {
         Behavior on opacity { NumberAnimation { duration: 300 } }
         gradient: Gradient {
             orientation: Gradient.Horizontal
-            GradientStop { position: 0.0; color: Colors.md3.secondary }
-            GradientStop { position: 1.0; color: Qt.lighter(Colors.md3.secondary, 1.3) }
+            GradientStop { position: 0.0; color: bt.stateAccent }
+            GradientStop { position: 1.0; color: bt.accentHi }
         }
     }
     Row {

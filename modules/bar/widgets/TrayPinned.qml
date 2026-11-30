@@ -10,7 +10,6 @@ import Quickshell.Services.SystemTray
 
 StatusWidget {
     id: pinned
-    stateAccent: mocha.text
     property bool shown: true
 
     readonly property var items: {

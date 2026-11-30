@@ -7,7 +7,8 @@ import QtQuick
 
 StatusWidget {
     id: vol
-    stateAccent: Colors.md3.tertiary
+    accentKey: "bar.volAccent"
+    stockAccent: Colors.md3.tertiary
     subWidth: volRow.implicitWidth + barWindow.s(vol.showPercent ? 24 : 12)
     readonly property bool showPercent: ShellSettings.value("bar.volShowPercent", true) !== false
     hovered: volMouse.containsMouse
@@ -33,8 +34,8 @@ StatusWidget {
         Behavior on opacity { NumberAnimation { duration: 300 } }
         gradient: Gradient {
             orientation: Gradient.Horizontal
-            GradientStop { position: 0.0; color: Colors.md3.tertiary }
-            GradientStop { position: 1.0; color: Qt.lighter(Colors.md3.tertiary, 1.3) }
+            GradientStop { position: 0.0; color: vol.stateAccent }
+            GradientStop { position: 1.0; color: vol.accentHi }
         }
     }
     Row {
