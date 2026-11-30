@@ -90,6 +90,11 @@ qs ipc -p <shell.qml> call dnd forMinutes 30
 qs ipc -p <shell.qml> call network openTab vpn
 ```
 
+## Contributing
+
+Welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Every PR is tested by hand before it
+is merged.
+
 ## Licence
 
 AGPL-3.0-or-later. See [LICENSE](LICENSE), and [NOTICE](NOTICE) for what is borrowed and
