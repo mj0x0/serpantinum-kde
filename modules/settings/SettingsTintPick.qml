@@ -8,7 +8,12 @@ Item {
     required property var host
     property var options: []      // [{ key, color }]
     property string current: ""
+    // Shown when current matches no option, i.e. nothing chosen.
+    property color unsetColor: tp.host.overlay0
+    property bool resettable: false
+    property bool canReset: true
     signal picked(string value)
+    signal reset()
     implicitWidth: tp.host.s(44)
     implicitHeight: tp.host.s(32)
 
@@ -16,7 +21,7 @@ Item {
     readonly property real gap: tp.host.s(7)
     function colorOf(k) {
         for (var i = 0; i < options.length; i++) if (options[i].key === k) return options[i].color;
-        return tp.host.overlay0;
+        return tp.unsetColor;
     }
 
     Rectangle {
@@ -54,14 +59,44 @@ Item {
             border.width: 1
         }
         contentItem: Item {
-            implicitWidth: tp.options.length * (tp.cell + tp.gap) - tp.gap
+            implicitWidth: (tp.options.length + (tp.resettable ? 1 : 0)) * (tp.cell + tp.gap) - tp.gap
             implicitHeight: tp.cell
             SettingsSwatches {
                 host: tp.host
-                anchors.fill: parent
+                anchors.left: parent.left
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                width: tp.options.length * (tp.cell + tp.gap) - tp.gap
                 options: tp.options
                 current: tp.current
                 onPicked: v => { tp.picked(v); pop.close(); }
+            }
+            Rectangle {
+                visible: tp.resettable
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                width: tp.cell
+                height: width
+                radius: width / 2
+                color: resetMa.containsMouse && tp.canReset ? tp.host.surface1 : "transparent"
+                border.width: 1
+                border.color: Qt.alpha(tp.host.surface2, 0.8)
+                opacity: tp.canReset ? 1 : 0.35
+                Text {
+                    anchors.centerIn: parent
+                    text: "\u{f099b}"
+                    font.family: tp.host.glyphFamily
+                    font.pixelSize: tp.host.s(14)
+                    color: tp.host.text
+                }
+                MouseArea {
+                    id: resetMa
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    enabled: tp.canReset
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: { tp.reset(); pop.close(); }
+                }
             }
         }
     }

@@ -12,7 +12,7 @@ BarModuleCard {
 
     readonly property var roles: ["text", "mauve", "sapphire", "green", "yellow", "peach", "pink", "red"]
 
-    // def "" means unset: the widget keeps its stock colour, offered as the first swatch.
+    // def "" means the stock colour is not a role; unset keeps it.
     readonly property var entries: [
         { mod: "network", label: "Network",     key: "bar.networkAccent",    def: "" },
         { mod: "bt",      label: "Bluetooth",   key: "bar.btAccent",         def: "" },
@@ -41,8 +41,8 @@ BarModuleCard {
         }
         return card.host.overlay0;
     }
-    function swatches(entry) {
-        var out = entry.def === "" ? [{ key: "", color: card.stockColor(entry.mod) }] : [];
+    readonly property var swatches: {
+        var out = [];
         for (var i = 0; i < card.roles.length; i++)
             out.push({ key: card.roles[i], color: card.host[card.roles[i]] });
         return out;
@@ -50,7 +50,7 @@ BarModuleCard {
 
     Text {
         Layout.fillWidth: true
-        text: "Palette roles, so they re-theme with the wallpaper; status widgets offer their stock colour first"
+        text: "Palette roles, so they re-theme with the wallpaper; the arrow in each palette restores the stock colour"
         font.family: card.host.fontFamily
         font.pixelSize: card.host.s(11)
         color: card.host.subtext0
@@ -78,9 +78,14 @@ BarModuleCard {
                 searchKeywords: "colour color tint"
                 SettingsTintPick {
                     host: card.host
-                    options: card.swatches(accentRow.modelData)
-                    current: "" + ShellSettings.value(accentRow.modelData.key, accentRow.modelData.def)
+                    readonly property string stored: "" + ShellSettings.value(accentRow.modelData.key, "")
+                    options: card.swatches
+                    current: stored !== "" ? stored : accentRow.modelData.def
+                    unsetColor: card.stockColor(accentRow.modelData.mod)
+                    resettable: true
+                    canReset: stored !== ""
                     onPicked: v => ShellSettings.setValue(accentRow.modelData.key, v)
+                    onReset: ShellSettings.setValue(accentRow.modelData.key, "")
                 }
             }
         }
