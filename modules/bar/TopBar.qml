@@ -80,6 +80,7 @@ Variants {
             property string sysmonStyle: "" + ShellSettings.value("bar.sysmonStyle", "pill")
             property string batStyle: "" + ShellSettings.value("bar.batStyle", "classic")
             property string timeStyle: "" + ShellSettings.value("bar.timeStyle", "classic")
+            property bool timeShowDate: ShellSettings.value("bar.timeShowDate", true) !== false
             readonly property bool isSolid: barStyle === "solid" || barStyle === "fill" || barStyle === "notched"
             readonly property bool isFill: barStyle === "fill"
             readonly property bool isNotched: barStyle === "notched"

@@ -19,6 +19,7 @@ Rectangle {
 
     readonly property string style: barWindow.timeStyle
     readonly property bool isClassic: style !== "material" && style !== "badge"
+    readonly property bool showDate: barWindow.timeShowDate
 
     // Time parts straight off the clock; no regex, bar.time.format decides what exists.
     readonly property var timeParts: {
@@ -39,7 +40,8 @@ Rectangle {
     readonly property string matrixDate: dayStr + " " + monthStr
 
     // Measured on the full date, so the typewriter never shifts the neighbours.
-    readonly property real textColWidth: Math.max(timeMeasure.implicitWidth, dateMeasure.implicitWidth)
+    readonly property real textColWidth: showDate ? Math.max(timeMeasure.implicitWidth, dateMeasure.implicitWidth)
+                                                  : timeMeasure.implicitWidth
     readonly property real classicWidth: textColWidth + barWindow.s(28)
     readonly property real faceWidth: isClassic ? classicWidth
                                     : ((style === "material" ? matRow.implicitWidth : badgeRow.implicitWidth) + barWindow.s(20))
@@ -102,18 +104,21 @@ Rectangle {
             color: mocha.sapphire
         }
         Item {
+            visible: timedate.showDate
             anchors.horizontalCenter: parent.horizontalCenter
             width: barWindow.s(16)
             height: barWindow.s(12)
             Rectangle { anchors.centerIn: parent; width: parent.width; height: 2; radius: 1; color: mocha.surface2 }
         }
         Text {
+            visible: timedate.showDate
             anchors.horizontalCenter: parent.horizontalCenter
             text: timedate.dayStr
             font.family: Fonts.ui; font.pixelSize: barWindow.s(12); font.weight: Font.Bold
             color: mocha.text
         }
         Text {
+            visible: timedate.showDate
             anchors.horizontalCenter: parent.horizontalCenter
             text: timedate.monthStr
             font.family: Fonts.ui; font.pixelSize: barWindow.s(10); font.weight: Font.Bold
@@ -126,7 +131,7 @@ Rectangle {
         anchors.centerIn: parent
         spacing: -2
         Text { text: barWindow.timeStr; Layout.alignment: Qt.AlignLeft; Layout.preferredWidth: timedate.textColWidth; font.family: Fonts.ui; font.pixelSize: barWindow.s(16); font.weight: Font.Black; color: mocha.blue }
-        Text { text: barWindow.dateStr; Layout.alignment: Qt.AlignLeft; Layout.preferredWidth: timedate.textColWidth; font.family: Fonts.ui; font.pixelSize: barWindow.s(11); font.weight: Font.Bold; color: mocha.subtext0 }
+        Text { visible: timedate.showDate; text: barWindow.dateStr; Layout.alignment: Qt.AlignLeft; Layout.preferredWidth: timedate.textColWidth; font.family: Fonts.ui; font.pixelSize: barWindow.s(11); font.weight: Font.Bold; color: mocha.subtext0 }
     }
 
     // --- material: the minute drops below the hour, so the pair reads on a diagonal ---
@@ -331,8 +336,8 @@ Rectangle {
         anchors.centerIn: parent
         spacing: barWindow.s(8)
         MaterialClock { anchors.verticalCenter: parent.verticalCenter }
-        MatDivider { anchors.verticalCenter: parent.verticalCenter }
-        MaterialDate { anchors.verticalCenter: parent.verticalCenter }
+        MatDivider { visible: timedate.showDate; anchors.verticalCenter: parent.verticalCenter }
+        MaterialDate { visible: timedate.showDate; anchors.verticalCenter: parent.verticalCenter }
     }
     Column {
         id: matCol
@@ -341,10 +346,11 @@ Rectangle {
         spacing: barWindow.s(6)
         SideMaterialClock { anchors.horizontalCenter: parent.horizontalCenter }
         MatDivider {
+            visible: timedate.showDate
             anchors.horizontalCenter: parent.horizontalCenter
             width: barWindow.s(16); height: barWindow.s(2)
         }
-        SideMaterialDate { anchors.horizontalCenter: parent.horizontalCenter }
+        SideMaterialDate { visible: timedate.showDate; anchors.horizontalCenter: parent.horizontalCenter }
     }
 
     // --- badge: a 3x5 dot-matrix font, lit dots on a dim grid ---
@@ -443,8 +449,8 @@ Rectangle {
         anchors.centerIn: parent
         spacing: barWindow.s(8.5)
         MatrixWord { anchors.verticalCenter: parent.verticalCenter; word: barWindow.timeStr; isTime: true }
-        MatrixDivider { anchors.verticalCenter: parent.verticalCenter }
-        MatrixWord { anchors.verticalCenter: parent.verticalCenter; word: timedate.matrixDate }
+        MatrixDivider { visible: timedate.showDate; anchors.verticalCenter: parent.verticalCenter }
+        MatrixWord { visible: timedate.showDate; anchors.verticalCenter: parent.verticalCenter; word: timedate.matrixDate }
     }
     Column {
         id: badgeCol
@@ -461,6 +467,7 @@ Rectangle {
             }
         }
         Row {
+            visible: timedate.showDate
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: timedate.dotSpacing
             Repeater {
@@ -474,6 +481,7 @@ Rectangle {
             }
         }
         Column {
+            visible: timedate.showDate
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: barWindow.s(2)
             MatrixWord { anchors.horizontalCenter: parent.horizontalCenter; word: timedate.dayStr }

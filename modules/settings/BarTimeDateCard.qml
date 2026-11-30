@@ -17,4 +17,16 @@ BarModuleCard {
             onPicked: v => ShellSettings.setValue("bar.timeStyle", v)
         }
     }
+
+    SettingsRow {
+        host: card.host
+        label: "Show date"
+        glyph: "\u{f00ed}"
+        desc: "Display the date text alongside the clock"
+        SettingsToggle {
+            host: card.host
+            checked: ShellSettings.value("bar.timeShowDate", true) !== false
+            onToggled: v => ShellSettings.setValue("bar.timeShowDate", v)
+        }
+    }
 }
