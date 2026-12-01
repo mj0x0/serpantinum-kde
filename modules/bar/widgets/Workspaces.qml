@@ -418,14 +418,15 @@ Rectangle {
                     Behavior on color { ColorAnimation { duration: 250 } }
                 }
 
-                // pacman: a pellet per workspace, a power pellet where something is open; his square is eaten.
+                // pacman: an empty workspace is a pellet, every other one a power pellet;
+                // an occupied one is a ghost. Both are eaten as he arrives.
                 Rectangle {
-                    visible: wsPill.st === "pacman"
+                    visible: wsPill.st === "pacman" && !wsPill.isOccupied
                     anchors.centerIn: parent
-                    width: wsPill.isOccupied ? barWindow.s(8) : barWindow.s(4)
+                    width: barWindow.s(index % 2 === 1 ? 6 : 4)
                     height: width
                     radius: width / 2
-                    color: wsPill.isOccupied && workspacesBox.occupiedBg ? workspacesBox.occupiedTint : mocha.overlay0
+                    color: mocha.overlay0
                     opacity: wsPill.isActive ? 0 : 1
                     // Eaten as he arrives, back only once he has left.
                     Behavior on opacity {
@@ -433,6 +434,83 @@ Rectangle {
                         SequentialAnimation {
                             PauseAnimation { duration: pelletFade.targetValue < 0.5 ? 150 : 320 }
                             NumberAnimation { duration: 90 }
+                        }
+                    }
+                }
+
+                Item {
+                    visible: wsPill.st === "pacman" && wsPill.isOccupied
+                    anchors.centerIn: parent
+                    width: barWindow.s(15)
+                    height: width * 1.1
+                    opacity: wsPill.isActive ? 0 : 1
+                    scale: wsPill.isHovered ? 1.15 : 1.0
+                    Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutBack } }
+                    Behavior on opacity {
+                        id: ghostFade
+                        SequentialAnimation {
+                            PauseAnimation { duration: ghostFade.targetValue < 0.5 ? 150 : 320 }
+                            NumberAnimation { duration: 90 }
+                        }
+                    }
+
+                    Canvas {
+                        id: ghostCanvas
+                        anchors.fill: parent
+
+                        // Upstream colours the ghost surface2; ours honours the occupied tint
+                        // so pacman matches every other style when that setting is on.
+                        readonly property color body: workspacesBox.occupiedBg ? workspacesBox.occupiedTint : mocha.surface2
+                        readonly property color pupil: mocha.crust
+                        readonly property int lookAt: workspacesModel.activeIndex
+                        readonly property int slot: index
+                        onBodyChanged: requestPaint()
+                        onPupilChanged: requestPaint()
+                        onLookAtChanged: requestPaint()
+                        onWidthChanged: requestPaint()
+                        onHeightChanged: requestPaint()
+                        Component.onCompleted: requestPaint()
+
+                        onPaint: {
+                            var ctx = getContext("2d");
+                            ctx.reset();
+
+                            var pad = 1.0;
+                            var w = width - 2 * pad, h = height - 2 * pad;
+                            var r = w / 2, x0 = pad, y0 = pad;
+                            var bottomY = y0 + h, waveH = h * 0.14;
+
+                            ctx.beginPath();
+                            ctx.moveTo(x0, y0 + r);
+                            ctx.arc(x0 + r, y0 + r, r, Math.PI, 0, false);
+                            ctx.lineTo(x0 + w, bottomY);
+                            ctx.quadraticCurveTo(x0 + w * 5 / 6, bottomY - waveH, x0 + w * 2 / 3, bottomY);
+                            ctx.quadraticCurveTo(x0 + w / 2, bottomY - waveH, x0 + w / 3, bottomY);
+                            ctx.quadraticCurveTo(x0 + w / 6, bottomY - waveH, x0, bottomY);
+                            ctx.lineTo(x0, y0 + r);
+                            ctx.closePath();
+                            ctx.fillStyle = ghostCanvas.body;
+                            ctx.fill();
+
+                            var eyeR = w * 0.16;
+                            var eye1X = x0 + w * 0.32, eye2X = x0 + w * 0.68, eyeY = y0 + r * 0.95;
+                            ctx.beginPath();
+                            ctx.arc(eye1X, eyeY, eyeR, 0, 2 * Math.PI, false);
+                            ctx.arc(eye2X, eyeY, eyeR, 0, 2 * Math.PI, false);
+                            ctx.fillStyle = "#ffffff";
+                            ctx.fill();
+
+                            // The pupils track whichever side pacman is on.
+                            var shift = ghostCanvas.lookAt > ghostCanvas.slot ? eyeR * 0.35
+                                      : (ghostCanvas.lookAt < ghostCanvas.slot ? -eyeR * 0.35 : 0);
+                            var sx = workspacesBox.vertical ? 0 : shift;
+                            var sy = workspacesBox.vertical ? shift : 0;
+                            var pupilR = eyeR * 0.55;
+                            ctx.beginPath();
+                            ctx.arc(eye1X + sx, eyeY + sy, pupilR, 0, 2 * Math.PI, false);
+                            ctx.arc(eye2X + sx, eyeY + sy, pupilR, 0, 2 * Math.PI, false);
+                            ctx.fillStyle = ghostCanvas.pupil;
+                            ctx.fill();
                         }
                     }
                 }
