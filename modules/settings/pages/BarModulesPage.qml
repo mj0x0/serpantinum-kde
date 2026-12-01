@@ -13,6 +13,7 @@ SettingsPage {
     BarSysmonCard { host: page.host }
     BarBatteryCard { host: page.host }
     BarMediaCard { host: page.host }
+    BarVisualizerCard { host: page.host }
     BarNetworkCard { host: page.host }
     BarBluetoothCard { host: page.host }
     BarVolumeCard { host: page.host }

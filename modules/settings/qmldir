@@ -25,6 +25,7 @@ BarTimeDateCard 1.0 BarTimeDateCard.qml
 BarSysmonCard 1.0 BarSysmonCard.qml
 BarBatteryCard 1.0 BarBatteryCard.qml
 BarMediaCard 1.0 BarMediaCard.qml
+BarVisualizerCard 1.0 BarVisualizerCard.qml
 BarNetworkCard 1.0 BarNetworkCard.qml
 BarBluetoothCard 1.0 BarBluetoothCard.qml
 BarVolumeCard 1.0 BarVolumeCard.qml

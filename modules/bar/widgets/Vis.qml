@@ -1,6 +1,8 @@
-// 16 cava bars from the shared Cava singleton; a consumer only while placed, and cava
-// itself only runs while something plays. serpantinum v2's VisWidget.
+// Cava bars or a mirrored wave from the shared Visualizer reusable; a consumer only while
+// placed, and cava itself only runs while something plays. serpantinum v2's VisFace.
 import "../../../services/cava"
+import "../../../services/reusables"
+import "../../../services/settings"
 import QtQuick
 
 Rectangle {
@@ -12,7 +14,17 @@ Rectangle {
     property bool grouped: false
     property real targetX: 0
     property real targetY: 0
-    readonly property int barCount: 16
+
+    readonly property int barCount: {
+        var def = vertical ? 12 : 16;
+        var v = Number(ShellSettings.value("bar.visBarCount", def));
+        return Math.max(4, Math.min(64, Math.round(isFinite(v) ? v : def)));
+    }
+    readonly property string visAlignment: "" + ShellSettings.value("bar.visAlignment", "center")
+    readonly property string visAlign: (visAlignment === "top" || visAlignment === "left") ? "start"
+                                     : ((visAlignment === "bottom" || visAlignment === "right") ? "end" : "center")
+    readonly property bool visContinuous: ShellSettings.value("bar.visContinuous", false) === true
+    readonly property int sampleCount: Math.max(16, Math.min(128, barCount * 2))
 
     property bool subscribed: false
     readonly property bool wantSubscribe: placed && showLayout
@@ -24,20 +36,12 @@ Rectangle {
     Component.onCompleted: updateSubscription()
     Component.onDestruction: if (subscribed) { subscribed = false; Cava.unregisterConsumer(); }
 
-    readonly property var levels: {
-        var src = Cava.barLevels, out = [];
-        if (!src || src.length === 0) { for (var i = 0; i < barCount; i++) out.push(0.0); return out; }
-        for (var j = 0; j < barCount; j++) {
-            var norm = barCount > 1 ? (j / (barCount - 1)) : 0;
-            var srcIdx = Math.min(src.length - 1, Math.floor(Math.pow(norm, 1.4) * (src.length - 1)));
-            var val = src[srcIdx] || 0.0;
-            out.push(val < 0.04 ? 0.0 : Math.pow((val - 0.04) / 0.96, 1.25));
-        }
-        return out;
-    }
+    readonly property real barThickness: barWindow.s(vertical ? 3 : 5)
+    readonly property real barSp: barWindow.s(vertical ? 3 : 4)
+    readonly property real contentLength: barCount * barThickness + (barCount - 1) * barSp
 
-    readonly property real targetWidth: (placed && !vertical) ? hRow.implicitWidth + barWindow.s(24) : 0
-    readonly property real targetHeight: (placed && vertical) ? vCol.implicitHeight + barWindow.s(20) : 0
+    readonly property real targetWidth: (placed && !vertical) ? contentLength + barWindow.s(24) : 0
+    readonly property real targetHeight: (placed && vertical) ? contentLength + barWindow.s(20) : 0
 
     x: vertical ? 0 : targetX
     y: vertical ? targetY : (parent.height - barWindow.barHeight) / 2
@@ -58,47 +62,34 @@ Rectangle {
     opacity: showLayout ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
 
-    Row {
-        id: hRow
-        visible: !vis.vertical
+    Visualizer {
         anchors.centerIn: parent
-        spacing: barWindow.s(4)
-        Repeater {
-            model: vis.barCount
-            delegate: Rectangle {
-                required property int index
-                property real level: index < vis.levels.length ? vis.levels[index] : 0.0
-                width: barWindow.s(5)
-                height: Math.max(barWindow.s(4), level * vis.height * 0.65)
-                radius: width / 2
-                color: mocha.mauve
-                opacity: 0.45 + level * 0.55
-                anchors.verticalCenter: parent.verticalCenter
-                Behavior on height { NumberAnimation { duration: 55; easing.type: Easing.OutQuad } }
-                Behavior on opacity { NumberAnimation { duration: 55 } }
-            }
-        }
-    }
+        width: vis.vertical ? Math.max(14, vis.width - vis.barWindow.s(8)) : vis.contentLength
+        height: vis.vertical ? vis.contentLength : Math.max(14, vis.height - vis.barWindow.s(8))
+        vertical: vis.vertical
+        active: vis.subscribed
+        continuous: vis.visContinuous
+        alignment: vis.visAlign
+        count: vis.visContinuous ? vis.sampleCount : vis.barCount
+        color: vis.mocha.mauve
 
-    Column {
-        id: vCol
-        visible: vis.vertical
-        anchors.centerIn: parent
-        spacing: barWindow.s(3)
-        Repeater {
-            model: vis.barCount
-            delegate: Rectangle {
-                required property int index
-                property real level: index < vis.levels.length ? vis.levels[index] : 0.0
-                height: barWindow.s(3)
-                width: Math.max(barWindow.s(4), level * vis.width * 0.65)
-                radius: height / 2
-                color: mocha.mauve
-                opacity: 0.45 + level * 0.55
-                anchors.horizontalCenter: parent.horizontalCenter
-                Behavior on width { NumberAnimation { duration: 55; easing.type: Easing.OutQuad } }
-                Behavior on opacity { NumberAnimation { duration: 55 } }
-            }
-        }
+        // Bars: low frequencies first. Wave: low frequencies in the middle, mirrored
+        mirrored: vis.visContinuous
+        curve: vis.visContinuous ? 1.25 : 1.4
+        interpolate: vis.visContinuous
+        threshold: vis.visContinuous ? 0.03 : 0.04
+        gamma: vis.visContinuous ? 1.15 : 1.25
+        rise: vis.visContinuous ? 0.25 : 0.5
+        fall: vis.visContinuous ? 0.12 : 0.5
+
+        // Centred bars keep their old 0.65-of-the-pill reach; aligned to an edge they reach it.
+        maxLength: vis.visContinuous ? ((vis.vertical ? width : height) - 2)
+                 : (vis.visAlign === "center" ? 0.65 * (vis.vertical ? vis.width : vis.height)
+                                              : (vis.vertical ? width : height))
+        spacing: vis.barSp
+        minLength: vis.barWindow.s(4)
+        opacityBase: 0.45
+        opacityRange: 0.55
+        opacity: vis.visContinuous ? 0.55 + Math.min(0.45, energy * 0.75) : 1.0
     }
 }
