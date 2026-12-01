@@ -62,7 +62,11 @@ Rectangle {
     // Cells: pills are v2's capsules (the active one stretched); every other style keeps square cells.
     readonly property bool usesPills: wsStyle === "pills"
     readonly property real cellSize: barWindow.s(32)
-    readonly property real cellSpacing: usesPills ? barWindow.s(8) : barWindow.s(6)
+    // Unset keeps the per-style defaults; a value overrides them for every style.
+    readonly property real cellSpacing: {
+        var v = Number(ShellSettings.value("bar.workspaces.spacing", -1));
+        return barWindow.s(isFinite(v) && v >= 0 ? Math.min(24, v) : (usesPills ? 8 : 6));
+    }
     readonly property real pillShort: barWindow.s(18)
     readonly property real pillLong: barWindow.s(36)
 

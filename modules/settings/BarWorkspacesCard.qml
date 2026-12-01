@@ -8,6 +8,9 @@ BarModuleCard {
     id: card
     moduleId: "workspaces"
 
+    // Mirrors the widget: pills sit a little further apart than the square-cell styles.
+    readonly property int stockSpacing: ShellSettings.value("bar.workspaces.style", "pills") === "pills" ? 8 : 6
+
     // The bar's pips follow KWin, so the Workspaces stepper edits KWin's desktops, not a setting.
     property int desktopCount: 0
     FileView {
@@ -81,6 +84,19 @@ BarModuleCard {
                 label: "Reset icons"
                 onClicked: ShellSettings.setValue("bar.workspaces.glyphs", null)
             }
+        }
+    }
+
+    SettingsRow {
+        host: card.host
+        label: "Spacing"
+        glyph: "\u{f11c9}"
+        desc: "Gap between workspace cells, px at stock size; scales with the bar"
+        SettingsSlider {
+            host: card.host
+            from: 0; to: 24; step: 1
+            value: Number(ShellSettings.value("bar.workspaces.spacing", card.stockSpacing))
+            onCommitted: v => ShellSettings.setValue("bar.workspaces.spacing", v)
         }
     }
 
