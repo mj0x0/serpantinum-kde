@@ -150,6 +150,7 @@ Item {
             accentColor: root.iconAccentColor
             textColor: root.iconTextColor
             buttonIcon: root.icon
+            centerInk: true
             iconFontSize: Math.round(root.iconFontSize)
             enabled: false
         }
@@ -227,6 +228,7 @@ Item {
                 accentColor: root.filledIconAccentColor
                 textColor: root.filledTextColor
                 buttonIcon: root.icon
+                centerInk: true
                 iconFontSize: Math.round(root.iconFontSize)
                 enabled: false
             }
