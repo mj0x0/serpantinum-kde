@@ -25,27 +25,33 @@ PanelWindow {
 
     readonly property string safeMonitorName: ((root.screen && root.screen.name) ? root.screen.name : "default").replace(/[^a-zA-Z0-9_-]/g, "_")
 
-    function applyCustomProps() {
-        let it = faceLoader.item;
-        if (!it || !customProps) return;
+    function applyProps(it, props) {
+        if (!it || !props) return;
         let ignoredProps = [
             "objectName", "destroyed", "deleteLater", "parent", "data",
             "resources", "children", "visible", "enabled", "x", "y", "z",
             "width", "height", "opacity", "rotation", "scale"
         ];
-        for (let k in customProps) {
+        for (let k in props) {
             if (!k || typeof k !== "string") continue;
-            if (k.endsWith("Changed") || k.startsWith("on") || typeof customProps[k] === "function" || customProps[k] === undefined) continue;
+            if (k.endsWith("Changed") || k.startsWith("on") || typeof props[k] === "function" || props[k] === undefined) continue;
             if (ignoredProps.includes(k)) continue;
             try {
-                if (it[k] !== undefined && it[k] !== customProps[k]) {
-                    it[k] = customProps[k];
+                if (it[k] !== undefined && it[k] !== props[k]) {
+                    it[k] = props[k];
                 }
             } catch (e) {}
         }
     }
 
-    onCustomPropsChanged: applyCustomProps()
+    function applyVariantAndCustomProps() {
+        let it = faceLoader.item;
+        if (!it) return;
+        root.applyProps(it, WidgetRegistry.variantProps(root.wType, root.wVariant));
+        root.applyProps(it, root.customProps);
+    }
+
+    onCustomPropsChanged: applyVariantAndCustomProps()
 
     property bool isRedacting: false
     property bool initialized: false
@@ -75,7 +81,10 @@ PanelWindow {
 
     onWWidthChanged: updateEffectiveSize()
     onWHeightChanged: updateEffectiveSize()
-    onWVariantChanged: updateEffectiveSize()
+    onWVariantChanged: {
+        applyVariantAndCustomProps();
+        updateEffectiveSize();
+    }
     onWTypeChanged: updateEffectiveSize()
 
     // KWin types a layer-shell surface by its namespace: as a desktop window the Slide effect moves it
@@ -191,7 +200,7 @@ PanelWindow {
                     }
                 } catch (e) {}
             }
-            root.applyCustomProps();
+            root.applyVariantAndCustomProps();
             root.updateEffectiveSize();
         }
     }

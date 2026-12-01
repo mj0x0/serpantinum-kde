@@ -320,7 +320,9 @@ QtObject {
                 "minimal":        { file: "faces/clock/ClockFaceMinimal.qml",        icon: "3", label: I18n.t("widgets.variants.minimal") },
                 "material":       { file: "faces/clock/ClockFaceMaterial.qml",       icon: "4", label: I18n.t("widgets.variants.material") },
                 "materialAnalog": { file: "faces/clock/ClockFaceMaterialAnalog.qml", icon: "5", label: I18n.t("widgets.variants.materialAnalog") },
-                "lumen":          { file: "faces/clock/ClockFaceMaterialLumen.qml",  icon: "6", label: I18n.t("widgets.variants.lumen") }
+                "lumen":          { file: "faces/clock/ClockFaceMaterialLumen.qml",  icon: "6", label: I18n.t("widgets.variants.lumen") },
+                "lockscreen":     { file: "faces/clock/ClockFaceLockscreen.qml",     icon: "7", label: I18n.t("widgets.variants.lockscreen", "Lockscreen") },
+                "stretched":      { file: "faces/clock/ClockFaceStretched.qml",      icon: "8", label: I18n.t("widgets.variants.stretched", "Stretched") }
             }
         },
         "music": {
@@ -428,7 +430,9 @@ QtObject {
             defaultHeight: 130,
             defaultVariant: "default",
             variants: {
-                "default": { file: "faces/usage/CpuFace.qml", icon: "1", label: I18n.t("widgets.variants.default") }
+                "default": { file: "faces/usage/UsageFaceBase.qml",       props: { metric: "cpu" }, icon: "1", label: I18n.t("widgets.variants.default") },
+                "circle":  { file: "faces/usage/UsageFaceCircleBase.qml", props: { metric: "cpu" }, icon: "2", label: I18n.t("widgets.variants.circle") },
+                "graph":   { file: "faces/usage/UsageFaceGraphBase.qml",  props: { metric: "cpu" }, icon: "3", label: I18n.t("widgets.variants.graph") }
             }
         },
         "ram": {
@@ -439,7 +443,9 @@ QtObject {
             defaultHeight: 130,
             defaultVariant: "default",
             variants: {
-                "default": { file: "faces/usage/RamFace.qml", icon: "1", label: I18n.t("widgets.variants.default") }
+                "default": { file: "faces/usage/UsageFaceBase.qml",       props: { metric: "ram" }, icon: "1", label: I18n.t("widgets.variants.default") },
+                "circle":  { file: "faces/usage/UsageFaceCircleBase.qml", props: { metric: "ram" }, icon: "2", label: I18n.t("widgets.variants.circle") },
+                "graph":   { file: "faces/usage/UsageFaceGraphBase.qml",  props: { metric: "ram" }, icon: "3", label: I18n.t("widgets.variants.graph") }
             }
         },
         "temp": {
@@ -450,7 +456,9 @@ QtObject {
             defaultHeight: 130,
             defaultVariant: "default",
             variants: {
-                "default": { file: "faces/usage/TempFace.qml", icon: "1", label: I18n.t("widgets.variants.default") }
+                "default": { file: "faces/usage/UsageFaceBase.qml",       props: { metric: "temp" }, icon: "1", label: I18n.t("widgets.variants.default") },
+                "circle":  { file: "faces/usage/UsageFaceCircleBase.qml", props: { metric: "temp" }, icon: "2", label: I18n.t("widgets.variants.circle") },
+                "graph":   { file: "faces/usage/UsageFaceGraphBase.qml",  props: { metric: "temp" }, icon: "3", label: I18n.t("widgets.variants.graph") }
             }
         },
         "disk": {
@@ -461,7 +469,8 @@ QtObject {
             defaultHeight: 130,
             defaultVariant: "default",
             variants: {
-                "default": { file: "faces/usage/DiskFace.qml", icon: "1", label: I18n.t("widgets.variants.default") }
+                "default": { file: "faces/usage/UsageFaceBase.qml",       props: { metric: "disk" }, icon: "1", label: I18n.t("widgets.variants.default") },
+                "circle":  { file: "faces/usage/UsageFaceCircleBase.qml", props: { metric: "disk" }, icon: "2", label: I18n.t("widgets.variants.circle") }
             }
         },
         "battery": {
@@ -472,7 +481,19 @@ QtObject {
             defaultHeight: 90,
             defaultVariant: "default",
             variants: {
-                "default": { file: "faces/battery/BatteryFace.qml", icon: "1", label: I18n.t("widgets.variants.default") }
+                "default": { file: "faces/battery/BatteryFace.qml", icon: "1", label: I18n.t("widgets.variants.default") },
+                "circle":  { file: "faces/battery/BatteryFaceCircle.qml", icon: "2", label: I18n.t("widgets.variants.circle", "Circle") }
+            }
+        },
+        "github": {
+            name: I18n.t("widgets.types.github"),
+            icon: String.fromCodePoint(0xF02A4),
+            iconOffsetX: 0,
+            defaultWidth: 540,
+            defaultHeight: 180,
+            defaultVariant: "default",
+            variants: {
+                "default": { file: "faces/github/GithubFace.qml", icon: "1", label: I18n.t("widgets.variants.default") }
             }
         }
     })
@@ -672,11 +693,20 @@ QtObject {
         return defaultToolbarButtonComponent;
     }
 
-    function faceFile(type, variant) {
+    function _variantEntry(type, variant) {
         let t = types[type];
-        if (!t) return "";
-        let v = t.variants[variant] || t.variants[t.defaultVariant];
+        if (!t || !t.variants) return null;
+        return t.variants[variant] || t.variants[t.defaultVariant] || null;
+    }
+
+    function faceFile(type, variant) {
+        let v = _variantEntry(type, variant);
         return v ? Qt.resolvedUrl(v.file) : "";
+    }
+
+    function variantProps(type, variant) {
+        let v = _variantEntry(type, variant);
+        return (v && v.props) ? v.props : null;
     }
 
     function faceComponent(type, variant) {

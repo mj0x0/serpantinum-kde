@@ -1208,6 +1208,15 @@ Scope {
                                                     }
                                                 } catch (e) {}
 
+                                                let vProps = WidgetRegistry.variantProps(widgetProxy.wType, widgetProxy.wVariant);
+                                                for (let vk in (vProps || {})) {
+                                                    try {
+                                                        if (item[vk] !== undefined && item[vk] !== vProps[vk]) {
+                                                            item[vk] = vProps[vk];
+                                                        }
+                                                    } catch (e) {}
+                                                }
+
                                                 let activeModel = redactorMode.activeWidgetsModel;
                                                 let row = (activeModel && widgetProxy.wIndex >= 0 && widgetProxy.wIndex < activeModel.count) ? activeModel.get(widgetProxy.wIndex) : null;
                                                 if (row) {

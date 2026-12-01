@@ -2,6 +2,7 @@
 // cpu/ram/net/temp are read straight from /proc and sysfs; disk is the one fork left (df, 60 s).
 pragma Singleton
 import QtQuick
+import QtQml
 import Quickshell
 import Quickshell.Io
 
@@ -18,6 +19,9 @@ Item {
     property int diskPercent: 0
     property real diskGb: 0.0
     property real diskTotalGb: 0.0
+
+    readonly property int historySize: 64
+    property var historyUsers: ({})
 
     // --- Lifecycle Management ---
     property int subscribers: 0
@@ -48,6 +52,88 @@ Item {
         if (subscribers === 0) {
             sampleTimer.stop();
             diskTimer.stop();
+        }
+    }
+
+    function pushHistory(list, value) {
+        let next = list.length >= root.historySize ? list.slice(1) : list.slice();
+        next.push(isNaN(value) ? 0 : Number(value));
+        return next;
+    }
+
+    function historyFor(interval) {
+        for (let i = 0; i < historyTracks.count; i++) {
+            let track = historyTracks.objectAt(i);
+            if (track && track.interval === interval) return track;
+        }
+        return null;
+    }
+
+    // Our tracks sample the live values, so a track also holds a sampler subscription.
+    function acquireHistory(interval) {
+        root.subscribe();
+        let users = root.historyUsers[interval] || 0;
+        if (users === 0) {
+            let exists = false;
+            for (let i = 0; i < historyModel.count; i++) {
+                if (historyModel.get(i).interval === interval) exists = true;
+            }
+            if (!exists) historyModel.append({ interval: interval });
+        }
+        root.historyUsers[interval] = users + 1;
+    }
+
+    function releaseHistory(interval) {
+        root.unsubscribe();
+        root.historyUsers[interval] = Math.max(0, (root.historyUsers[interval] || 0) - 1);
+        if (root.historyUsers[interval] === 0) historyPruneTimer.restart();
+    }
+
+    ListModel {
+        id: historyModel
+    }
+
+    Timer {
+        id: historyPruneTimer
+        interval: 3000
+        onTriggered: {
+            for (let i = historyModel.count - 1; i >= 0; i--) {
+                let interval = historyModel.get(i).interval;
+                if (!root.historyUsers[interval]) {
+                    delete root.historyUsers[interval];
+                    historyModel.remove(i);
+                }
+            }
+        }
+    }
+
+    Instantiator {
+        id: historyTracks
+        model: historyModel
+
+        delegate: QtObject {
+            id: track
+            required property int interval
+            property var cpu: []
+            property var ramPercent: []
+            property var ramGb: []
+            property var temp: []
+
+            function pushSample() {
+                track.cpu = root.pushHistory(track.cpu, root.cpu);
+                track.ramPercent = root.pushHistory(track.ramPercent, root.ramPercent);
+                track.ramGb = root.pushHistory(track.ramGb, root.ramGb);
+                track.temp = root.pushHistory(track.temp, root.temp);
+            }
+
+            property Timer sampler: Timer {
+                interval: Math.max(1, track.interval) * 1000
+                repeat: true
+                // Only while the /proc sampler runs, or the prune window records a flatline.
+                running: root.subscribers > 0
+                triggeredOnStart: true
+                onTriggered: track.pushSample()
+            }
         }
     }
 

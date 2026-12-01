@@ -5,6 +5,10 @@ import QtQuick.Layouts
 Item {
     id: root
 
+    property bool blurred: false   // inert: GlassFill/WallpaperBlur are not ported
+
+    property real bgOpacity: 1.0
+
     property real value: 0.0
     property color colorBase: ThemeBackend.surface0
     property color colorFill: ThemeBackend.mauve

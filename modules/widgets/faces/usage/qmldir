@@ -1,4 +1,3 @@
-CpuFace 1.0 CpuFace.qml
-RamFace 1.0 RamFace.qml
-DiskFace 1.0 DiskFace.qml
-TempFace 1.0 TempFace.qml
+UsageFaceBase 1.0 UsageFaceBase.qml
+UsageFaceCircleBase 1.0 UsageFaceCircleBase.qml
+UsageFaceGraphBase 1.0 UsageFaceGraphBase.qml

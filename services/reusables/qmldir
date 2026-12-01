@@ -21,3 +21,6 @@ LyricsPicker 1.0 LyricsPicker.qml
 LyricsView 1.0 LyricsView.qml
 LoaderIcon 1.0 LoaderIcon.qml
 ImagePicker 1.0 ImagePicker.qml
+SubscriptionGate 1.0 SubscriptionGate.qml
+SystemUsageCircle 1.0 SystemUsageCircle.qml
+SystemUsageGraph 1.0 SystemUsageGraph.qml
