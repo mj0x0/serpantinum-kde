@@ -11,7 +11,7 @@ StatusWidget {
     id: net
     accentKey: "bar.networkAccent"
     stockAccent: Colors.md3.primary
-    subWidth: netLabel.visible ? netRow.implicitWidth + (net.isCompact ? barWindow.s(20) : barWindow.s(24)) : net.cell
+    subWidth: netLabel.visible ? netRow.implicitWidth + (net.isCompact ? barWindow.s(22) : barWindow.s(24)) : net.cell
     readonly property bool showLabel: ShellSettings.value("bar.networkShowLabel", true) !== false
     hovered: netMouse.containsMouse
 

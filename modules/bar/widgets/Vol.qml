@@ -9,7 +9,7 @@ StatusWidget {
     id: vol
     accentKey: "bar.volAccent"
     stockAccent: Colors.md3.tertiary
-    subWidth: volLabel.visible ? volRow.implicitWidth + (vol.isCompact ? barWindow.s(20) : barWindow.s(24)) : vol.cell
+    subWidth: volLabel.visible ? volRow.implicitWidth + (vol.isCompact ? barWindow.s(22) : barWindow.s(24)) : vol.cell
     readonly property bool showPercent: ShellSettings.value("bar.volShowPercent", true) !== false
     hovered: volMouse.containsMouse
 

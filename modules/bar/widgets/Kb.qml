@@ -7,7 +7,7 @@ import Quickshell
 
 StatusWidget {
     id: kb
-    subWidth: kbLabel.visible ? kbRow.implicitWidth + (kb.isCompact ? barWindow.s(20) : barWindow.s(24)) : kb.cell
+    subWidth: kbLabel.visible ? kbRow.implicitWidth + (kb.isCompact ? barWindow.s(22) : barWindow.s(24)) : kb.cell
     readonly property bool showLayout: ShellSettings.value("bar.kbShowLayout", true) !== false
     hovered: kbMouse.containsMouse
 

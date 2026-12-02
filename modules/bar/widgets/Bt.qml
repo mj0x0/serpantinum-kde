@@ -10,7 +10,7 @@ StatusWidget {
     active: barWindow.btEnabled
     accentKey: "bar.btAccent"
     stockAccent: Colors.md3.secondary
-    subWidth: btLabel.visible ? btRow.implicitWidth + (bt.isCompact ? barWindow.s(20) : barWindow.s(24)) : bt.cell
+    subWidth: btLabel.visible ? btRow.implicitWidth + (bt.isCompact ? barWindow.s(22) : barWindow.s(24)) : bt.cell
     readonly property bool showName: ShellSettings.value("bar.btShowName", true) !== false
     hovered: btMouse.containsMouse
 

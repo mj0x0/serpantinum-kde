@@ -19,7 +19,7 @@ Rectangle {
     property int revealDelay: 0
     property bool hovered: false
     // One icon cell along the bar, the same number on both axes.
-    readonly property real cell: barWindow.s(28)
+    readonly property real cell: isCompact ? barWindow.s(26) : barWindow.s(28)
     property real subWidth: cell
     property real subHeight: cell
     property real targetX: 0

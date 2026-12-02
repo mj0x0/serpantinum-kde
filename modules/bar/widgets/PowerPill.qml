@@ -25,7 +25,7 @@ StatusWidget {
     active: shownHold
     accentKey: "bar.powerAccent"
     stockAccent: power.accent
-    subWidth: powerLabel.visible ? powerRow.implicitWidth + (power.isCompact ? barWindow.s(20) : barWindow.s(24)) : power.cell
+    subWidth: powerLabel.visible ? powerRow.implicitWidth + (power.isCompact ? barWindow.s(22) : barWindow.s(24)) : power.cell
     hovered: powerMouse.containsMouse
 
     function reportPos() {
