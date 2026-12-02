@@ -60,16 +60,18 @@ get_icon() {
     echo "$icon|$quote"
 }
 
-get_hex() {
+# A palette role name, resolved against the live theme by the QML. Never a literal:
+# these used to be Catppuccin hexes and ignored every theme the shell ships.
+get_tone() {
     case $1 in
-        "50d"|"50n") echo "#84afdb" ;;
-        "01d") echo "#f9e2af" ;;
-        "01n") echo "#cba6f7" ;;
-        "02d"|"02n"|"03d"|"03n"|"04d"|"04n") echo "#bac2de" ;;
-        "09d"|"09n"|"10d"|"10n") echo "#74c7ec" ;;
-        "11d"|"11n") echo "#f9e2af" ;;
-        "13d"|"13n") echo "#cdd6f4" ;;
-        *) echo "#cdd6f4" ;;
+        "50d"|"50n") echo "blue" ;;
+        "01d") echo "yellow" ;;
+        "01n") echo "mauve" ;;
+        "02d"|"02n"|"03d"|"03n"|"04d"|"04n") echo "subtext1" ;;
+        "09d"|"09n"|"10d"|"10n") echo "sapphire" ;;
+        "11d"|"11n") echo "yellow" ;;
+        "13d"|"13n") echo "text" ;;
+        *) echo "text" ;;
     esac
 }
 
@@ -93,13 +95,13 @@ write_dummy_data() {
             \"humidity\": \"0\",
             \"pop\": \"0\",
             \"icon\": \"\",
-            \"hex\": \"#cdd6f4\",
+            \"tone\": \"text\",
             \"desc\": \"No API Key\",
-            \"hourly\": [{\"time\": \"00:00\", \"temp\": \"0.0\", \"icon\": \"\", \"hex\": \"#cdd6f4\"}]
+            \"hourly\": [{\"time\": \"00:00\", \"temp\": \"0.0\", \"icon\": \"\", \"tone\": \"text\"}]
         },"
     done
     final_json="${final_json%,}]"
-    echo "{ \"current_temp\": \"--\", \"current_icon\": \"\", \"current_hex\": \"#cdd6f4\", \"forecast\": ${final_json} }" > "${json_file}"
+    echo "{ \"current_temp\": \"--\", \"current_icon\": \"\", \"current_tone\": \"text\", \"forecast\": ${final_json} }" > "${json_file}"
 }
 
 get_data() {
@@ -132,7 +134,7 @@ get_data() {
     c_temp=$(printf "%.1f" "$c_temp")
     c_code=$(echo "$raw_weather" | jq -r '.weather[0].icon')
     c_icon=$(get_icon "$c_code" | cut -d'|' -f1)
-    c_hex=$(get_hex "$c_code")
+    c_tone=$(get_tone "$c_code")
 
     current_date=$(date +%Y-%m-%d)
     tomorrow_date=$(date -d "tomorrow" +%Y-%m-%d)
@@ -197,7 +199,7 @@ get_data() {
             f_desc=$(echo "$day_data" | jq -r '.[length/2 | floor].weather[0].description' | sed -e "s/\b\(.\)/\u\1/g")
             f_icon_data=$(get_icon "$f_code")
             f_icon=$(echo "$f_icon_data" | cut -d'|' -f1)
-            f_hex=$(get_hex "$f_code")
+            f_tone=$(get_tone "$f_code")
             
             f_day=$(date -d "$d" "+%a")
             f_full_day=$(date -d "$d" "+%A")
@@ -216,10 +218,10 @@ get_data() {
                 s_dt=$(echo "$slot_item" | jq ".dt")
                 s_time=$(date -d @$s_dt "+%H:%M")
                 s_code=$(echo "$slot_item" | jq -r ".weather[0].icon")
-                s_hex=$(get_hex "$s_code")
+                s_tone=$(get_tone "$s_code")
                 s_icon=$(get_icon "$s_code" | cut -d'|' -f1)
                 
-                hourly_json="${hourly_json} {\"time\": \"${s_time}\", \"temp\": \"${s_temp}\", \"icon\": \"${s_icon}\", \"hex\": \"${s_hex}\"},"
+                hourly_json="${hourly_json} {\"time\": \"${s_time}\", \"temp\": \"${s_temp}\", \"icon\": \"${s_icon}\", \"tone\": \"${s_tone}\"},"
             done
             hourly_json="${hourly_json%,}]"
 
@@ -235,7 +237,7 @@ get_data() {
                 \"humidity\": \"${f_hum}\",
                 \"pop\": \"${f_pop_pct}\",
                 \"icon\": \"${f_icon}\",
-                \"hex\": \"${f_hex}\",
+                \"tone\": \"${f_tone}\",
                 \"desc\": \"${f_desc}\",
                 \"hourly\": ${hourly_json}
             },"
@@ -243,7 +245,7 @@ get_data() {
         done
         final_json="${final_json%,}]"
 
-        echo "{ \"current_temp\": \"${c_temp}\", \"current_icon\": \"${c_icon}\", \"current_hex\": \"${c_hex}\", \"city\": \"${c_city}\", \"forecast\": ${final_json} }" > "${json_file}"
+        echo "{ \"current_temp\": \"${c_temp}\", \"current_icon\": \"${c_icon}\", \"current_tone\": \"${c_tone}\", \"city\": \"${c_city}\", \"forecast\": ${final_json} }" > "${json_file}"
     fi
 }
 
@@ -315,9 +317,9 @@ elif [[ "$1" == "--temp" ]]; then
     t=$(cat "$json_file" | jq -r '.forecast[0].max')
     echo "${t}${UNIT_SYM}"
 
-elif [[ "$1" == "--hex" ]]; then
+elif [[ "$1" == "--tone" ]]; then
     ensure_fresh
-    cat "$json_file" | jq -r '.forecast[0].hex'
+    cat "$json_file" | jq -r '.forecast[0].tone'
 
 elif [[ "$1" == "--current-icon" ]]; then
     ensure_fresh
@@ -337,12 +339,12 @@ elif [[ "$1" == "--current-temp" ]]; then
     fi
     echo "${t}${UNIT_SYM}"
 
-elif [[ "$1" == "--current-hex" ]]; then
+elif [[ "$1" == "--current-tone" ]]; then
     ensure_fresh
-    hex=$(cat "$json_file" | jq -r '.current_hex // empty')
-    if [[ -z "$hex" || "$hex" == "null" ]]; then 
+    tone=$(cat "$json_file" | jq -r '.current_tone // empty')
+    if [[ -z "$tone" || "$tone" == "null" ]]; then
         get_data
-        hex=$(cat "$json_file" | jq -r '.current_hex')
+        tone=$(cat "$json_file" | jq -r '.current_tone')
     fi
-    echo "$hex"
+    echo "$tone"
 fi

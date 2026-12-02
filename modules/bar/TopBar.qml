@@ -250,7 +250,8 @@ Variants {
 
             property string weatherIcon: ""
             property string weatherTemp: "--°"
-            property string weatherHex: mocha.yellow
+            property string weatherTone: "yellow"
+            readonly property color weatherColor: mocha[weatherTone] !== undefined ? mocha[weatherTone] : mocha.yellow
 
             readonly property string wifiIcon: Net.linkIcon
             readonly property string wifiSsid: Net.wifiSsid
@@ -434,7 +435,7 @@ Variants {
                     W="${barWindow.shellPath}/helpers/weather.sh"
                     bash "$W" --current-icon
                     bash "$W" --current-temp
-                    bash "$W" --current-hex
+                    bash "$W" --current-tone
                 `]
                 stdout: StdioCollector {
                     onStreamFinished: {
@@ -442,7 +443,7 @@ Variants {
                         if (lines.length >= 3) {
                             barWindow.weatherIcon = lines[0];
                             barWindow.weatherTemp = lines[1];
-                            barWindow.weatherHex = lines[2] || mocha.yellow;
+                            barWindow.weatherTone = lines[2] || "yellow";
                         }
                     }
                 }

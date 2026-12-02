@@ -35,8 +35,8 @@ Item {
     property bool hasLoadedOnce: WeatherBridge.isReady
     property bool isLoading: WeatherBridge.isLoading || !WeatherBridge.isReady
 
-    property string currentHex: WeatherBridge.currentHex
-    property color accentColor: (currentHex && currentHex.length === 7) ? currentHex : ThemeBackend.mauve
+    property string currentTone: WeatherBridge.currentTone
+    property color accentColor: (currentTone && ThemeBackend[currentTone] !== undefined) ? ThemeBackend[currentTone] : ThemeBackend.mauve
 
     property var hourlyList: []
 
@@ -275,7 +275,7 @@ Item {
 
                             Text {
                                 text: modelData.icon
-                                color: modelData.hex && modelData.hex.length === 7 ? modelData.hex : root.accentColor
+                                color: (modelData.tone && ThemeBackend[modelData.tone] !== undefined) ? ThemeBackend[modelData.tone] : root.accentColor
                                 font.family: ThemeBackend.fontFamily
                                 font.pixelSize: root.forecastIcon
                                 Layout.alignment: Qt.AlignHCenter

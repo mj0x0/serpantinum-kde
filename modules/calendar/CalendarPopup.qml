@@ -63,6 +63,8 @@ Item {
 
     // --- COLORS (Dynamic Matugen Palette) ---
     MatugenColors { id: _theme }
+    // weather.sh emits a palette role per condition; unknown or missing falls back.
+    function toneColor(tone) { return (tone && _theme[tone] !== undefined) ? _theme[tone] : window.text; }
     readonly property color base: _theme.base
     readonly property color mantle: _theme.mantle
     readonly property color crust: _theme.crust
@@ -221,8 +223,8 @@ Item {
     property int weatherView: 0
     property color activeWeatherHex: {
         if (!window.weatherData) return window.mauve;
-        if (window.weatherView === 0 && window.weatherData.current_hex) return window.weatherData.current_hex;
-        if (window.weatherData.forecast && window.weatherData.forecast[window.weatherView]) return window.weatherData.forecast[window.weatherView].hex;
+        if (window.weatherView === 0 && window.weatherData.current_tone) return window.toneColor(window.weatherData.current_tone);
+        if (window.weatherData.forecast && window.weatherData.forecast[window.weatherView]) return window.toneColor(window.weatherData.forecast[window.weatherView].tone);
         return window.mauve;
     }
 
@@ -927,7 +929,7 @@ Item {
                                         Layout.alignment: Qt.AlignHCenter
                                         text: modelData.icon || (window.weatherData && window.weatherData.forecast[window.weatherView] ? window.weatherData.forecast[window.weatherView].icon : "")
                                         font.family: "Iosevka Nerd Font"; font.pixelSize: Math.round(18 * window.sf)
-                                        color: isHighlighted ? window.base : (modelData.hex || window.text)  // Dynamic color per hourly condition
+                                        color: isHighlighted ? window.base : window.toneColor(modelData.tone)
                                         
                                         transform: Translate { y: hrMa.containsMouse ? Math.round(-3 * window.sf) : 0 }
                                         Behavior on transform { NumberAnimation { duration: 200; easing.type: Easing.OutBack } }

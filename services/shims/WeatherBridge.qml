@@ -21,7 +21,7 @@ Singleton {
     property string currentIcon: ""
     property string currentTemp: ""
     property string currentTempFormatted: "--°"
-    property string currentHex: (typeof ThemeBackend !== "undefined" && ThemeBackend.yellow) ? ThemeBackend.yellow.toString() : "#f9e2af"
+    property string currentTone: (typeof ThemeBackend !== "undefined" && ThemeBackend.yellow) ? ThemeBackend.yellow.toString() : "#f9e2af"
     property string unitSym: unit === "imperial" ? "°F" : (unit === "standard" ? "K" : "°C")
     property real latitude: 0.0
     property real longitude: 0.0
@@ -75,8 +75,8 @@ Singleton {
             if (parsed.current_temp !== undefined) {
                 root.currentTemp = parsed.current_temp.toString();
             }
-            if (parsed.current_hex !== undefined) {
-                root.currentHex = parsed.current_hex;
+            if (parsed.current_tone !== undefined) {
+                root.currentTone = parsed.current_tone;
             }
             if (parsed.unit_sym !== undefined) {
                 root.unitSym = parsed.unit_sym;
