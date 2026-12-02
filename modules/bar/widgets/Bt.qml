@@ -10,7 +10,7 @@ StatusWidget {
     active: barWindow.btEnabled
     accentKey: "bar.btAccent"
     stockAccent: Colors.md3.secondary
-    subWidth: btLabel.visible ? btRow.implicitWidth + barWindow.s(24) : bt.cell
+    subWidth: btLabel.visible ? btRow.implicitWidth + (bt.isCompact ? barWindow.s(20) : barWindow.s(24)) : bt.cell
     readonly property bool showName: ShellSettings.value("bar.btShowName", true) !== false
     hovered: btMouse.containsMouse
 
@@ -30,7 +30,7 @@ StatusWidget {
 
     Rectangle {
         anchors.fill: parent
-        radius: barWindow.innerRadius
+        radius: bt.subRadius
         opacity: (barWindow.isBtOn && bt.fillVisible) ? 1.0 : 0.0
         Behavior on opacity { NumberAnimation { duration: 300 } }
         gradient: Gradient {
@@ -43,16 +43,16 @@ StatusWidget {
         id: btRow
         anchors.verticalCenter: parent.verticalCenter
         x: (parent.width - width) / 2
-        spacing: barWindow.s(8)
-        Text { anchors.verticalCenter: parent.verticalCenter; text: barWindow.btIcon; font.family: "Iosevka Nerd Font"; font.pixelSize: barWindow.s(16); color: barWindow.isBtOn ? bt.onColor : bt.offColor }
+        spacing: bt.isCompact ? barWindow.s(7) : barWindow.s(8)
+        Text { anchors.verticalCenter: parent.verticalCenter; text: barWindow.btIcon; font.family: "Iosevka Nerd Font"; font.pixelSize: bt.isCompact ? barWindow.s(15) : barWindow.s(16); color: barWindow.isBtOn ? bt.onColor : bt.offColor }
         Text {
             id: btLabel
             anchors.verticalCenter: parent.verticalCenter
             text: barWindow.btDevice
             visible: !bt.vertical && bt.showName && text !== ""
-            font.family: Fonts.ui; font.pixelSize: barWindow.s(13); font.weight: Font.Black
+            font.family: Fonts.ui; font.pixelSize: bt.isCompact ? barWindow.s(12) : barWindow.s(13); font.weight: Font.Black
             color: barWindow.isBtOn ? bt.onColor : bt.offText
-            width: Math.min(implicitWidth, barWindow.s(100)); elide: Text.ElideRight
+            width: Math.min(implicitWidth, bt.isCompact ? barWindow.s(96) : barWindow.s(100)); elide: Text.ElideRight
         }
     }
     MouseArea { id: btMouse; hoverEnabled: true; anchors.fill: parent; onClicked: { Sounds.playSfx("system/quick_click.wav"); BluetoothState.toggle(); } }

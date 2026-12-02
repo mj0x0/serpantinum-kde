@@ -44,7 +44,7 @@ StatusWidget {
 
                 Item {
                     anchors.centerIn: parent
-                    width: barWindow.s(18)
+                    width: pinned.isCompact ? barWindow.s(17) : barWindow.s(18)
                     height: width
                     scale: pinMa.pressed ? 0.9 : (pinMa.containsMouse ? 1.12 : 1.0)
                     Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutBack } }
@@ -54,7 +54,7 @@ StatusWidget {
                         visible: pin.hasGlyph
                         text: pin.hasGlyph ? pin.ov.glyph : ""
                         font.family: (pin.ov && pin.ov.font) ? pin.ov.font : Fonts.icons
-                        font.pixelSize: barWindow.s(17)
+                        font.pixelSize: pinned.isCompact ? barWindow.s(16) : barWindow.s(17)
                         color: {
                             var k = (pin.ov && pin.ov.color) ? pin.ov.color : "";
                             if (!k) return pinMa.containsMouse ? mocha.text : mocha.subtext0;

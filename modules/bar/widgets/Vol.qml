@@ -9,7 +9,7 @@ StatusWidget {
     id: vol
     accentKey: "bar.volAccent"
     stockAccent: Colors.md3.tertiary
-    subWidth: volLabel.visible ? volRow.implicitWidth + barWindow.s(24) : vol.cell
+    subWidth: volLabel.visible ? volRow.implicitWidth + (vol.isCompact ? barWindow.s(20) : barWindow.s(24)) : vol.cell
     readonly property bool showPercent: ShellSettings.value("bar.volShowPercent", true) !== false
     hovered: volMouse.containsMouse
 
@@ -29,7 +29,7 @@ StatusWidget {
 
     Rectangle {
         anchors.fill: parent
-        radius: barWindow.innerRadius
+        radius: vol.subRadius
         opacity: (barWindow.isSoundActive && vol.fillVisible) ? 1.0 : 0.0
         Behavior on opacity { NumberAnimation { duration: 300 } }
         gradient: Gradient {
@@ -42,10 +42,10 @@ StatusWidget {
         id: volRow
         anchors.verticalCenter: parent.verticalCenter
         x: (parent.width - width) / 2
-        spacing: barWindow.s(8)
+        spacing: vol.isCompact ? barWindow.s(7) : barWindow.s(8)
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            text: barWindow.volIcon; font.family: "Iosevka Nerd Font"; font.pixelSize: barWindow.s(16)
+            text: barWindow.volIcon; font.family: "Iosevka Nerd Font"; font.pixelSize: vol.isCompact ? barWindow.s(15) : barWindow.s(16)
             color: barWindow.isSoundActive ? vol.onColor : vol.offColor
         }
         Text {
@@ -53,7 +53,7 @@ StatusWidget {
             visible: !vol.vertical && vol.showPercent
             anchors.verticalCenter: parent.verticalCenter
             text: barWindow.volPercent
-            font.family: Fonts.ui; font.pixelSize: barWindow.s(13); font.weight: Font.Black
+            font.family: Fonts.ui; font.pixelSize: vol.isCompact ? barWindow.s(12) : barWindow.s(13); font.weight: Font.Black
             color: barWindow.isSoundActive ? vol.onColor : vol.offText
         }
     }

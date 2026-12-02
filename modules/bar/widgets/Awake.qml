@@ -14,7 +14,7 @@ StatusWidget {
 
     Rectangle {
         anchors.fill: parent
-        radius: barWindow.innerRadius
+        radius: awake.subRadius
         opacity: (KeepAwakeState.active && awake.fillVisible) ? 1.0 : 0.0
         Behavior on opacity { NumberAnimation { duration: 300 } }
         gradient: Gradient {
@@ -31,7 +31,7 @@ StatusWidget {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: "\u{f0176}"
-            font.family: "Iosevka Nerd Font"; font.pixelSize: barWindow.s(16)
+            font.family: "Iosevka Nerd Font"; font.pixelSize: awake.isCompact ? barWindow.s(15) : barWindow.s(16)
             color: KeepAwakeState.active ? awake.onColor : awake.offText
             Behavior on color { ColorAnimation { duration: 300 } }
         }

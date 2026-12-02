@@ -40,7 +40,7 @@ StatusWidget {
 
     Rectangle {
         anchors.fill: parent
-        radius: barWindow.innerRadius
+        radius: trayPill.subRadius
         opacity: trayPill.fillVisible ? 1.0 : 0.0
         gradient: Gradient {
             orientation: Gradient.Horizontal
@@ -53,7 +53,7 @@ StatusWidget {
         anchors.centerIn: parent
         text: "\u{f15fc}"   // md-dots_grid
         font.family: Fonts.icons
-        font.pixelSize: barWindow.s(17)
+        font.pixelSize: trayPill.isCompact ? barWindow.s(16) : barWindow.s(17)
         color: trayPill.onColor
     }
 

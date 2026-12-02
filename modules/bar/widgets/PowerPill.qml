@@ -25,7 +25,7 @@ StatusWidget {
     active: shownHold
     accentKey: "bar.powerAccent"
     stockAccent: power.accent
-    subWidth: powerLabel.visible ? powerRow.implicitWidth + barWindow.s(24) : power.cell
+    subWidth: powerLabel.visible ? powerRow.implicitWidth + (power.isCompact ? barWindow.s(20) : barWindow.s(24)) : power.cell
     hovered: powerMouse.containsMouse
 
     function reportPos() {
@@ -44,7 +44,7 @@ StatusWidget {
 
     Rectangle {
         anchors.fill: parent
-        radius: barWindow.innerRadius
+        radius: power.subRadius
         opacity: (power.shownHold && power.fillVisible) ? 1.0 : 0.0
         Behavior on opacity { NumberAnimation { duration: 300 } }
         gradient: Gradient {
@@ -57,11 +57,11 @@ StatusWidget {
         id: powerRow
         anchors.verticalCenter: parent.verticalCenter
         x: (parent.width - width) / 2
-        spacing: barWindow.s(6)
+        spacing: power.isCompact ? barWindow.s(5) : barWindow.s(6)
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: "\u{f04b3}"
-            font.family: "Iosevka Nerd Font"; font.pixelSize: barWindow.s(16)
+            font.family: "Iosevka Nerd Font"; font.pixelSize: power.isCompact ? barWindow.s(15) : barWindow.s(16)
             color: power.onColor
         }
         Text {
@@ -69,7 +69,7 @@ StatusWidget {
             anchors.verticalCenter: parent.verticalCenter
             visible: !power.vertical && power.count > 0
             text: power.count
-            font.family: Fonts.ui; font.pixelSize: barWindow.s(13); font.weight: Font.Black
+            font.family: Fonts.ui; font.pixelSize: power.isCompact ? barWindow.s(12) : barWindow.s(13); font.weight: Font.Black
             color: power.onColor
         }
     }

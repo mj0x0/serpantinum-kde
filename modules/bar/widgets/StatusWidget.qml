@@ -10,6 +10,9 @@ Rectangle {
     required property var mocha
     property bool vertical: false
     property bool grouped: false
+    // Upstream BarModule: inside a group, or a distinct pill on a solid bar, steps its contents down a size.
+    readonly property bool isCompact: grouped || (barWindow.isSolid && barWindow.distinctPills)
+    readonly property real subRadius: Math.max(0, barWindow.innerRadius - (isCompact ? barWindow.s(1) : 0))
     property bool placed: true
     property bool active: true
     property bool revealed: false
@@ -21,7 +24,7 @@ Rectangle {
     property real subHeight: cell
     property real targetX: 0
     property real targetY: 0
-    readonly property real pillHeight: barWindow.s(34)
+    readonly property real pillHeight: isCompact ? barWindow.s(32) : barWindow.s(34)
     default property alias content: sub.data
     property alias sub: sub
     // Solid styles swallow this inner pill too, the way pillBg drops the outer one;
@@ -82,7 +85,7 @@ Rectangle {
         anchors.centerIn: parent
         width: root.vertical ? root.pillHeight : root.subWidth
         height: root.vertical ? root.subHeight : root.pillHeight
-        radius: barWindow.innerRadius
+        radius: root.subRadius
         color: root.subColor
         clip: true
         scale: root.hovered ? 1.05 : 1.0

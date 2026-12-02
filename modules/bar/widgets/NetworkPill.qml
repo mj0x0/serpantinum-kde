@@ -11,7 +11,7 @@ StatusWidget {
     id: net
     accentKey: "bar.networkAccent"
     stockAccent: Colors.md3.primary
-    subWidth: netLabel.visible ? netRow.implicitWidth + barWindow.s(24) : net.cell
+    subWidth: netLabel.visible ? netRow.implicitWidth + (net.isCompact ? barWindow.s(20) : barWindow.s(24)) : net.cell
     readonly property bool showLabel: ShellSettings.value("bar.networkShowLabel", true) !== false
     hovered: netMouse.containsMouse
 
@@ -31,7 +31,7 @@ StatusWidget {
 
     Rectangle {
         anchors.fill: parent
-        radius: barWindow.innerRadius
+        radius: net.subRadius
         // Net.ready gates the 1-3s warm-up, where every device list is still empty.
         opacity: (!Net.ready || !net.fillVisible) ? 0.0 : (barWindow.showEthernet ? (barWindow.ethStatus === "Connected" ? 1.0 : 0.0) : (barWindow.isWifiOn ? 1.0 : 0.0))
         Behavior on opacity { NumberAnimation { duration: 300 } }
@@ -46,11 +46,11 @@ StatusWidget {
         id: netRow
         anchors.verticalCenter: parent.verticalCenter
         x: (parent.width - width) / 2
-        spacing: barWindow.s(8)
+        spacing: net.isCompact ? barWindow.s(7) : barWindow.s(8)
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: barWindow.vpnActive ? "󰦝" : (barWindow.showEthernet ? "󰈀" : barWindow.wifiIcon)
-            font.family: "Iosevka Nerd Font"; font.pixelSize: barWindow.s(16)
+            font.family: "Iosevka Nerd Font"; font.pixelSize: net.isCompact ? barWindow.s(15) : barWindow.s(16)
             color: barWindow.showEthernet ? (barWindow.ethStatus === "Connected" ? net.onColor : net.offColor) : (barWindow.isWifiOn ? net.onColor : net.offColor)
         }
         Text {
@@ -58,9 +58,9 @@ StatusWidget {
             anchors.verticalCenter: parent.verticalCenter
             text: barWindow.showEthernet ? barWindow.ethStatus : ((barWindow.isWifiOn ? (barWindow.wifiSsid !== "" ? barWindow.wifiSsid : "On") : "Off"))
             visible: !net.vertical && net.showLabel && text !== ""
-            font.family: Fonts.ui; font.pixelSize: barWindow.s(13); font.weight: Font.Black
+            font.family: Fonts.ui; font.pixelSize: net.isCompact ? barWindow.s(12) : barWindow.s(13); font.weight: Font.Black
             color: barWindow.showEthernet ? (barWindow.ethStatus === "Connected" ? net.onColor : net.offText) : (barWindow.isWifiOn ? net.onColor : net.offText)
-            width: Math.min(implicitWidth, barWindow.s(100)); elide: Text.ElideRight
+            width: Math.min(implicitWidth, net.isCompact ? barWindow.s(96) : barWindow.s(100)); elide: Text.ElideRight
         }
     }
     MouseArea { id: netMouse; anchors.fill: parent; hoverEnabled: true; onClicked: { Sounds.playSfx("system/quick_click.wav"); NetworkState.toggle(); } }

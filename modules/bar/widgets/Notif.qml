@@ -29,7 +29,7 @@ StatusWidget {
         id: bell
         anchors.centerIn: parent
         text: DndState.enabled ? "󰂛" : "󰂚"
-        font.family: "Iosevka Nerd Font"; font.pixelSize: barWindow.s(20)
+        font.family: "Iosevka Nerd Font"; font.pixelSize: notif.isCompact ? barWindow.s(19) : barWindow.s(20)
         color: DndState.enabled ? mocha.red : (bellMouse.containsMouse ? mocha.blue : notif.stateAccent)
         Behavior on color { ColorAnimation { duration: 300 } }
     }
