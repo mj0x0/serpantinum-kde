@@ -31,10 +31,10 @@ Rectangle {
     readonly property real targetWidth: (placed && !vertical && hasContent) ? hRow.implicitWidth + barWindow.s(24) : 0
     readonly property real targetHeight: (placed && vertical && hasContent) ? vCol.implicitHeight + barWindow.s(20) : 0
 
-    x: vertical ? 0 : targetX
-    y: vertical ? targetY : (parent.height - barWindow.barHeight) / 2
-    width: vertical ? parent.width : targetWidth
-    height: vertical ? targetHeight : barWindow.barHeight
+    x: vertical ? Math.round((parent.width - width) / 2) : targetX
+    y: vertical ? targetY : Math.round((parent.height - height) / 2)
+    width: vertical ? (grouped ? barWindow.groupedThick : barWindow.pillThick) : targetWidth
+    height: vertical ? targetHeight : (grouped ? barWindow.groupedThick : barWindow.pillThick)
     Behavior on x { enabled: barWindow.startupCascadeFinished && !info.vertical; NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
     Behavior on y { enabled: barWindow.startupCascadeFinished && info.vertical; NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
     Behavior on width { enabled: !info.vertical; NumberAnimation { duration: 400; easing.type: Easing.OutQuint } }

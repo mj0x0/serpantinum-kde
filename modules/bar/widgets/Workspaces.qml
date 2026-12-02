@@ -73,12 +73,12 @@ Rectangle {
     readonly property bool hasContent: shown && placed && workspacesModel.count > 0
     readonly property real targetWidth: (hasContent && !vertical) ? wsLayout.implicitWidth + barWindow.s(20) : 0
     readonly property real targetHeight: (hasContent && vertical) ? wsLayout.implicitHeight + barWindow.s(20) : 0
-    height: vertical ? targetHeight : barWindow.barHeight
-    y: vertical ? targetY : (parent.height - barWindow.barHeight) / 2
+    height: vertical ? targetHeight : (grouped ? barWindow.groupedThick : barWindow.pillThick)
+    y: vertical ? targetY : Math.round((parent.height - height) / 2)
     clip: true
 
-    width: vertical ? parent.width : targetWidth
-    x: vertical ? 0 : targetX
+    width: vertical ? (grouped ? barWindow.groupedThick : barWindow.pillThick) : targetWidth
+    x: vertical ? Math.round((parent.width - width) / 2) : targetX
     Behavior on x { enabled: barWindow.startupCascadeFinished && !workspacesBox.vertical; NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
     Behavior on y { enabled: barWindow.startupCascadeFinished && workspacesBox.vertical; NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
 

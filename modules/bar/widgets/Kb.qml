@@ -7,7 +7,7 @@ import Quickshell
 
 StatusWidget {
     id: kb
-    subWidth: kbRow.implicitWidth + barWindow.s(kb.showLayout ? 24 : 12)
+    subWidth: kbLabel.visible ? kbRow.implicitWidth + barWindow.s(24) : kb.cell
     readonly property bool showLayout: ShellSettings.value("bar.kbShowLayout", true) !== false
     hovered: kbMouse.containsMouse
 
@@ -17,7 +17,7 @@ StatusWidget {
         x: (parent.width - width) / 2
         spacing: barWindow.s(8)
         Text { anchors.verticalCenter: parent.verticalCenter; text: "󰌌"; font.family: "Iosevka Nerd Font"; font.pixelSize: barWindow.s(16); color: kb.hovered ? mocha.text : mocha.overlay2 }
-        Text { visible: !kb.vertical && kb.showLayout; anchors.verticalCenter: parent.verticalCenter; text: barWindow.kbLayout; font.family: Fonts.ui; font.pixelSize: barWindow.s(13); font.weight: Font.Black; color: mocha.text }
+        Text { id: kbLabel; visible: !kb.vertical && kb.showLayout; anchors.verticalCenter: parent.verticalCenter; text: barWindow.kbLayout; font.family: Fonts.ui; font.pixelSize: barWindow.s(13); font.weight: Font.Black; color: mocha.text }
     }
     MouseArea {
         id: kbMouse

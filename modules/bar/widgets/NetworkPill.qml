@@ -11,7 +11,7 @@ StatusWidget {
     id: net
     accentKey: "bar.networkAccent"
     stockAccent: Colors.md3.primary
-    subWidth: netRow.implicitWidth + barWindow.s(net.showLabel ? 24 : 12)
+    subWidth: netLabel.visible ? netRow.implicitWidth + barWindow.s(24) : net.cell
     readonly property bool showLabel: ShellSettings.value("bar.networkShowLabel", true) !== false
     hovered: netMouse.containsMouse
 
@@ -54,6 +54,7 @@ StatusWidget {
             color: barWindow.showEthernet ? (barWindow.ethStatus === "Connected" ? net.onColor : net.offColor) : (barWindow.isWifiOn ? net.onColor : net.offColor)
         }
         Text {
+            id: netLabel
             anchors.verticalCenter: parent.verticalCenter
             text: barWindow.showEthernet ? barWindow.ethStatus : ((barWindow.isWifiOn ? (barWindow.wifiSsid !== "" ? barWindow.wifiSsid : "On") : "Off"))
             visible: !net.vertical && net.showLabel && text !== ""

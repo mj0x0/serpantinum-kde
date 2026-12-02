@@ -15,9 +15,10 @@ Rectangle {
     property bool revealed: false
     property int revealDelay: 0
     property bool hovered: false
-    property real subWidth: 0
-    // Along-the-bar size when vertical; only the tray needs more than one cell.
-    property real subHeight: barWindow.s(34)
+    // One icon cell along the bar, the same number on both axes.
+    readonly property real cell: barWindow.s(28)
+    property real subWidth: cell
+    property real subHeight: cell
     property real targetX: 0
     property real targetY: 0
     readonly property real pillHeight: barWindow.s(34)
@@ -49,10 +50,10 @@ Rectangle {
     readonly property real targetWidth: (placed && active && !vertical) ? subWidth + pad : 0
     readonly property real targetHeight: (placed && active && vertical) ? subHeight + pad : 0
 
-    x: vertical ? 0 : targetX
-    y: vertical ? targetY : (parent.height - barWindow.barHeight) / 2
-    width: vertical ? parent.width : targetWidth
-    height: vertical ? targetHeight : barWindow.barHeight
+    x: vertical ? Math.round((parent.width - width) / 2) : targetX
+    y: vertical ? targetY : Math.round((parent.height - height) / 2)
+    width: vertical ? (grouped ? barWindow.groupedThick : barWindow.pillThick) : targetWidth
+    height: vertical ? targetHeight : (grouped ? barWindow.groupedThick : barWindow.pillThick)
     Behavior on x { enabled: barWindow.startupCascadeFinished && !root.vertical; NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
     Behavior on y { enabled: barWindow.startupCascadeFinished && root.vertical; NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
     Behavior on width { enabled: !root.vertical; NumberAnimation { duration: 500; easing.type: Easing.OutQuint } }

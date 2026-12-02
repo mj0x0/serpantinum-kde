@@ -39,14 +39,14 @@ Rectangle {
     // Non-animated size for the placement engine; `width` animates toward it.
     readonly property real targetWidth: (hasContent && !vertical) ? naturalWidth - (compact ? compactSaving : 0) : 0
     readonly property real targetHeight: (hasContent && vertical) ? miniLayout.implicitHeight + barWindow.s(16) : 0
-    y: vertical ? targetY : (parent.height - barWindow.barHeight) / 2
-    height: vertical ? targetHeight : barWindow.barHeight
+    y: vertical ? targetY : Math.round((parent.height - height) / 2)
+    height: vertical ? targetHeight : (grouped ? barWindow.groupedThick : barWindow.pillThick)
     Behavior on height { NumberAnimation { duration: 400; easing.type: Easing.OutQuint } }
     clip: true
 
-    width: vertical ? parent.width : (hasContent ? (mini ? miniWidth : innerMediaLayout.implicitWidth + barWindow.s(24)) : 0)
+    width: vertical ? (grouped ? barWindow.groupedThick : barWindow.pillThick) : (hasContent ? (mini ? miniWidth : innerMediaLayout.implicitWidth + barWindow.s(24)) : 0)
     Behavior on width { NumberAnimation { duration: 400; easing.type: Easing.OutQuint } }
-    x: vertical ? 0 : targetX
+    x: vertical ? Math.round((parent.width - width) / 2) : targetX
     Behavior on x { enabled: barWindow.startupCascadeFinished && !mediaBox.vertical; NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
     Behavior on y { enabled: barWindow.startupCascadeFinished && mediaBox.vertical; NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
 

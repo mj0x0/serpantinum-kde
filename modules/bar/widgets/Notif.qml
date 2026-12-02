@@ -8,7 +8,6 @@ import QtQuick
 StatusWidget {
     id: notif
     accentKey: "bar.notifAccent"
-    subWidth: barWindow.s(34)
     hovered: bellMouse.containsMouse
     subColor: hovered ? Qt.rgba(mocha.surface1.r, mocha.surface1.g, mocha.surface1.b, 0.6) : "transparent"
 

@@ -28,10 +28,10 @@ Rectangle {
     readonly property real targetWidth: (hasContent && !vertical) ? leftLayout.width + barWindow.s(16) : 0
     readonly property real targetHeight: (hasContent && vertical) ? leftLayout.height + barWindow.s(16) : 0
 
-    x: vertical ? 0 : targetX
-    y: vertical ? targetY : (parent.height - barWindow.barHeight) / 2
-    width: vertical ? parent.width : targetWidth
-    height: vertical ? targetHeight : barWindow.barHeight
+    x: vertical ? Math.round((parent.width - width) / 2) : targetX
+    y: vertical ? targetY : Math.round((parent.height - height) / 2)
+    width: vertical ? (grouped ? barWindow.groupedThick : barWindow.pillThick) : targetWidth
+    height: vertical ? targetHeight : (grouped ? barWindow.groupedThick : barWindow.pillThick)
     Behavior on x { enabled: barWindow.startupCascadeFinished && !actions.vertical; NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
     Behavior on y { enabled: barWindow.startupCascadeFinished && actions.vertical; NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
     visible: placed && (vertical ? height : width) > 0

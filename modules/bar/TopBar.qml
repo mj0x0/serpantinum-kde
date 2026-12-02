@@ -105,9 +105,12 @@ Variants {
             // Pill chrome shared by every section. Solid styles swallow the pill
             // backgrounds unless distinctPills keeps the segmented look.
             readonly property color pillBg: isSolid
-                ? (distinctPills ? Qt.rgba(mocha.surface0.r, mocha.surface0.g, mocha.surface0.b, 0.6) : "transparent")
-                : Qt.rgba(mocha.base.r, mocha.base.g, mocha.base.b, barOpacity)
+                ? (distinctPills ? Qt.alpha(Qt.darker(mocha.surface0, 1.15), barOpacity) : "transparent")
+                : Qt.alpha(mocha.base, barOpacity)
             readonly property real pillBorderAlpha: isSolid ? 0 : 1
+            // Upstream BarModule: a distinct pill sits 6px inside the bar's faces, a grouped one 8.
+            readonly property real pillThick: isSolid && distinctPills ? barHeight - 6 : barHeight
+            readonly property real groupedThick: barHeight - 8
 
             implicitHeight: isVertical ? 0 : barHeight + edgeOverhang
             implicitWidth: isVertical ? barHeight + edgeOverhang : 0
@@ -520,7 +523,7 @@ Variants {
                 // --- section math ----------------------------------------------------------
                 readonly property real gap: barWindow.s(4)
                 readonly property real groupGap: barWindow.s(8)
-                readonly property real groupPad: barWindow.s(10)
+                readonly property real groupPad: barWindow.distinctPills ? barWindow.s(4) : barWindow.s(10)
                 readonly property real inset: barWindow.isSolid ? barWindow.s(4) : 0
 
                 function sectionSize(arr, natural) {
@@ -819,11 +822,12 @@ Variants {
                         if (first < 0) return { pos: 0, size: 0 };
                         return { pos: first - barContent.groupPad, size: last + lastW - first + barContent.groupPad * 2 };
                     }
+                    readonly property real cross: (barWindow.isSolid && barWindow.distinctPills) ? barWindow.barHeight - 6 : barWindow.barHeight
                     visible: m.size > 0 && (!barWindow.isSolid || barWindow.distinctPills)
-                    x: barContent.vertical ? 0 : m.pos
-                    y: barContent.vertical ? m.pos : (barContent.height - height) / 2
-                    width: barContent.vertical ? barContent.width : m.size
-                    height: barContent.vertical ? m.size : barWindow.barHeight
+                    x: barContent.vertical ? Math.round((barContent.width - width) / 2) : m.pos
+                    y: barContent.vertical ? m.pos : Math.round((barContent.height - height) / 2)
+                    width: barContent.vertical ? cross : m.size
+                    height: barContent.vertical ? m.size : cross
                     z: -1
                     radius: barWindow.pillRadius
                     color: barWindow.pillBg

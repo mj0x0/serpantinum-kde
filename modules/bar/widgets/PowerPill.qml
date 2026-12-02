@@ -25,7 +25,7 @@ StatusWidget {
     active: shownHold
     accentKey: "bar.powerAccent"
     stockAccent: power.accent
-    subWidth: powerRow.implicitWidth + barWindow.s(power.count > 0 ? 24 : 12)
+    subWidth: powerLabel.visible ? powerRow.implicitWidth + barWindow.s(24) : power.cell
     hovered: powerMouse.containsMouse
 
     function reportPos() {
@@ -65,6 +65,7 @@ StatusWidget {
             color: power.onColor
         }
         Text {
+            id: powerLabel
             anchors.verticalCenter: parent.verticalCenter
             visible: !power.vertical && power.count > 0
             text: power.count

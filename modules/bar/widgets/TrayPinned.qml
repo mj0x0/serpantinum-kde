@@ -19,7 +19,6 @@ StatusWidget {
         return out;
     }
 
-    readonly property real cell: barWindow.s(30)
     readonly property real runLength: cell * items.length
 
     active: shown && items.length > 0

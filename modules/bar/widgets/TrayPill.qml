@@ -33,7 +33,6 @@ StatusWidget {
 
     active: shown && count > 0
     revealed: barWindow.statusRevealed
-    subWidth: barWindow.s(34)
     hovered: trayMouse.containsMouse
 
     Component.onCompleted: TrayDrawerState.register(trayPill)

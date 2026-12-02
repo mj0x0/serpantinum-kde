@@ -43,10 +43,10 @@ Rectangle {
     readonly property real targetWidth: (placed && !vertical) ? contentLength + barWindow.s(24) : 0
     readonly property real targetHeight: (placed && vertical) ? contentLength + barWindow.s(20) : 0
 
-    x: vertical ? 0 : targetX
-    y: vertical ? targetY : (parent.height - barWindow.barHeight) / 2
-    width: vertical ? parent.width : targetWidth
-    height: vertical ? targetHeight : barWindow.barHeight
+    x: vertical ? Math.round((parent.width - width) / 2) : targetX
+    y: vertical ? targetY : Math.round((parent.height - height) / 2)
+    width: vertical ? (grouped ? barWindow.groupedThick : barWindow.pillThick) : targetWidth
+    height: vertical ? targetHeight : (grouped ? barWindow.groupedThick : barWindow.pillThick)
     Behavior on x { enabled: barWindow.startupCascadeFinished && !vis.vertical; NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
     Behavior on y { enabled: barWindow.startupCascadeFinished && vis.vertical; NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
     visible: placed && (vertical ? height : width) > 0
@@ -64,8 +64,9 @@ Rectangle {
 
     Visualizer {
         anchors.centerIn: parent
-        width: vis.vertical ? Math.max(14, vis.width - vis.barWindow.s(8)) : vis.contentLength
-        height: vis.vertical ? vis.contentLength : Math.max(14, vis.height - vis.barWindow.s(8))
+        // Off the bar, not the pill: a thinner grouped/distinct pill must not shorten the bars.
+        width: vis.vertical ? Math.max(14, vis.barWindow.barHeight - vis.barWindow.s(8)) : vis.contentLength
+        height: vis.vertical ? vis.contentLength : Math.max(14, vis.barWindow.barHeight - vis.barWindow.s(8))
         vertical: vis.vertical
         active: vis.subscribed
         continuous: vis.visContinuous
@@ -84,7 +85,7 @@ Rectangle {
 
         // Centred bars keep their old 0.65-of-the-pill reach; aligned to an edge they reach it.
         maxLength: vis.visContinuous ? ((vis.vertical ? width : height) - 2)
-                 : (vis.visAlign === "center" ? 0.65 * (vis.vertical ? vis.width : vis.height)
+                 : (vis.visAlign === "center" ? 0.65 * vis.barWindow.barHeight
                                               : (vis.vertical ? width : height))
         spacing: vis.barSp
         minLength: vis.barWindow.s(4)

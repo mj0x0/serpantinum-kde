@@ -10,7 +10,6 @@ StatusWidget {
     stockAccent: Colors.palette.secondary60
     stockAccentHi: Colors.palette.secondary80
     active: KeepAwakeState.active
-    subWidth: awakeRow.implicitWidth + barWindow.s(12)
     hovered: awakeMouse.containsMouse
 
     Rectangle {

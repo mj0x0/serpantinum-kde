@@ -50,10 +50,10 @@ Rectangle {
     readonly property real targetWidth: (placed && !vertical) ? faceWidth : 0
     readonly property real targetHeight: (placed && vertical) ? faceHeight : 0
 
-    x: vertical ? 0 : targetX
-    y: vertical ? targetY : (parent.height - barWindow.barHeight) / 2
-    width: vertical ? parent.width : targetWidth
-    height: vertical ? targetHeight : barWindow.barHeight
+    x: vertical ? Math.round((parent.width - width) / 2) : targetX
+    y: vertical ? targetY : Math.round((parent.height - height) / 2)
+    width: vertical ? (grouped ? barWindow.groupedThick : barWindow.pillThick) : targetWidth
+    height: vertical ? targetHeight : (grouped ? barWindow.groupedThick : barWindow.pillThick)
     Behavior on x { enabled: barWindow.startupCascadeFinished && !timedate.vertical; NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
     Behavior on y { enabled: barWindow.startupCascadeFinished && timedate.vertical; NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
     Behavior on width { enabled: !timedate.vertical; NumberAnimation { duration: 400; easing.type: Easing.OutExpo } }
