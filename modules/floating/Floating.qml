@@ -36,8 +36,10 @@ Variants {
                 if (!morphingBackground || morphingBackground.width <= 0)
                     return Qt.rect(0, 0, 0, 0);
 
-                var r = morphingBackground.mapToItem(null, 0, 0,
-                                                     morphingBackground.width,
+                // A Region carries one radius, so push its attached-side corners off screen.
+                var edgeR = floatingWidget.containerRadius;
+                var r = morphingBackground.mapToItem(null, -edgeR, 0,
+                                                     morphingBackground.width + edgeR,
                                                      morphingBackground.height);
                 if (!r || r.width <= 0 || r.height <= 0)
                     return Qt.rect(0, 0, 0, 0);
@@ -54,7 +56,7 @@ Variants {
                 y: Math.round(floatingWidget.panelBlurRect.y)
                 width: Math.round(floatingWidget.panelBlurRect.width)
                 height: Math.round(floatingWidget.panelBlurRect.height)
-                radius: Radius.outer(floatingWidget.s(15))
+                radius: floatingWidget.containerRadius
             }
 
             // Hide the overlay over fullscreen apps; state from the KWin bridge.
@@ -386,6 +388,10 @@ Variants {
                 }
             }
             
+            property real containerRadius: Radius.outer(s(15))
+            property real outerCornerRadius: Radius.scaled(s(24), 1.5, s(24))
+            property real edgeBleed: Math.max(2, Math.ceil(s(2)))
+
             property real h_in: s(32) 
             property real h_ac: Math.max(Math.round(s(54)), Math.round(activeTabMetrics.width + s(20)))
             property real itemSpacing: s(10)
@@ -448,8 +454,8 @@ Variants {
 
                 let relMinX = -cw / 2 - buffer;
                 let relMaxX = -cw / 2 + innerW + buffer;
-                let relMinY = -innerH / 2 - buffer;
-                let relMaxY = innerH / 2 + buffer;
+                let relMinY = -innerH / 2 - floatingWidget.outerCornerRadius - buffer;
+                let relMaxY = innerH / 2 + floatingWidget.outerCornerRadius + buffer;
 
                 let rot = floatingWidget.targetRotation;
                 let aabbX = 0, aabbY = 0, aabbW = 0, aabbH = 0;
@@ -471,7 +477,7 @@ Variants {
                     aabbH = relMaxX - relMinX;
                 } else {
                     aabbW = innerW + buffer * 2; 
-                    aabbH = innerH + buffer * 2;
+                    aabbH = innerH + floatingWidget.outerCornerRadius * 2 + buffer * 2;
                     aabbX = cx - aabbW / 2; 
                     aabbY = cy - aabbH / 2;
                 }
@@ -565,7 +571,7 @@ Variants {
                 if (isExpanded) {
                     length += targetExpandedExtraLength;
                 }
-                return (length / 2) + s(5);
+                return (length / 2) + outerCornerRadius + s(5);
             }
 
             property real clampedCenterX: safeClamp(currentPos, floatingWidget.width, targetEdgeMargin)
@@ -954,21 +960,53 @@ Variants {
                         }
                     }
 
+                    // Concave coves that flare the attached side into the screen edge.
+                    ShaderEffect {
+                        visible: floatingWidget.outerCornerRadius > 0.5
+                        x: 0
+                        y: -floatingWidget.outerCornerRadius
+                        width: floatingWidget.outerCornerRadius
+                        height: floatingWidget.outerCornerRadius
+                        opacity: 0.85
+                        property vector2d itemSize: Qt.vector2d(width, height)
+                        property real cornerIndex: 2.0
+                        property color color: mocha.base
+                        fragmentShader: Qt.resolvedUrl("../../services/reusables/assets/shaders/ui/corner_cutout.frag.qsb")
+                    }
+
+                    ShaderEffect {
+                        visible: floatingWidget.outerCornerRadius > 0.5
+                        x: 0
+                        y: parent.height
+                        width: floatingWidget.outerCornerRadius
+                        height: floatingWidget.outerCornerRadius
+                        opacity: 0.85
+                        property vector2d itemSize: Qt.vector2d(width, height)
+                        property real cornerIndex: 0.0
+                        property color color: mocha.base
+                        fragmentShader: Qt.resolvedUrl("../../services/reusables/assets/shaders/ui/corner_cutout.frag.qsb")
+                    }
+
                     Rectangle {
                         id: morphingBackground
-                        x: -floatingWidget.s(15) 
+                        x: -floatingWidget.edgeBleed
                         y: 0
-                        width: floatingWidget.s(15) + parent.width
+                        width: parent.width + floatingWidget.edgeBleed
                         height: parent.height
-                        radius: Radius.outer(floatingWidget.s(15)) 
+                        radius: floatingWidget.containerRadius
+                        topLeftRadius: 0
+                        bottomLeftRadius: 0
+                        topRightRadius: floatingWidget.containerRadius
+                        bottomRightRadius: floatingWidget.containerRadius
                         color: Qt.rgba(mocha.base.r, mocha.base.g, mocha.base.b, 0.85)
-                        border.width: 1
-                        border.color: Qt.rgba(mocha.text.r, mocha.text.g, mocha.text.b, 0.08)
 
                         MouseArea {
                             id: sidebarDragArea
                             anchors.fill: parent
                             anchors.margins: floatingWidget.isExpanded ? -floatingWidget.s(60) : -floatingWidget.s(15) 
+                            // Hover has to reach the coves, or the panel hides under the pointer.
+                            anchors.topMargin: anchors.margins - floatingWidget.outerCornerRadius
+                            anchors.bottomMargin: anchors.margins - floatingWidget.outerCornerRadius
                             hoverEnabled: true
                             enabled: floatingWidget.isSidebarVisible 
                             
