@@ -17,11 +17,31 @@ Item {
 
     // Exposed to shell.qml for the window input mask (reveal trigger + dock).
     readonly property Item maskItem: revealZone
-    readonly property Item blurItem: island
 
-    // Frosted glass: translucent surface + compositor blur behind (see shell.qml).
-    property bool frosted:    ShellSettings.value("dock.frosted", false) === true
-    property real frostAlpha: 0.72
+    // Blur geometry computed by hand, not via Region { item }: the island hides behind a
+    // Translate and an item-bound region ignores the transform, stranding the blur.
+    readonly property rect blurRect: {
+        // Touch every animated input so this re-evaluates during the slide
+        // (QML can't see through mapToItem).
+        var _deps = slide.x + slide.y + island.x + island.y + island.width + island.height;
+        if (!root.panelWindow || island.width <= 0 || island.height <= 0)
+            return Qt.rect(0, 0, 0, 0);
+
+        var r = island.mapToItem(null, 0, 0, island.width, island.height);
+        if (!r || r.width <= 0 || r.height <= 0)
+            return Qt.rect(0, 0, 0, 0);
+
+        // Collapse the region once the island clears the viewport, or the blur is left behind.
+        if (r.x + r.width <= 0 || r.y + r.height <= 0
+            || r.x >= root.panelWindow.width || r.y >= root.panelWindow.height)
+            return Qt.rect(0, 0, 0, 0);
+        return r;
+    }
+
+    // Surface alpha only; the blur behind it is shell-wide (ui.blur, see shell.qml).
+    property bool translucent: ShellSettings.value("dock.translucent",
+                                                   ShellSettings.value("dock.frosted", false)) === true
+    property real frostAlpha:  0.72
 
     // ── Edge ──────────────────────────────────────────────────────────────
     readonly property string position: {
@@ -63,7 +83,7 @@ Item {
     readonly property int hiddenOffset: islandThickness + 4
 
     // Same surface as the launcher, so the two read as one family.
-    readonly property color islandColor: root.frosted
+    readonly property color islandColor: root.translucent
         ? Qt.rgba(Colors.md3.surface.r, Colors.md3.surface.g, Colors.md3.surface.b, root.frostAlpha)
         : Colors.md3.surface
 
@@ -223,6 +243,7 @@ Item {
         anchors.fill: parent
 
         transform: Translate {
+            id: slide
             x: (root.revealed || !root.vertical) ? 0 : (root.position === "left" ? -root.hiddenOffset : root.hiddenOffset)
             y: (root.revealed ||  root.vertical) ? 0 : (root.position === "top"  ? -root.hiddenOffset : root.hiddenOffset)
             Behavior on x { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }

@@ -76,10 +76,13 @@ ShellRoot {
         mask: Region { item: dock.maskItem }
 
         // Quickshell's parser rejects an inline Region {} as a ternary operand; use an id.
-        BackgroundEffect.blurRegion: dock.frosted ? dockBlurRegion : null
+        BackgroundEffect.blurRegion: Blur.enabled ? dockBlurRegion : null
         Region {
             id: dockBlurRegion
-            item: dock.blurItem
+            x: Math.round(dock.blurRect.x)
+            y: Math.round(dock.blurRect.y)
+            width: Math.round(dock.blurRect.width)
+            height: Math.round(dock.blurRect.height)
             radius: dock.islandRadius
         }
 

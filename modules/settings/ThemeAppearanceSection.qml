@@ -38,6 +38,18 @@ ColumnLayout {
 
     SettingsRow {
         host: root.host
+        label: "Blur"
+        glyph: "\u{f00a3}"
+        desc: "Frost what sits behind the shell: bar, dock and the floating panel"
+        SettingsToggle {
+            host: root.host
+            checked: Blur.enabled
+            onToggled: v => ShellSettings.setValue("ui.blur", v)
+        }
+    }
+
+    SettingsRow {
+        host: root.host
         label: "Font"
         glyph: "\u{f06d6}"
         desc: "Text across the shell; icons stay on Iosevka Nerd Font. Now: " + Fonts.ui

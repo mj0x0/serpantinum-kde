@@ -1,2 +1,3 @@
 Scaler 1.0 Scaler.qml
+singleton Blur 1.0 Blur.qml
 singleton Radius 1.0 Radius.qml

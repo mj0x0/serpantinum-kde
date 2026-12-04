@@ -20,13 +20,14 @@ SettingsPage {
     }
     SettingsRow {
         host: page.host
-        label: "Frosted"
+        label: "Translucent"
         glyph: "\u{f00a3}"
-        desc: "Translucent island with the compositor blur behind it"
+        desc: "See-through island surface; frost it behind with Appearance \u2192 Blur"
         SettingsToggle {
             host: page.host
-            checked: ShellSettings.value("dock.frosted", false) === true
-            onToggled: v => ShellSettings.setValue("dock.frosted", v)
+            checked: ShellSettings.value("dock.translucent",
+                                         ShellSettings.value("dock.frosted", false)) === true
+            onToggled: v => ShellSettings.setValue("dock.translucent", v)
         }
     }
     SettingsRow {

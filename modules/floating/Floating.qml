@@ -51,7 +51,10 @@ Variants {
                 return r;
             }
 
-            BackgroundEffect.blurRegion: Region {
+            // Quickshell's parser rejects an inline Region {} as a ternary operand; use an id.
+            BackgroundEffect.blurRegion: Blur.enabled ? floatingBlurRegion : null
+            Region {
+                id: floatingBlurRegion
                 x: Math.round(floatingWidget.panelBlurRect.x)
                 y: Math.round(floatingWidget.panelBlurRect.y)
                 width: Math.round(floatingWidget.panelBlurRect.width)

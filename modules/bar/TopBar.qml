@@ -194,7 +194,7 @@ Variants {
                 Region { item: islandC; intersection: Intersection.Combine }
                 Region { item: islandR; intersection: Intersection.Combine }
             }
-            readonly property bool blurEnabled: ShellSettings.value("bar.blur", false) === true
+            readonly property bool blurEnabled: Blur.enabled
             BackgroundEffect.blurRegion: (!blurEnabled || (autohide && !barRevealed)) ? null
                                          : (isNotched ? notchedRegion : (isSolid ? solidRegion : pillsRegion))
 
