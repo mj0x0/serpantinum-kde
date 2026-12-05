@@ -635,14 +635,16 @@ Variants {
 
                 // --- the slab: bar.width clusters the content into the middle N% of the edge ---
                 readonly property real widthFrac: barWindow.isFlush ? 1 : barWindow.barWidthPercent / 100
-                readonly property real requestedW: (barWindow.fitWidth && !barWindow.isFlush) ? 0 : Math.round(parent.width * widthFrac)
+                readonly property real avail: vertical ? parent.height : parent.width
+                readonly property real requestedW: (barWindow.fitWidth && !barWindow.isFlush) ? 0 : Math.round(avail * widthFrac)
                 readonly property real neededW: sectionSize(leftArr, true) + sectionSize(centerArr, true) + sectionSize(rightArr, true)
                     + lcGap + crGap + inset * 2
-                readonly property bool squeezed: !vertical && !barWindow.fitWidth && requestedW < Math.min(neededW, parent.width)
+                readonly property bool squeezed: !vertical && !barWindow.fitWidth && requestedW < Math.min(neededW, avail)
                 // Squeeze drops the media text first; past that the bar floors at its content.
                 width: vertical ? barWindow.barHeight
-                     : Math.max(requestedW, Math.min(neededW - (squeezed ? mediaW.compactSaving : 0), parent.width))
-                height: vertical ? Math.round(parent.height * widthFrac) : barWindow.barHeight
+                     : Math.max(requestedW, Math.min(neededW - (squeezed ? mediaW.compactSaving : 0), avail))
+                // Rounded up: a floor landing exactly on neededW leaves cMin/cMax a float apart.
+                height: vertical ? Math.max(requestedW, Math.min(Math.ceil(neededW), avail)) : barWindow.barHeight
                 x: barWindow.barPosition === "right" ? parent.width - width
                  : barWindow.barPosition === "left" ? 0
                  : Math.round((parent.width - width) / 2)
