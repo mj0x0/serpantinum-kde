@@ -1600,7 +1600,7 @@ Item {
                         // MEDIA CONTROLS CHUNK
                         RowLayout {
                             Layout.alignment: Qt.AlignHCenter
-                            spacing: root.s(22)
+                            spacing: root.s(18)
                             opacity: root.introControls
                             transform: Translate { y: root.s(20) * (1 - root.introControls) }
 
@@ -1608,8 +1608,8 @@ Item {
                             // distinct states so the control reads as a button.
                             Rectangle {
                                 Layout.alignment: Qt.AlignVCenter
-                                implicitWidth: root.s(40); implicitHeight: root.s(40)
-                                radius: width / 2
+                                implicitWidth: root.s(32); implicitHeight: root.s(32)
+                                radius: Radius.outer(8)
                                 color: prevMa.containsMouse ? root.surface1
                                      : Qt.rgba(root.surface0.r, root.surface0.g, root.surface0.b, 0.65)
                                 border.width: 1
@@ -1625,7 +1625,7 @@ Item {
                                     anchors.centerIn: parent
                                     text: "\uf048"
                                     font.family: "Iosevka Nerd Font"
-                                    font.pixelSize: root.s(15)
+                                    font.pixelSize: root.s(11)
                                     color: prevMa.containsMouse ? root.text : root.subtext0
                                     Behavior on color { ColorAnimation { duration: 160 } }
                                     transform: Translate { id: prevMaShift }
@@ -1652,8 +1652,8 @@ Item {
                             Rectangle {
                                 id: playBtn
                                 Layout.alignment: Qt.AlignVCenter
-                                implicitWidth: root.s(58); implicitHeight: root.s(58)
-                                radius: width / 2
+                                implicitWidth: root.s(43); implicitHeight: root.s(43)
+                                radius: Radius.outer(8)
                                 color: playMa.pressed ? Qt.darker(root.blue, 1.12)
                                      : (playMa.containsMouse ? Qt.lighter(root.blue, 1.10) : root.blue)
                                 scale: playMa.pressed ? 0.92 : (playMa.containsMouse ? 1.05 : 1.0)
@@ -1672,7 +1672,7 @@ Item {
                                     id: playPulse
                                     anchors.centerIn: parent
                                     width: parent.width; height: parent.height
-                                    radius: width / 2
+                                    radius: Radius.outer(8)
                                     color: root.blue
                                     opacity: 0
                                     scale: 1
@@ -1686,7 +1686,7 @@ Item {
                                     anchors.centerIn: parent
                                     text: root.musicData.status === "Playing" ? "\uf04c" : "\uf04b"
                                     font.family: "Iosevka Nerd Font"
-                                    font.pixelSize: root.s(24)
+                                    font.pixelSize: root.s(15)
                                     color: root.base
                                 }
 
@@ -1710,8 +1710,8 @@ Item {
                             // distinct states so the control reads as a button.
                             Rectangle {
                                 Layout.alignment: Qt.AlignVCenter
-                                implicitWidth: root.s(40); implicitHeight: root.s(40)
-                                radius: width / 2
+                                implicitWidth: root.s(32); implicitHeight: root.s(32)
+                                radius: Radius.outer(8)
                                 color: nextMa.containsMouse ? root.surface1
                                      : Qt.rgba(root.surface0.r, root.surface0.g, root.surface0.b, 0.65)
                                 border.width: 1
@@ -1727,7 +1727,7 @@ Item {
                                     anchors.centerIn: parent
                                     text: "\uf051"
                                     font.family: "Iosevka Nerd Font"
-                                    font.pixelSize: root.s(15)
+                                    font.pixelSize: root.s(11)
                                     color: nextMa.containsMouse ? root.text : root.subtext0
                                     Behavior on color { ColorAnimation { duration: 160 } }
                                     transform: Translate { id: nextMaShift }
