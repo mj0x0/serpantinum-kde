@@ -299,7 +299,7 @@ Item {
                         opacity: 0.9
                     }
                     Rectangle {
-                        width: root.s(8); height: parent.height + root.s(4); radius: root.s(4)
+                        width: root.s(8); height: parent.height + root.s(4); radius: Radius.inner(width / 2)
                         y: -root.s(2)
                         x: Math.max(0, Math.min(opTrack.width - width, root.alphaVal * opTrack.width - width / 2))
                         color: "white"; border.width: root.s(2); border.color: root.cSurface2

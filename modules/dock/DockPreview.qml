@@ -196,7 +196,7 @@ PopupWindow {
                         anchors.verticalCenter: preview.thumbnails ? undefined : parent.verticalCenter
                         anchors.rightMargin: 5
                         anchors.topMargin: 4
-                        width: 20; height: 20; radius: 10
+                        width: 20; height: 20; radius: Radius.inner(width / 2)
                         color: closeMA.containsMouse
                                ? Qt.rgba(Colors.md3.on_surface.r, Colors.md3.on_surface.g, Colors.md3.on_surface.b, 0.15)
                                : "transparent"

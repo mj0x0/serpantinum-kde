@@ -3130,7 +3130,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         implicitWidth: root.s(22)
         implicitHeight: root.s(22)
-        radius: width / 2
+        radius: Radius.inner(width / 2)
         color: nudgeMa.containsMouse ? root.blue : Qt.alpha(root.surface2, 0.5)
         scale: nudgeMa.pressed ? 0.86 : 1.0
 

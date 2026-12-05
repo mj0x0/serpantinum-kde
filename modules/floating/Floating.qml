@@ -810,7 +810,7 @@ Variants {
                 // 10px smaller on each side = 20px total subtraction
                 width: floatingWidget.activeEdge === "bottom" ? Math.max(floatingWidget.s(20), floatingWidget.baseSidebarH - floatingWidget.s(20)) : floatingWidget.s(12)
                 height: floatingWidget.activeEdge === "bottom" ? floatingWidget.s(12) : Math.max(floatingWidget.s(20), floatingWidget.baseSidebarH - floatingWidget.s(20))
-                radius: floatingWidget.s(6)
+                radius: Math.min(floatingWidget.containerRadius, Math.min(width, height) / 2)
                 
                 color: Qt.rgba(mocha.base.r, mocha.base.g, mocha.base.b, 1.0)
                 border.width: 0

@@ -1,3 +1,4 @@
+import "../../services/layout"
 import QtQuick
 
 // Drag or click anywhere on the track. Reports percent; the caller owns the value,
@@ -9,7 +10,7 @@ Item {
     property bool muted: false
     property color accent: "#888"
     property color trackColor: "#333"
-    property real radius: 9
+    property real radius: Radius.inner(9)
     property bool dragging: false
 
     signal moved(real pct)

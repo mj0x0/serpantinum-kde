@@ -627,7 +627,7 @@ PanelWindow {
                 color: flashing ? Qt.alpha(root.green, 0.6) : (ocrBoxArea.containsMouse ? Qt.alpha(root.green, 0.32) : Qt.alpha(root.green, 0.18))
                 border.color: root.green
                 border.width: s(1)
-                radius: s(4)
+                radius: Radius.inner(s(4))
                 z: 34
                 Behavior on opacity { enabled: root.animateChanges; NumberAnimation { duration: 400; easing.type: Easing.OutQuart } }
                 Behavior on color { enabled: root.animateChanges; ColorAnimation { duration: 150 } }
@@ -975,7 +975,7 @@ PanelWindow {
                     Rectangle {
                         width: actionArea.pressed ? s(32) : (actionArea.containsMouse ? s(40) : s(36))
                         height: width
-                        radius: (root.isVideoMode && RecordState.recording) ? s(6) : width / 2
+                        radius: (root.isVideoMode && RecordState.recording) ? Radius.inner(s(6)) : Radius.inner(width / 2)
                         anchors.centerIn: parent
                         color: root.isVideoMode ? root.red : root.mauve
                         Behavior on color { enabled: root.animateChanges; ColorAnimation { duration: 250 } }

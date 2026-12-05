@@ -427,7 +427,7 @@ Item {
                                 muted: window.headerMute
                                 accent: window.tabColor
                                 trackColor: window.surface1
-                                radius: window.s(9)
+                                radius: Radius.inner(window.s(9))
                                 onMoved: (pct) => Audio.setVolume(window.headerNode, pct)
                             }
 
@@ -636,7 +636,7 @@ Item {
                                     muted: row.muted
                                     accent: window.tabColor
                                     trackColor: Qt.alpha(window.surface2, 0.7)
-                                    radius: window.s(8)
+                                    radius: Radius.inner(window.s(8))
                                     onMoved: (pct) => Audio.setVolume(row.node, pct)
                                 }
 
