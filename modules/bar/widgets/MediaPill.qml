@@ -3,6 +3,7 @@ import "../../../services/audio"
 import "../../miniplayer"
 import "../../music"
 import "../../../services/layout"
+import "../../../services/reusables"
 import "../../../services/settings"
 import "../../../services/theme"
 import QtQuick
@@ -269,42 +270,45 @@ Rectangle {
             Row {
                 id: controlsRow
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: barWindow.width < 1920 ? barWindow.s(4) : barWindow.s(8)
-                Item { 
-                    width: barWindow.s(24); height: barWindow.s(24); 
+                spacing: barWindow.s(4)
+
+                IconButton {
+                    size: barWindow.s(30)
+                    cornerRadius: barWindow.s(10)
+                    buttonIcon: "󰒮"
+                    iconFontSize: barWindow.s(8)
+                    accentColor: mocha.surface0
+                    bgOpacity: barWindow.barOpacity
+                    textColor: isHoveredOrHighlighted ? mocha.text : mocha.overlay2
+                    clickSound: "system/quick_click.wav"
                     anchors.verticalCenter: parent.verticalCenter
-                    Text { 
-                        anchors.centerIn: parent; text: "󰒮"; font.family: "Iosevka Nerd Font"; font.pixelSize: barWindow.s(26);
-                        color: prevMouse.containsMouse ? mocha.green : mocha.text;   // white at rest, like play/pause
-                        Behavior on color { ColorAnimation { duration: 150 } }
-                        scale: prevMouse.containsMouse ? 1.1 : 1.0
-                        Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutBack } }
-                    }
-                    MouseArea { id: prevMouse; hoverEnabled: true; anchors.fill: parent; onClicked: { Sounds.playSfx("system/quick_click.wav"); Quickshell.execDetached(["bash", barWindow.shellPath + "/helpers/player_control.sh", "prev", "", "", barWindow.musicData.playerName || ""]); barWindow.refreshMusic(); } }
+                    onClicked: { mediaBox.control("prev"); barWindow.refreshMusic(); }
                 }
-                Item { 
-                    width: barWindow.s(28); height: barWindow.s(28); 
+
+                IconButton {
+                    size: barWindow.s(30)
+                    cornerRadius: barWindow.s(10)
+                    buttonIcon: barWindow.musicData.status === "Playing" ? "󰏤" : "󰐊"
+                    iconFontSize: barWindow.s(10)
+                    accentColor: mocha.surface0
+                    bgOpacity: barWindow.barOpacity
+                    textColor: isHoveredOrHighlighted ? mocha.green : mocha.text
+                    clickSound: "system/quick_click.wav"
                     anchors.verticalCenter: parent.verticalCenter
-                    Text { 
-                        anchors.centerIn: parent; text: barWindow.musicData.status === "Playing" ? "󰏤" : "󰐊"; font.family: "Iosevka Nerd Font"; font.pixelSize: barWindow.s(30); 
-                        color: playMouse.containsMouse ? mocha.green : mocha.text; 
-                        Behavior on color { ColorAnimation { duration: 150 } }
-                        scale: playMouse.containsMouse ? 1.15 : 1.0
-                        Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutBack } }
-                    }
-                    MouseArea { id: playMouse; hoverEnabled: true; anchors.fill: parent; onClicked: { Sounds.playSfx("system/quick_click.wav"); Quickshell.execDetached(["bash", barWindow.shellPath + "/helpers/player_control.sh", "play-pause", "", "", barWindow.musicData.playerName || ""]); barWindow.refreshMusic(); } }
+                    onClicked: { mediaBox.control("play-pause"); barWindow.refreshMusic(); }
                 }
-                Item { 
-                    width: barWindow.s(24); height: barWindow.s(24); 
+
+                IconButton {
+                    size: barWindow.s(30)
+                    cornerRadius: barWindow.s(10)
+                    buttonIcon: "󰒭"
+                    iconFontSize: barWindow.s(8)
+                    accentColor: mocha.surface0
+                    bgOpacity: barWindow.barOpacity
+                    textColor: isHoveredOrHighlighted ? mocha.text : mocha.overlay2
+                    clickSound: "system/quick_click.wav"
                     anchors.verticalCenter: parent.verticalCenter
-                    Text { 
-                        anchors.centerIn: parent; text: "󰒭"; font.family: "Iosevka Nerd Font"; font.pixelSize: barWindow.s(26);
-                        color: nextMouse.containsMouse ? mocha.green : mocha.text;   // white at rest, like play/pause
-                        Behavior on color { ColorAnimation { duration: 150 } }
-                        scale: nextMouse.containsMouse ? 1.1 : 1.0
-                        Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutBack } }
-                    }
-                    MouseArea { id: nextMouse; hoverEnabled: true; anchors.fill: parent; onClicked: { Sounds.playSfx("system/quick_click.wav"); Quickshell.execDetached(["bash", barWindow.shellPath + "/helpers/player_control.sh", "next", "", "", barWindow.musicData.playerName || ""]); barWindow.refreshMusic(); } }
+                    onClicked: { mediaBox.control("next"); barWindow.refreshMusic(); }
                 }
             }
         }

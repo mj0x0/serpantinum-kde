@@ -19,6 +19,7 @@ Item {
 
     property color accentColor: "#89b4fa"
     property color textColor: "#11111b"
+    property real bgOpacity: 1.0
 
     property bool action_highlight: false
     property string clickSound: "reusables/iconbutton/click.wav"
@@ -44,7 +45,7 @@ Item {
         radius: root.cornerRadius
         clip: true
         color: !root.enabled ? root.accentColor : (btnMa.pressed ? Qt.darker(root.accentColor, 1.12) : (root.isHoveredOrHighlighted ? Qt.lighter(root.accentColor, 1.12) : root.accentColor))
-        opacity: root.enabled ? 1.0 : 0.5
+        opacity: root.enabled ? root.bgOpacity : root.bgOpacity * 0.5
 
         Behavior on color { ColorAnimation { duration: 180 } }
         Behavior on opacity { NumberAnimation { duration: 180 } }
