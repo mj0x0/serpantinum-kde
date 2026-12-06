@@ -5,6 +5,8 @@ import "../../services/lyrics"
 import "../../services/reusables"
 import "../../services/reusables" as V2
 import "../../services/settings"
+// Qualified: services/shims also declares a Scaler, and this file instantiates layout's.
+import "../../services/shims" as Shims
 import "../../services/theme"
 import QtQuick
 import QtQuick.Window
@@ -73,6 +75,11 @@ Item {
         "artUrl": "", "artWidth": 0, "rawUrl": ""
     }
 
+    // The player every consumer is pointed at: the shell-wide pick, else the script's own.
+    readonly property string targetPlayerName: Shims.MprisController.hasManualPlayer
+        ? Shims.MprisController.manualPlayerName
+        : ("" + (root.musicData.playerName || ""))
+
     // Players refine art mid-track and the later url is often smaller; these keep the widest one.
     property int artWidth: 0
     property string artTrack: ""
@@ -97,7 +104,7 @@ Item {
         if (len <= 0) return;
         var t = Lyrics.timeForIndex(i);
         var pct = Math.max(0, Math.min(100, (t / len) * 100));
-        var safePlayer = root.musicData.playerName ? root.musicData.playerName : "";
+        var safePlayer = root.targetPlayerName;
         root.execCmd(`${root.scriptsDir}/player_control.sh seek ${pct.toFixed(2)} ${len} "${safePlayer}"`);
     }
 
@@ -181,14 +188,23 @@ Item {
     function playerGlyph() {
         var p = ("" + (root.musicData.playerName || "")).toLowerCase();
         if (p.indexOf("spotify") >= 0) return "\u{f04c7}";          // md-spotify
-        if (p.indexOf("firefox") >= 0) return "\u{f0239}";          // md-firefox
+        // Zen is a Firefox fork and Iosevka has no mark of its own for it.
+        if (p.indexOf("zen") >= 0
+            || p.indexOf("firefox") >= 0) return "\u{f0239}";       // md-firefox
+        if (p.indexOf("ladybird") >= 0) return "\u{f082d}";         // md-ladybug
         if (p.indexOf("chrome") >= 0
             || p.indexOf("chromium") >= 0
             || p.indexOf("brave") >= 0
             || p.indexOf("vivaldi") >= 0) return "\u{f02af}";       // md-google_chrome
         if (p.indexOf("edge") >= 0) return "\u{f01e9}";             // md-microsoft_edge
+        if (p.indexOf("opera") >= 0) return "\u{f03ce}";            // md-opera
+        if (p.indexOf("safari") >= 0) return "\u{f0039}";           // md-apple_safari
         if (p.indexOf("vlc") >= 0) return "\u{f057c}";              // md-vlc
-        if (p.indexOf("mpv") >= 0) return "\u{f0fce}";              // md-movie_open
+        if (p.indexOf("mpv") >= 0) return "\u{f36e}";               // linux-mpv
+        if (p.indexOf("kodi") >= 0) return "\u{f0314}";             // md-kodi
+        if (p.indexOf("plex") >= 0) return "\u{f06ba}";             // md-plex
+        if (p.indexOf("jellyfin") >= 0
+            || p.indexOf("emby") >= 0) return "\u{f06b4}";          // md-emby
         if (p.indexOf("kdeconnect") >= 0) return "\u{f101e}";       // md-cast_audio
         if (p.indexOf("plasma-browser") >= 0 || p.indexOf("browser") >= 0) {
             var b = root.browserMark();
@@ -336,7 +352,9 @@ Item {
         // length > 0 filters the "Loading..." placeholder and the offline state,
         // neither of which is a track worth looking up.
         if (musicData && (Number(musicData.length) || 0) > 0) {
-            Lyrics.playerName = "" + (musicData.playerName || "");
+            // This poll re-asserts the script's ranking twice a second; a user pick outranks it.
+            if (!Shims.MprisController.hasManualPlayer)
+                Lyrics.playerName = "" + (musicData.playerName || "");
             Lyrics.setTrack(musicData.artist, musicData.title, musicData.album,
                             Number(musicData.length) || 0);
             Lyrics.syncPosition(Number(musicData.position) || 0,
@@ -507,6 +525,12 @@ Item {
     Shortcut { sequences: ["Ctrl+=", "Ctrl++"]; enabled: !root.typing; onActivated: root.nudgeLyricScale(0.1) }
     Shortcut { sequence: "Ctrl+-"; enabled: !root.typing; onActivated: root.nudgeLyricScale(-0.1) }
     Shortcut { sequence: "Ctrl+0"; enabled: !root.typing; onActivated: ShellSettings.setValue("lyrics.scale", 1.0) }
+    Shortcut {
+        sequence: "P"
+        enabled: !root.typing && Shims.MprisController.playerList.length > 1
+        onActivated: Shims.MprisController.selectPlayerByIndex(
+            (Shims.MprisController.currentPlayerIndex + 1) % Shims.MprisController.playerList.length)
+    }
 
     // Shortcut, not Keys: this Item never gets active focus, so Keys handlers
     // would silently never fire.
@@ -631,7 +655,15 @@ Item {
         repeat: true
         triggeredOnStart: true
         onTriggered: {
-            if (!musicProc.running) musicProc.running = true;
+            if (!musicProc.running) {
+                // Set per tick, not bound: the command must not change under a running process.
+                // Only a real pick may override: passing the script its own last answer
+                // would break out of the ranking loop and pin the shell forever.
+                musicProc.command = Shims.MprisController.hasManualPlayer
+                    ? ["bash", root.scriptsDir + "/music_info.sh", Shims.MprisController.manualPlayerName]
+                    : ["bash", root.scriptsDir + "/music_info.sh"];
+                musicProc.running = true;
+            }
             if (!eqProc.running) eqProc.running = true;
         }
     }
@@ -639,7 +671,7 @@ Item {
     Process {
         id: musicProc
         running: true
-        command: ["bash", "-c", root.scriptsDir + "/music_info.sh"]
+        command: ["bash", root.scriptsDir + "/music_info.sh"]
         stdout: StdioCollector {
             onStreamFinished: {
                 if (this.text) {
@@ -1506,7 +1538,74 @@ Item {
                                     }
                                 }
 
+                                // Width follows the shown name, so it sits as a sibling of the chips.
+                                TextMetrics {
+                                    id: srcMetrics
+                                    font.family: Fonts.ui
+                                    font.pixelSize: root.s(12)
+                                    font.bold: true
+                                    text: Shims.MprisController.playerOptions[Shims.MprisController.currentPlayerIndex] || "Source"
+                                }
+
+                                // With a choice to make, the source chip becomes a picker — same chassis as
+                                // the chips beside it, with the dropdown drawn inside and the glyph kept.
                                 Rectangle {
+                                    visible: Shims.MprisController.playerList.length >= 2
+                                    color: Qt.alpha(root.surface0, 0.75)
+                                    radius: Radius.outer(root.s(8))
+                                    Layout.preferredHeight: root.s(24)
+                                    Layout.preferredWidth: srcContent.width + root.s(18)
+
+                                    RowLayout {
+                                        id: srcContent
+                                        anchors.centerIn: parent
+                                        spacing: root.s(6)
+
+                                        Text {
+                                            text: root.playerGlyph()
+                                            color: root.blue
+                                            font.family: "Iosevka Nerd Font"
+                                            font.pixelSize: root.s(14)
+                                        }
+
+                                        V2.Dropdown {
+                                            id: sourceDropdown
+                                            Layout.preferredHeight: root.s(24)
+                                            implicitHeight: root.s(24)
+                                            // The chip already pads; without this the two stack and it outgrows
+                                            // the device chip beside it. Width is text + spacing + chevron.
+                                            horizontalPadding: 0
+                                            implicitWidth: Math.min(root.s(210), srcMetrics.width + iconSize + 10)
+                                            options: Shims.MprisController.playerOptions
+                                            currentIndex: Shims.MprisController.currentPlayerIndex
+                                            fuzzySearch: false
+                                            placeholderText: "Source"
+                                            fontFamily: Fonts.ui
+                                            fontPixelSize: root.s(12)
+                                            iconSize: root.s(12)
+                                            cornerRadius: Radius.outer(root.s(8))
+                                            baseColor: "transparent"
+                                            hoverColor: "transparent"
+                                            dropdownColor: root.surface0
+                                            borderColor: "transparent"
+                                            textColor: root.subtext1
+                                            subTextColor: root.subtext0
+                                            accentColor: root.blue
+                                            activeTextColor: root.base
+                                            onValueChanged: (index, value) => Shims.MprisController.selectPlayerByIndex(index)
+                                            // The delegate assigns currentIndex itself, which breaks the binding above.
+                                            Connections {
+                                                target: Shims.MprisController
+                                                function onCurrentPlayerIndexChanged() {
+                                                    sourceDropdown.currentIndex = Shims.MprisController.currentPlayerIndex;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                Rectangle {
+                                    visible: Shims.MprisController.playerList.length < 2
                                     color: Qt.alpha(root.surface0, 0.75)
                                     radius: Radius.outer(root.s(8))
                                     Layout.preferredHeight: root.s(24)
@@ -1581,7 +1680,7 @@ Item {
                                         temp.percent = value;
                                         root.musicData = temp;
 
-                                        var safePlayer = root.musicData.playerName ? root.musicData.playerName : "";
+                                        var safePlayer = root.targetPlayerName;
                                         root.execCmd(`${root.scriptsDir}/player_control.sh seek ${value.toFixed(2)} ${root.musicData.length} "${safePlayer}"`);
 
                                         seekDebounceTimer.restart();
@@ -1642,7 +1741,7 @@ Item {
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: {
                                         prevMaDart.restart();
-                                        root.execCmd(`${root.scriptsDir}/player_control.sh prev "" "" "${root.musicData.playerName}"`);
+                                        root.execCmd(`${root.scriptsDir}/player_control.sh prev "" "" "${root.targetPlayerName}"`);
                                     }
                                 }
                             }
@@ -1701,7 +1800,7 @@ Item {
                                         var temp = Object.assign({}, root.musicData);
                                         temp.status = (temp.status === "Playing" ? "Paused" : "Playing");
                                         root.musicData = temp;
-                                        root.execCmd(`${root.scriptsDir}/player_control.sh play-pause "" "" "${root.musicData.playerName}"`);
+                                        root.execCmd(`${root.scriptsDir}/player_control.sh play-pause "" "" "${root.targetPlayerName}"`);
                                     }
                                 }
                             }
@@ -1744,7 +1843,7 @@ Item {
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: {
                                         nextMaDart.restart();
-                                        root.execCmd(`${root.scriptsDir}/player_control.sh next "" "" "${root.musicData.playerName}"`);
+                                        root.execCmd(`${root.scriptsDir}/player_control.sh next "" "" "${root.targetPlayerName}"`);
                                     }
                                 }
                             }

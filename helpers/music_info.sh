@@ -28,8 +28,20 @@ paused_status=""
 remote_playing=""
 remote_paused=""
 
+# $1 is the shell's shared pick (a playerctl name), same override shape as
+# player_control.sh's $4; ranking below runs only when it is empty or unusable.
+if [ -n "$1" ]; then
+    want_st=$(timeout "$PT_TIMEOUT" playerctl -p "$1" status 2>/dev/null || true)
+    want_len=$(timeout "$PT_TIMEOUT" playerctl -p "$1" metadata mpris:length 2>/dev/null || true)
+    if [[ "$want_st" == "Playing" || "$want_st" == "Paused" ]] && [[ "$want_len" =~ ^[0-9]+$ ]] && [ "$want_len" -gt 0 ]; then
+        selected_player="$1"
+        selected_status="$want_st"
+    fi
+fi
+
 while IFS= read -r p; do
     [ -z "$p" ] && continue
+    [ -n "$selected_player" ] && break
 
     st=$(timeout "$PT_TIMEOUT" playerctl -p "$p" status 2>/dev/null || true)
     len=$(timeout "$PT_TIMEOUT" playerctl -p "$p" metadata mpris:length 2>/dev/null || true)

@@ -4,13 +4,14 @@ import "../../services/audio"
 import "../music"
 import "../../services/bar"
 import "../../services/layout"
+// Qualified: services/shims also declares a Scaler, and this file instantiates layout's.
+import "../../services/shims" as Shims
 import "../../services/theme"
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Shapes
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Services.Mpris
 
 PanelWindow {
     id: pop
@@ -31,13 +32,12 @@ PanelWindow {
     MatugenColors { id: c }
 
     // --- Player ---------------------------------------------------------------
-    readonly property var players: Mpris.players ? Mpris.players.values : []
-    property var manualPlayer: null
+    readonly property var players: Shims.MprisController.playerList
     readonly property var player: {
+        // The shell-wide pick, with the old local last resort for players it won't resolve.
+        let shared = Shims.MprisController.activePlayer;
+        if (shared) return shared;
         let list = players;
-        if (manualPlayer && list.indexOf(manualPlayer) !== -1) return manualPlayer;
-        let playing = list.find(p => p.isPlaying);
-        if (playing) return playing;
         let controllable = list.find(p => p.canControl);
         return controllable ? controllable : (list.length > 0 ? list[0] : null);
     }
@@ -45,7 +45,7 @@ PanelWindow {
     function nextPlayer() {
         let list = players;
         if (list.length < 2) return;
-        manualPlayer = list[(list.indexOf(player) + 1) % list.length];
+        Shims.MprisController.selectPlayerByIndex((list.indexOf(player) + 1) % list.length);
     }
 
     // MPRIS only reports position on request, so poll it while shown.

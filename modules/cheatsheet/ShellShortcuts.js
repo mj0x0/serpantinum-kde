@@ -1,7 +1,7 @@
 .pragma library
 
 // Tripwire: repo-wide `grep -rn 'Shortcut {' --include='*.qml' .` when this was written.
-var declarationCount = 146;
+var declarationCount = 149;
 
 // "a/b" inside a chord is one key family, rendered as a single chip: "Up/Down", "Shift + 1/2/3".
 var groups = [
@@ -33,7 +33,8 @@ var groups = [
             { chords: ["0"], label: "Reset the EQ to Flat", condition: "Unless the Artist or Song search box has focus" },
             { chords: ["Ctrl + =", "Ctrl + +"], label: "Lyrics text bigger", condition: "Unless the Artist or Song search box has focus" },
             { chords: ["Ctrl + -"], label: "Lyrics text smaller", condition: "Unless the Artist or Song search box has focus" },
-            { chords: ["Ctrl + 0"], label: "Lyrics text normal size", condition: "Unless the Artist or Song search box has focus" }
+            { chords: ["Ctrl + 0"], label: "Lyrics text normal size", condition: "Unless the Artist or Song search box has focus" },
+            { chords: ["P"], label: "Next media player", condition: "With more than one player, unless the Artist or Song search box has focus" }
         ]
     },
     {
