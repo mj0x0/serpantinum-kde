@@ -20,6 +20,18 @@ SettingsPage {
     }
     SettingsRow {
         host: page.host
+        label: "Lyrics alignment"
+        glyph: "\u{f0260}"
+        desc: "Where lyric lines sit in the popup; upstream uses left, ours has always centred"
+        SettingsChips {
+            host: page.host
+            options: ["left", "center", "right"]
+            current: "" + ShellSettings.value("lyrics.alignment", "center")
+            onPicked: v => ShellSettings.setValue("lyrics.alignment", v)
+        }
+    }
+    SettingsRow {
+        host: page.host
         label: "Lyrics size"
         glyph: "\u{f0b64}"
         desc: "Scales the lyric text; Ctrl+= and Ctrl+- do it from the popup, Ctrl+0 resets"

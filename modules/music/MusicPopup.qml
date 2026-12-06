@@ -525,6 +525,12 @@ Item {
     Shortcut { sequences: ["Ctrl+=", "Ctrl++"]; enabled: !root.typing; onActivated: root.nudgeLyricScale(0.1) }
     Shortcut { sequence: "Ctrl+-"; enabled: !root.typing; onActivated: root.nudgeLyricScale(-0.1) }
     Shortcut { sequence: "Ctrl+0"; enabled: !root.typing; onActivated: ShellSettings.setValue("lyrics.scale", 1.0) }
+    // Lyric lines: the plain Text aligns itself, the sing-along flow aligns its rows by hand.
+    readonly property string lyricAlign: "" + ShellSettings.value("lyrics.alignment", "center")
+    readonly property int lyricHAlign: lyricAlign === "left" ? Text.AlignLeft
+                                     : lyricAlign === "right" ? Text.AlignRight : Text.AlignHCenter
+    readonly property real lyricRowBias: lyricAlign === "left" ? 0.0 : lyricAlign === "right" ? 1.0 : 0.5
+
     Shortcut {
         sequence: "P"
         enabled: !root.typing && Shims.MprisController.playerList.length > 1
@@ -2775,7 +2781,7 @@ Item {
                                     // LRC keeps them and so do we, marked.
                                     text: (modelData.text && modelData.text.length) ? modelData.text : "\u266a"
 
-                                    horizontalAlignment: Text.AlignHCenter
+                                    horizontalAlignment: root.lyricHAlign
                                     wrapMode: Text.WordWrap
                                     font.family: Fonts.ui
                                     font.pixelSize: lyricRow.isCurrent ? root.ls(16) : root.ls(14)
@@ -2808,6 +2814,10 @@ Item {
                                     TextMetrics { id: unspaced; font.family: Fonts.ui; font.pixelSize: root.ls(16); font.bold: true; text: "aa" }
 
                                     onWidthChanged: relayout()
+                                    Connections {
+                                        target: root
+                                        function onLyricRowBiasChanged() { wordFlow.relayout(); }
+                                    }
 
                                     function relayout() {
                                         var n = wordRep.count, items = [];
@@ -2833,7 +2843,7 @@ Item {
                                         var rtl = !!first && /[\u0590-\u08ff]/.test(first[0]);
                                         for (var r = 0; r < rows.length; r++) {
                                             var row = rows[r], a = row[0], b = row[row.length - 1];
-                                            var off = (maxW - (b.x + b.implicitWidth - a.x)) / 2 - a.x;
+                                            var off = (maxW - (b.x + b.implicitWidth - a.x)) * root.lyricRowBias - a.x;
                                             for (var k = 0; k < row.length; k++) {
                                                 row[k].x += off;
                                                 if (rtl) row[k].x = maxW - row[k].x - row[k].implicitWidth;
