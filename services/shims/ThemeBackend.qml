@@ -41,6 +41,9 @@ Singleton {
     // No element-opacity knob here, so ported files that honour it stay fully opaque.
     readonly property real elementOpacity: 1.0
 
+    // Upstream's liquid-glass pass is not ported; every `liquidGlass ? ... : ...` takes the plain branch.
+    readonly property bool liquidGlass: false
+
     // Upstream's corners follow ui.radius (8px unset); this shell's font is JetBrains Mono.
     readonly property int borderRadius: Radius.outer(8)
     readonly property int clampedBorderRadius: Radius.eased(8)

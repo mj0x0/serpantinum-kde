@@ -8,6 +8,18 @@ SettingsPage {
 
     SettingsRow {
         host: page.host
+        label: "Style"
+        glyph: "\u{f0ed8}"
+        desc: "both mark holidays and astronomical events on the grid; orbital is this shell's layout and adds the day schedule and the holiday-region picker, dashboard is upstream's sun arc over a big clock"
+        SettingsChips {
+            host: page.host
+            options: ["orbital", "dashboard"]
+            current: "" + ShellSettings.value("calendar.style", "dashboard")
+            onPicked: v => ShellSettings.setValue("calendar.style", v)
+        }
+    }
+    SettingsRow {
+        host: page.host
         label: "Week starts"
         glyph: "\u{f00ed}"
         desc: "Locale follows your system"

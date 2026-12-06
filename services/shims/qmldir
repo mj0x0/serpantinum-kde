@@ -7,3 +7,4 @@ singleton LyricsBridge 1.0 LyricsBridge.qml
 singleton WeatherBridge 1.0 WeatherBridge.qml
 singleton Location 1.0 Location.qml
 singleton Festive 1.0 Festive.qml
+GlassFill 1.0 GlassFill.qml

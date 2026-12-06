@@ -12,4 +12,5 @@ Singleton {
     readonly property color green: ThemeBackend.green
     readonly property color blue:  ThemeBackend.blue
     readonly property color gold:  ThemeBackend.yellow
+    readonly property color cream: ThemeBackend.text
 }

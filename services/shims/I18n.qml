@@ -6,6 +6,11 @@ import QtQuick
 import Quickshell
 
 Singleton {
+    // No RTL locales are shipped; ported files read these to mirror themselves.
+    readonly property bool rtl: false
+    readonly property int layoutDirection: Qt.LeftToRight
+    readonly property string qtLocaleName: Qt.locale().name
+
     readonly property var strings: ({
         "polkit.default_message":      "Authentication required",
         "polkit.default_description":  "An application is attempting to perform an action that requires privileges.",
@@ -103,6 +108,20 @@ Singleton {
         "syspanel.battery.charging_time":    "Charging \u2022 {hours}h {mins}m",
         "syspanel.battery.discharging":      "Discharging",
         "syspanel.battery.left_time":        "{hours}h {mins}m left",
+        "calendar.days.mo":                  "Mo",
+        "calendar.days.tu":                  "Tu",
+        "calendar.days.we":                  "We",
+        "calendar.days.th":                  "Th",
+        "calendar.days.fr":                  "Fr",
+        "calendar.days.sa":                  "Sa",
+        "calendar.days.su":                  "Su",
+        "calendar.loading":                  "Loading...",
+        "calendar.weather.wind":             "Wind",
+        "calendar.weather.humid":            "Humid",
+        "calendar.weather.rain":             "Rain",
+        "calendar.weather.feels":            "Feels",
+        "widgets.weather.mph":               "mph",
+        "widgets.weather.kmh":               "km/h",
         "datetime.just_now":                 "Just now",
         "datetime.minutes_ago":              "{mins} min ago",
         "datetime.yesterday":                "Yesterday {time}"

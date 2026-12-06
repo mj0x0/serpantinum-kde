@@ -6,6 +6,9 @@
 var table = {
     calendar:    { w: 1450, h: 510, attach: true, comp: "../calendar/CalendarPopup.qml",
                    pos: { top: "top-center", bottom: "bottom-center", left: "left-center", right: "right-center" } },
+    // The other calendar style (Settings -> Calendar -> Style), upstream's bar-attached dashboard.
+    calendarDash: { w: 1080, h: 420, attach: true, comp: "../calendar/CalendarDashboard.qml",
+                   pos: { top: "top-center", bottom: "bottom-center", left: "left-center", right: "right-center" } },
     music:       { w: 700,  h: 650, attach: true, comp: "../music/MusicPopup.qml",         pos: nearIcon() },
     network:     { w: 860,  h: 620, attach: true, comp: "../network/NetworkPopup.qml",     pos: nearIcon() },
     bluetooth:   { w: 860,  h: 620, attach: true, comp: "../bluetooth/BluetoothPopup.qml", pos: nearIcon() },

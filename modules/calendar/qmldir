@@ -1,2 +1,4 @@
 CalendarPopup 1.0 CalendarPopup.qml
+CalendarDashboard 1.0 CalendarDashboard.qml
+SunArc 1.0 SunArc.qml
 singleton CalendarState 1.0 CalendarState.qml

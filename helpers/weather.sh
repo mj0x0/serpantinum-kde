@@ -97,11 +97,14 @@ write_dummy_data() {
             \"icon\": \"\",
             \"tone\": \"text\",
             \"desc\": \"No API Key\",
+            \"sunrise\": null,
+            \"sunset\": null,
             \"hourly\": [{\"time\": \"00:00\", \"temp\": \"0.0\", \"icon\": \"\", \"tone\": \"text\"}]
         },"
     done
     final_json="${final_json%,}]"
-    echo "{ \"current_temp\": \"--\", \"current_icon\": \"\", \"current_tone\": \"text\", \"forecast\": ${final_json} }" > "${json_file}"
+    # offline: without it the faces run Number("--") and print NaN.
+    echo "{ \"offline\": true, \"current_temp\": \"--\", \"current_icon\": \"\", \"current_tone\": \"text\", \"forecast\": ${final_json} }" > "${json_file}"
 }
 
 get_data() {
@@ -113,9 +116,9 @@ get_data() {
 
     # --- Standard API fetch ---
     # The URL goes to curl on stdin (-K -), never on argv: /proc/<pid>/cmdline is world-readable.
-    raw_api=$(printf 'url = "http://api.openweathermap.org/data/2.5/forecast?APPID=%s&id=%s&units=%s"\n' "$KEY" "$ID" "$UNIT" | curl -sf -K -)
+    raw_api=$(printf 'url = "http://api.openweathermap.org/data/2.5/forecast?APPID=%s&id=%s&units=%s"\n' "$KEY" "$ID" "$UNIT" | curl -sf --connect-timeout 5 --max-time 15 -K -)
 
-    raw_weather=$(printf 'url = "http://api.openweathermap.org/data/2.5/weather?APPID=%s&id=%s&units=%s"\n' "$KEY" "$ID" "$UNIT" | curl -sf -K -)
+    raw_weather=$(printf 'url = "http://api.openweathermap.org/data/2.5/weather?APPID=%s&id=%s&units=%s"\n' "$KEY" "$ID" "$UNIT" | curl -sf --connect-timeout 5 --max-time 15 -K -)
     
     # Check if curl failed OR if OpenWeather returned an error
     api_cod=$(echo "$raw_api" | jq -r '.cod' 2>/dev/null)
@@ -135,6 +138,10 @@ get_data() {
     c_code=$(echo "$raw_weather" | jq -r '.weather[0].icon')
     c_icon=$(get_icon "$c_code" | cut -d'|' -f1)
     c_tone=$(get_tone "$c_code")
+
+    # Sun times ride the /weather response we already have; no second call, no new key.
+    sun_rise_epoch=$(echo "$raw_weather" | jq -r '.sys.sunrise // empty')
+    sun_set_epoch=$(echo "$raw_weather" | jq -r '.sys.sunset // empty')
 
     current_date=$(date +%Y-%m-%d)
     tomorrow_date=$(date -d "tomorrow" +%Y-%m-%d)
@@ -205,6 +212,13 @@ get_data() {
             f_full_day=$(date -d "$d" "+%A")
             f_date_num=$(date -d "$d" "+%d %b")
 
+            # Whole key/value fragment: an empty expansion would emit `"sunrise": ,`.
+            # Day 0 only, and by counter: the QML reads forecast[0] whatever date it holds.
+            sun_fields="\"sunrise\": null, \"sunset\": null,"
+            if [ "$counter" -eq 0 ] && [ -n "$sun_rise_epoch" ] && [ -n "$sun_set_epoch" ]; then
+                sun_fields="\"sunrise\": \"$(date -d "@$sun_rise_epoch" +%H:%M)\", \"sunset\": \"$(date -d "@$sun_set_epoch" +%H:%M)\","
+            fi
+
             hourly_json="["
             count_slots=$(echo "$day_data" | jq '. | length')
             count_slots=$((count_slots-1))
@@ -239,6 +253,7 @@ get_data() {
                 \"icon\": \"${f_icon}\",
                 \"tone\": \"${f_tone}\",
                 \"desc\": \"${f_desc}\",
+                ${sun_fields}
                 \"hourly\": ${hourly_json}
             },"
             ((counter++))
