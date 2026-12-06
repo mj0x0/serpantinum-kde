@@ -9,7 +9,9 @@ StatusWidget {
     id: vol
     accentKey: "bar.volAccent"
     stockAccent: Colors.md3.tertiary
-    subWidth: volLabel.visible ? volRow.implicitWidth + (vol.isCompact ? barWindow.s(22) : barWindow.s(24)) : vol.cell
+    // Not the label's `visible`: that getter is effective, so it loops back through width.
+    readonly property bool labelShown: !vol.vertical && vol.showPercent
+    subWidth: labelShown ? volRow.implicitWidth + (vol.isCompact ? barWindow.s(22) : barWindow.s(24)) : vol.cell
     readonly property bool showPercent: ShellSettings.value("bar.volShowPercent", true) !== false
     hovered: volMouse.containsMouse
 
@@ -50,7 +52,7 @@ StatusWidget {
         }
         Text {
             id: volLabel
-            visible: !vol.vertical && vol.showPercent
+            visible: vol.labelShown
             anchors.verticalCenter: parent.verticalCenter
             text: barWindow.volPercent
             font.family: Fonts.ui; font.pixelSize: vol.isCompact ? barWindow.s(12) : barWindow.s(13); font.weight: Font.Black

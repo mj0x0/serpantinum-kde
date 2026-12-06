@@ -10,7 +10,9 @@ StatusWidget {
     active: barWindow.btEnabled
     accentKey: "bar.btAccent"
     stockAccent: Colors.md3.secondary
-    subWidth: btLabel.visible ? btRow.implicitWidth + (bt.isCompact ? barWindow.s(22) : barWindow.s(24)) : bt.cell
+    // Not the label's `visible`: that getter is effective, so it loops back through width.
+    readonly property bool labelShown: !bt.vertical && bt.showName && btLabel.text !== ""
+    subWidth: labelShown ? btRow.implicitWidth + (bt.isCompact ? barWindow.s(22) : barWindow.s(24)) : bt.cell
     readonly property bool showName: ShellSettings.value("bar.btShowName", true) !== false
     hovered: btMouse.containsMouse
 
@@ -49,7 +51,7 @@ StatusWidget {
             id: btLabel
             anchors.verticalCenter: parent.verticalCenter
             text: barWindow.btDevice
-            visible: !bt.vertical && bt.showName && text !== ""
+            visible: bt.labelShown
             font.family: Fonts.ui; font.pixelSize: bt.isCompact ? barWindow.s(12) : barWindow.s(13); font.weight: Font.Black
             color: barWindow.isBtOn ? bt.onColor : bt.offText
             width: Math.min(implicitWidth, bt.isCompact ? barWindow.s(96) : barWindow.s(100)); elide: Text.ElideRight

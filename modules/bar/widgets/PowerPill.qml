@@ -25,7 +25,9 @@ StatusWidget {
     active: shownHold
     accentKey: "bar.powerAccent"
     stockAccent: power.accent
-    subWidth: powerLabel.visible ? powerRow.implicitWidth + (power.isCompact ? barWindow.s(22) : barWindow.s(24)) : power.cell
+    // Not the label's `visible`: that getter is effective, so it loops back through width.
+    readonly property bool labelShown: !power.vertical && power.count > 0
+    subWidth: labelShown ? powerRow.implicitWidth + (power.isCompact ? barWindow.s(22) : barWindow.s(24)) : power.cell
     hovered: powerMouse.containsMouse
 
     function reportPos() {
@@ -67,7 +69,7 @@ StatusWidget {
         Text {
             id: powerLabel
             anchors.verticalCenter: parent.verticalCenter
-            visible: !power.vertical && power.count > 0
+            visible: power.labelShown
             text: power.count
             font.family: Fonts.ui; font.pixelSize: power.isCompact ? barWindow.s(12) : barWindow.s(13); font.weight: Font.Black
             color: power.onColor
