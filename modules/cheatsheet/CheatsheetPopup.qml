@@ -301,6 +301,15 @@ Item {
         layer.enabled: true
     }
 
+    // The host frosts behind this chassis; its intro scale moves the body, so hand over the
+    // rect rather than the item, which would ignore the transform.
+    readonly property real blurRadius: Radius.outer(window.s(20))
+    readonly property rect blurRect: {
+        const k = 0.96 + (0.04 * window.introMain);
+        const w = window.width * k, h = window.height * k;
+        return Qt.rect((window.width - w) / 2, (window.height - h) / 2, w, h);
+    }
+
     Item {
         anchors.fill: parent
         scale: 0.96 + (0.04 * introMain)

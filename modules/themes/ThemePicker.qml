@@ -320,6 +320,10 @@ PanelWindow {
     }
 
     // Body and fillets come from the shared surface field; bgCard only clips and masks.
+    // Frost behind the body the field paints; collapses with it, so no region is stranded.
+    BackgroundEffect.blurRegion: Blur.enabled && cardSurface.blurRects.length > 0 ? bodyBlur : null
+    V2.SurfaceBlur { id: bodyBlur; surface: cardSurface }
+
     V2.AttachedSurface {
         id: cardSurface
         kind: "themes"

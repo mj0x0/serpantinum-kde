@@ -241,6 +241,24 @@ PanelWindow {
     // and fade: on a bar it attaches to, the field joins the two with fillets and squares the
     // corners that rest on the slab (services/reusables/AttachedSurface.qml). The cards' own
     // chassis rectangles are transparent and only mask their content.
+    // Frost behind whichever body is painted: the field's for a fielded card, else the
+    // sheet's own chassis rect. Both collapse on hide, so no region is stranded.
+    readonly property var sheetBlur: (host.visible && !cardSurface.fielded && stage.item
+                                      && stage.item.blurRect !== undefined) ? stage.item.blurRect : null
+    BackgroundEffect.blurRegion: Blur.enabled && (cardSurface.blurRects.length > 0 || sheetBlur) ? bodyBlur : null
+    SurfaceBlur {
+        id: bodyBlur
+        surface: cardSurface
+        Region {
+            intersection: Intersection.Combine
+            x: host.sheetBlur ? Math.round(box.x + stage.x + host.sheetBlur.x) : 0
+            y: host.sheetBlur ? Math.round(box.y + stage.y + host.sheetBlur.y) : 0
+            width: host.sheetBlur ? Math.round(host.sheetBlur.width) : 0
+            height: host.sheetBlur ? Math.round(host.sheetBlur.height) : 0
+            radius: (host.sheetBlur && stage.item && stage.item.blurRadius !== undefined)
+                    ? Math.round(stage.item.blurRadius) : 0
+        }
+    }
 
     AttachedSurface {
         id: cardSurface

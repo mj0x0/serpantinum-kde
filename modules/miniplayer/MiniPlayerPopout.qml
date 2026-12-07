@@ -78,6 +78,10 @@ PanelWindow {
     readonly property real cornerR: Radius.outer(s(14))
 
     // Body and bar fillets come from the surface field; bg only clips and borders.
+    // Frost behind the body the field paints; collapses with it, so no region is stranded.
+    BackgroundEffect.blurRegion: Blur.enabled && cardSurface.blurRects.length > 0 ? bodyBlur : null
+    SurfaceBlur { id: bodyBlur; surface: cardSurface }
+
     AttachedSurface {
         id: cardSurface
         kind: "miniplayer"

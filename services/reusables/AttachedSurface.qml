@@ -35,6 +35,25 @@ Item {
     readonly property real originX: windowOrigin.x
     readonly property real originY: windowOrigin.y
 
+    // Window-local body rects for the host's BackgroundEffect.blurRegion. Only `rects`:
+    // the edge slabs are shader flare for the fillets and must never frost.
+    readonly property var blurRects: {
+        const out = [];
+        if (!live) return out;
+        for (let i = 0; i < rects.length; i++) {
+            const r = rects[i];
+            if (!r || !(r.w > 0 && r.h > 0)) continue;
+            const q = r.r || [0, 0, 0, 0];
+            out.push({
+                x: Math.round(r.x + offset.x), y: Math.round(r.y + offset.y),
+                w: Math.round(r.w), h: Math.round(r.h),
+                tl: Math.round(q[0]), tr: Math.round(q[1]),
+                br: Math.round(q[2]), bl: Math.round(q[3])
+            });
+        }
+        return out;
+    }
+
     property bool ready: false
     property bool inRebuild: false
     property string lastScreen: ""

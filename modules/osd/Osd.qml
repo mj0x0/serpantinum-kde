@@ -367,6 +367,10 @@ PanelWindow {
     }
 
     // The pill's body in the surface field: on a solid bar it joins it with fillets; osdBox only clips.
+    // Frost behind the body the field paints; collapses with it, so no region is stranded.
+    BackgroundEffect.blurRegion: Blur.enabled && osdSurface.blurRects.length > 0 ? bodyBlur : null
+    V2.SurfaceBlur { id: bodyBlur; surface: osdSurface }
+
     V2.AttachedSurface {
         id: osdSurface
         kind: "osd"

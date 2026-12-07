@@ -79,6 +79,10 @@ PanelWindow {
     MouseArea { anchors.fill: parent; enabled: drawer.isOpen; onClicked: drawer.close() }
 
     // The card's body in the surface field: on a solid bar it hangs off the slab with fillets.
+    // Frost behind the body the field paints; collapses with it, so no region is stranded.
+    BackgroundEffect.blurRegion: Blur.enabled && cardSurface.blurRects.length > 0 ? bodyBlur : null
+    SurfaceBlur { id: bodyBlur; surface: cardSurface }
+
     AttachedSurface {
         id: cardSurface
         kind: "traydrawer"

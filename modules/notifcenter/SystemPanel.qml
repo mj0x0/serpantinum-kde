@@ -607,6 +607,13 @@ Item {
         }
     }
 
+    // The host frosts behind the sheet; it slides in on a Translate, so hand over the rect
+    // rather than the item, which would ignore the transform and strand the region.
+    readonly property real blurRadius: Radius.inner(root.s(28))
+    readonly property rect blurRect: Qt.rect(
+        (root.isLeftAnchored ? -root.slideDistance : root.slideDistance) * (1.0 - root.introContent),
+        0, root.width, root.height)
+
     // --- the sheet ---------------------------------------------------------------------
     Rectangle {
         id: sidebarPanel

@@ -25,3 +25,4 @@ SubscriptionGate 1.0 SubscriptionGate.qml
 SystemUsageCircle 1.0 SystemUsageCircle.qml
 SystemUsageGraph 1.0 SystemUsageGraph.qml
 AttachedSurface 1.0 AttachedSurface.qml
+SurfaceBlur 1.0 SurfaceBlur.qml

@@ -442,6 +442,10 @@ PanelWindow {
 
     // The card's body and its fillets, drawn by the surface field as one union with the
     // bar's slab (or the bare screen edge); bgCard itself only masks the content.
+    // Frost behind the body the field paints; collapses with it, so no region is stranded.
+    BackgroundEffect.blurRegion: Blur.enabled && cardSurface.blurRects.length > 0 ? bodyBlur : null
+    V2.SurfaceBlur { id: bodyBlur; surface: cardSurface }
+
     V2.AttachedSurface {
         id: cardSurface
         kind: "launcher"

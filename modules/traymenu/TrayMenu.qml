@@ -256,7 +256,21 @@ PanelWindow {
         }
     }
 
+    // Frost behind the root card's body and each open submenu; all collapse on close.
+    BackgroundEffect.blurRegion: Blur.enabled && rootSurface.blurRects.length > 0 ? bodyBlur : null
+    SurfaceBlur {
+        id: bodyBlur
+        surface: rootSurface
+        // Submenus paint themselves beside the parent, never over it, and carry no
+        // transform, so each can be tracked by item. Four covers any real menu depth.
+        Region { item: subCards.count > 0 ? subCards.itemAt(0) : null; intersection: Intersection.Combine }
+        Region { item: subCards.count > 1 ? subCards.itemAt(1) : null; intersection: Intersection.Combine }
+        Region { item: subCards.count > 2 ? subCards.itemAt(2) : null; intersection: Intersection.Combine }
+        Region { item: subCards.count > 3 ? subCards.itemAt(3) : null; intersection: Intersection.Combine }
+    }
+
     AttachedSurface {
+        id: rootSurface
         kind: "traymenu"
         visible: rootCard.progress > 0.001 && rootCard.width > 0 && rootCard.height > 0
         opacity: rootCard.opacity
@@ -311,6 +325,7 @@ PanelWindow {
     }
 
     Repeater {
+        id: subCards
         model: win.stack.length
         delegate: MenuCard {
             id: sub

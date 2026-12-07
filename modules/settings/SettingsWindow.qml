@@ -130,6 +130,10 @@ PanelWindow {
 
     // The card's body and its fillets, drawn by the shared surface field; the chassis in
     // SettingsPopup is transparent and only masks its content.
+    // Frost behind the body the field paints; collapses with it, so no region is stranded.
+    BackgroundEffect.blurRegion: Blur.enabled && cardSurface.blurRects.length > 0 ? bodyBlur : null
+    SurfaceBlur { id: bodyBlur; surface: cardSurface }
+
     AttachedSurface {
         id: cardSurface
         kind: "settings"

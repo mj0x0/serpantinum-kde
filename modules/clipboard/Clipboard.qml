@@ -514,6 +514,10 @@ PanelWindow {
 
     // The card's body as a surface field: on a matching bar it joins the slab with shader fillets,
     // flush to a bare edge it flares into it. bgCard below only clips and masks the content.
+    // Frost behind the body the field paints; collapses with it, so no region is stranded.
+    BackgroundEffect.blurRegion: Blur.enabled && cardSurface.blurRects.length > 0 ? bodyBlur : null
+    V2.SurfaceBlur { id: bodyBlur; surface: cardSurface }
+
     V2.AttachedSurface {
         id: cardSurface
         kind: "clipboard"
