@@ -45,10 +45,6 @@ Item {
 
     readonly property real boxRadius: Radius.inner(root.s(20))
     readonly property real cardRadius: Radius.inner(root.s(14))
-    readonly property real ringSize: root.s(104)
-    // Follows the knob, and may still reach a circle at the top of its range.
-    readonly property real ringRadius: Radius.inner(root.s(20), ringSize / 2)
-    onRingRadiusChanged: batCanvas.requestPaint()
     readonly property color boxColor: Qt.darker(ThemeBackend.surface0, 1.04)
 
     readonly property color briColor: Qt.lighter(ThemeBackend.mauve, 1.1)
@@ -1063,6 +1059,8 @@ Item {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: root.boxRadius
+                        // The wave canvas paints these corners itself; it only repaints when told.
+                        onRadiusChanged: actionWaveCanvas.requestPaint()
                         clip: true
 
                         opacity: root.introActions
@@ -1263,6 +1261,8 @@ Item {
                 Layout.preferredHeight: root.s(72)
                 Layout.maximumHeight: root.s(72)
                 radius: root.boxRadius
+                // The wave canvas paints these corners itself; it only repaints when told.
+                onRadiusChanged: phoneWave.requestPaint()
                 color: root.boxColor
                 clip: true
                 opacity: root.introPhone
@@ -1451,6 +1451,8 @@ Item {
                 Layout.maximumHeight: Layout.preferredHeight
                 visible: root.isDesktop ? root.profileOptions.length > 0 : true
                 radius: root.boxRadius
+                // The wave canvas paints these corners itself; it only repaints when told.
+                onRadiusChanged: waveCanvas.requestPaint()
                 color: root.isDesktop ? "transparent" : root.boxColor
                 clip: true
                 opacity: root.introCore
