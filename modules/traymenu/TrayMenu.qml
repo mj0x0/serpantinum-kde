@@ -22,8 +22,13 @@ PanelWindow {
     WlrLayershell.keyboardFocus: isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     color: "transparent"
 
-    // The bar strip stays clickable, so another tray icon switches menus.
-    mask: Region { item: barHole; intersection: Intersection.Xor }
+    // The bar strip stays clickable, so another tray icon switches menus; an attached root card
+    // overlaps that strip by the bar's overhang and keeps its own clicks.
+    mask: Region {
+        item: barHole
+        intersection: Intersection.Xor
+        Region { item: rootCard; intersection: Intersection.Subtract }
+    }
 
     Scaler { id: scaler; currentWidth: Screen.width }
     function s(val) { return scaler.s(val); }

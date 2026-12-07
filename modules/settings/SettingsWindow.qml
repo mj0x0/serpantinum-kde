@@ -129,7 +129,9 @@ PanelWindow {
         id: cardSurface
         kind: "settings"
         visible: container.animProgress > 0.001 && container.width > 0 && container.height > 0
-        opacity: container.opacity
+        // The popup's own intro (fade, and a scale when centred) applies to the body too.
+        readonly property real intro: popupLoader.item && popupLoader.item.introBase !== undefined ? popupLoader.item.introBase : 1
+        opacity: container.opacity * intro
         color: settingsWin.base
         filletRadius: container.showFillets ? container.r : 0
         attachTo: settingsWin.barMatches ? ["bar"] : []
@@ -141,7 +143,8 @@ PanelWindow {
             var tr = (e === "top" || e === "right") ? 0 : r;
             var bl = (e === "bottom" || e === "left") ? 0 : r;
             var br = (e === "bottom" || e === "right") ? 0 : r;
-            return [SurfaceRegistry.surfaceRect(container.x, container.y, container.width, container.height, container.scale, container.scale, container.width / 2, container.height / 2, [tl, tr, br, bl])];
+            var sc = container.scale * (settingsWin.isCenter ? 0.95 + 0.05 * intro : 1);
+            return [SurfaceRegistry.surfaceRect(container.x, container.y, container.width, container.height, sc, sc, container.width / 2, container.height / 2, [tl, tr, br, bl])];
         }
     }
 
