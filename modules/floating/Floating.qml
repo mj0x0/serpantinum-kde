@@ -1,5 +1,6 @@
 import "../../services/dock"
 import "../../services/layout"
+import "../../services/reusables"
 import "../../services/theme"
 import "../../services/timer"
 import QtQuick
@@ -915,6 +916,30 @@ Variants {
                 }
             }
 
+            // The field paints the panel body and its edge coves; morphingBackground only carries the drag area.
+            AttachedSurface {
+                id: sidebarSurface
+                kind: "floating"
+                visible: sidebarContainer.visible && sidebarContainer.width > 0
+                filletRadius: floatingWidget.outerCornerRadius > 0.5 ? floatingWidget.outerCornerRadius : 0
+                edges: [floatingWidget.activeEdge]
+                color: Qt.rgba(mocha.base.r, mocha.base.g, mocha.base.b, 0.85)
+                readonly property real cardW: floatingWidget.sidebarW + floatingWidget.currentExtraWidth + floatingWidget.edgeBleed
+                readonly property real cardH: floatingWidget.baseSidebarH + floatingWidget.currentExtraLength
+                readonly property real cardRelX: -sidebarContainer.width / 2 - floatingWidget.edgeBleed
+                readonly property real cardRelY: -cardH / 2
+                readonly property real cx: sidebarContainer.x + sidebarContainer.width / 2
+                readonly property real cy: sidebarContainer.y + sidebarContainer.height / 2
+                readonly property real cr: floatingWidget.containerRadius
+                rects: {
+                    const rot = floatingWidget.targetRotation;
+                    if (rot === 180) return [{ x: cx - cardRelX - cardW, y: cy - cardRelY - cardH, w: cardW, h: cardH, r: [cr, 0, 0, cr] }];
+                    if (rot === -90) return [{ x: cx + cardRelY, y: cy - cardRelX - cardW, w: cardH, h: cardW, r: [cr, cr, 0, 0] }];
+                    if (rot === 90) return [{ x: cx - cardRelY - cardH, y: cy + cardRelX, w: cardH, h: cardW, r: [0, 0, cr, cr] }];
+                    return [{ x: cx + cardRelX, y: cy + cardRelY, w: cardW, h: cardH, r: [0, cr, cr, 0] }];
+                }
+            }
+
             // --- SIDEBAR CONTAINER ---
             Item {
                 id: sidebarContainer
@@ -963,33 +988,6 @@ Variants {
                         }
                     }
 
-                    // Concave coves that flare the attached side into the screen edge.
-                    ShaderEffect {
-                        visible: floatingWidget.outerCornerRadius > 0.5
-                        x: 0
-                        y: -floatingWidget.outerCornerRadius
-                        width: floatingWidget.outerCornerRadius
-                        height: floatingWidget.outerCornerRadius
-                        opacity: 0.85
-                        property vector2d itemSize: Qt.vector2d(width, height)
-                        property real cornerIndex: 2.0
-                        property color color: mocha.base
-                        fragmentShader: Qt.resolvedUrl("../../services/reusables/assets/shaders/ui/corner_cutout.frag.qsb")
-                    }
-
-                    ShaderEffect {
-                        visible: floatingWidget.outerCornerRadius > 0.5
-                        x: 0
-                        y: parent.height
-                        width: floatingWidget.outerCornerRadius
-                        height: floatingWidget.outerCornerRadius
-                        opacity: 0.85
-                        property vector2d itemSize: Qt.vector2d(width, height)
-                        property real cornerIndex: 0.0
-                        property color color: mocha.base
-                        fragmentShader: Qt.resolvedUrl("../../services/reusables/assets/shaders/ui/corner_cutout.frag.qsb")
-                    }
-
                     Rectangle {
                         id: morphingBackground
                         x: -floatingWidget.edgeBleed
@@ -1001,7 +999,7 @@ Variants {
                         bottomLeftRadius: 0
                         topRightRadius: floatingWidget.containerRadius
                         bottomRightRadius: floatingWidget.containerRadius
-                        color: Qt.rgba(mocha.base.r, mocha.base.g, mocha.base.b, 0.85)
+                        color: "transparent"
 
                         MouseArea {
                             id: sidebarDragArea

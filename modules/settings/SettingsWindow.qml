@@ -4,6 +4,7 @@
 
 import "../../services/bar"
 import "../../services/layout"
+import "../../services/reusables"
 import "../../services/settings"
 import "../../services/theme"
 import "../clipboard"
@@ -11,7 +12,6 @@ import "../launcher"
 import "../popups"
 import "../themes"
 import QtQuick
-import QtQuick.Shapes
 import Quickshell
 import Quickshell.Wayland
 
@@ -123,32 +123,25 @@ PanelWindow {
         height: !active ? 0 : (BarState.isVertical ? settingsWin.height : t)
     }
 
-    // Concave fillet hugging one vertex of its square: the wedge between the bar
-    // and the container's attached side. Non-Items inside resolve `fil`, not parent.
-    component Fillet : Shape {
-        id: fil
-        property string vertexX: "left"   // left | right
-        property string vertexY: "top"    // top | bottom
-        readonly property real r: container.r
-        readonly property real vx: vertexX === "left" ? 0 : r
-        readonly property real ox: vertexX === "left" ? r : 0
-        readonly property real vy: vertexY === "top" ? 0 : r
-        readonly property real oy: vertexY === "top" ? r : 0
-        width: r
-        height: r
-        preferredRendererType: Shape.CurveRenderer
-        ShapePath {
-            fillColor: settingsWin.base
-            strokeColor: "transparent"
-            startX: fil.vx
-            startY: fil.vy
-            PathLine { x: fil.ox; y: fil.vy }
-            PathArc {
-                x: fil.vx; y: fil.oy
-                radiusX: fil.r; radiusY: fil.r
-                direction: ((fil.vertexX === "left") !== (fil.vertexY === "top")) ? PathArc.Clockwise : PathArc.Counterclockwise
-            }
-            PathLine { x: fil.vx; y: fil.vy }
+    // The card's body and its fillets, drawn by the shared surface field; the chassis in
+    // SettingsPopup is transparent and only masks its content.
+    AttachedSurface {
+        id: cardSurface
+        kind: "settings"
+        visible: container.animProgress > 0.001 && container.width > 0 && container.height > 0
+        opacity: container.opacity
+        color: settingsWin.base
+        filletRadius: container.showFillets ? container.r : 0
+        attachTo: settingsWin.barMatches ? ["bar"] : []
+        publishShape: settingsWin.barMatches
+        edges: !settingsWin.isCenter && !settingsWin.barMatches ? [settingsWin.attachEdge] : []
+        rects: {
+            var e = settingsWin.attachEdge, r = settingsWin.isCenter ? Radius.eased(settingsWin.s(18)) : container.r;
+            var tl = (e === "top" || e === "left") ? 0 : r;
+            var tr = (e === "top" || e === "right") ? 0 : r;
+            var bl = (e === "bottom" || e === "left") ? 0 : r;
+            var br = (e === "bottom" || e === "right") ? 0 : r;
+            return [SurfaceRegistry.surfaceRect(container.x, container.y, container.width, container.height, container.scale, container.scale, container.width / 2, container.height / 2, [tl, tr, br, bl])];
         }
     }
 
@@ -187,15 +180,6 @@ PanelWindow {
 
         // Swallow clicks on the card so they never reach the catcher above.
         MouseArea { anchors.fill: parent }
-
-        Fillet { visible: container.showFillets && settingsWin.attachEdge === "top";    x: -container.r;                  y: 0;                              vertexX: "right"; vertexY: "top" }
-        Fillet { visible: container.showFillets && settingsWin.attachEdge === "top";    x: container.width;               y: 0;                              vertexX: "left";  vertexY: "top" }
-        Fillet { visible: container.showFillets && settingsWin.attachEdge === "bottom"; x: -container.r;                  y: container.height - container.r; vertexX: "right"; vertexY: "bottom" }
-        Fillet { visible: container.showFillets && settingsWin.attachEdge === "bottom"; x: container.width;               y: container.height - container.r; vertexX: "left";  vertexY: "bottom" }
-        Fillet { visible: container.showFillets && settingsWin.attachEdge === "left";   x: 0;                             y: -container.r;                   vertexX: "left";  vertexY: "bottom" }
-        Fillet { visible: container.showFillets && settingsWin.attachEdge === "left";   x: 0;                             y: container.height;               vertexX: "left";  vertexY: "top" }
-        Fillet { visible: container.showFillets && settingsWin.attachEdge === "right";  x: container.width - container.r; y: -container.r;                   vertexX: "right"; vertexY: "bottom" }
-        Fillet { visible: container.showFillets && settingsWin.attachEdge === "right";  x: container.width - container.r; y: container.height;               vertexX: "right"; vertexY: "top" }
 
         // Fixed size and edge-glued, so the growing container reveals the card instead of re-flowing it.
         Item {

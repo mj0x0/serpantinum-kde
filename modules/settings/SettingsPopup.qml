@@ -738,7 +738,7 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            color: window.base
+            color: "transparent"
             radius: window.cardRadius
             topLeftRadius: window.radiusTL
             topRightRadius: window.radiusTR

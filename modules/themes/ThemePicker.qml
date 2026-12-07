@@ -12,7 +12,6 @@ import "../popups"
 import "../settings"
 import QtQuick
 import QtQuick.Effects
-import QtQuick.Shapes
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -258,33 +257,6 @@ PanelWindow {
         height: !active ? 0 : (BarState.isVertical ? themeWin.height : t)
     }
 
-    component Fillet : Shape {
-        id: fil
-        property string vertexX: "left"   // left | right
-        property string vertexY: "top"    // top | bottom
-        readonly property real r: container.r
-        readonly property real vx: vertexX === "left" ? 0 : r
-        readonly property real ox: vertexX === "left" ? r : 0
-        readonly property real vy: vertexY === "top" ? 0 : r
-        readonly property real oy: vertexY === "top" ? r : 0
-        width: r
-        height: r
-        preferredRendererType: Shape.CurveRenderer
-        ShapePath {
-            fillColor: themeWin.base
-            strokeColor: "transparent"
-            startX: fil.vx
-            startY: fil.vy
-            PathLine { x: fil.ox; y: fil.vy }
-            PathArc {
-                x: fil.vx; y: fil.oy
-                radiusX: fil.r; radiusY: fil.r
-                direction: ((fil.vertexX === "left") !== (fil.vertexY === "top")) ? PathArc.Clockwise : PathArc.Counterclockwise
-            }
-            PathLine { x: fil.vx; y: fil.vy }
-        }
-    }
-
     component Tile : Rectangle {
         id: tile
         required property var modelData
@@ -342,6 +314,20 @@ PanelWindow {
         }
     }
 
+    // Body and fillets come from the shared surface field; bgCard only clips and masks.
+    V2.AttachedSurface {
+        id: cardSurface
+        kind: "themes"
+        visible: container.animProgress > 0.001 && container.width > 0 && container.height > 0
+        opacity: container.opacity
+        color: themeWin.base
+        filletRadius: container.showFillets ? container.r : 0
+        attachTo: themeWin.barMatches ? ["bar"] : []
+        publishShape: themeWin.barMatches
+        edges: !themeWin.isCenter && !themeWin.barMatches ? [themeWin.attachEdge] : []
+        rects: [SurfaceRegistry.itemSurfaceRect(container, bgCard)]
+    }
+
     // --- CONTAINER: grows from an edge, or fades in centred -------------------
     Item {
         id: container
@@ -382,19 +368,10 @@ PanelWindow {
         Shortcut { sequences: ["Return", "Enter"]; enabled: themeWin.isVisible; onActivated: themeWin.applyCurrent() }
         Shortcut { sequence: "Escape"; enabled: themeWin.isVisible; onActivated: themeWin.cancel() }
 
-        Fillet { visible: container.showFillets && themeWin.attachEdge === "top";    x: -container.r;                  y: 0;                              vertexX: "right"; vertexY: "top" }
-        Fillet { visible: container.showFillets && themeWin.attachEdge === "top";    x: container.width;               y: 0;                              vertexX: "left";  vertexY: "top" }
-        Fillet { visible: container.showFillets && themeWin.attachEdge === "bottom"; x: -container.r;                  y: container.height - container.r; vertexX: "right"; vertexY: "bottom" }
-        Fillet { visible: container.showFillets && themeWin.attachEdge === "bottom"; x: container.width;               y: container.height - container.r; vertexX: "left";  vertexY: "bottom" }
-        Fillet { visible: container.showFillets && themeWin.attachEdge === "left";   x: 0;                             y: -container.r;                   vertexX: "left";  vertexY: "bottom" }
-        Fillet { visible: container.showFillets && themeWin.attachEdge === "left";   x: 0;                             y: container.height;               vertexX: "left";  vertexY: "top" }
-        Fillet { visible: container.showFillets && themeWin.attachEdge === "right";  x: container.width - container.r; y: -container.r;                   vertexX: "right"; vertexY: "bottom" }
-        Fillet { visible: container.showFillets && themeWin.attachEdge === "right";  x: container.width - container.r; y: container.height;               vertexX: "right"; vertexY: "top" }
-
         Rectangle {
             id: bgCard
             anchors.fill: parent
-            color: themeWin.base
+            color: "transparent"
             radius: container.r
             topLeftRadius:     (themeWin.attachEdge === "top"    || themeWin.attachEdge === "left")  ? 0 : container.r
             topRightRadius:    (themeWin.attachEdge === "top"    || themeWin.attachEdge === "right") ? 0 : container.r

@@ -15,7 +15,6 @@ import QtQuick.Effects
 import QtQuick.Layouts
 import "../../services/reusables" as V2
 import QtQuick.Controls
-import QtQuick.Shapes
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Io
@@ -508,31 +507,19 @@ PanelWindow {
         height: !active ? 0 : (BarState.isVertical ? clipWin.height : t)
     }
 
-    component Fillet : Shape {
-        id: fil
-        property string vertexX: "left"   // left | right
-        property string vertexY: "top"    // top | bottom
-        readonly property real r: container.r
-        readonly property real vx: vertexX === "left" ? 0 : r
-        readonly property real ox: vertexX === "left" ? r : 0
-        readonly property real vy: vertexY === "top" ? 0 : r
-        readonly property real oy: vertexY === "top" ? r : 0
-        width: r
-        height: r
-        preferredRendererType: Shape.CurveRenderer
-        ShapePath {
-            fillColor: clipWin.base
-            strokeColor: "transparent"
-            startX: fil.vx
-            startY: fil.vy
-            PathLine { x: fil.ox; y: fil.vy }
-            PathArc {
-                x: fil.vx; y: fil.oy
-                radiusX: fil.r; radiusY: fil.r
-                direction: ((fil.vertexX === "left") !== (fil.vertexY === "top")) ? PathArc.Clockwise : PathArc.Counterclockwise
-            }
-            PathLine { x: fil.vx; y: fil.vy }
-        }
+    // The card's body as a surface field: on a matching bar it joins the slab with shader fillets,
+    // flush to a bare edge it flares into it. bgCard below only clips and masks the content.
+    V2.AttachedSurface {
+        id: cardSurface
+        kind: "clipboard"
+        visible: container.animProgress > 0.001 && container.width > 0 && container.height > 0
+        opacity: container.opacity
+        color: clipWin.base
+        filletRadius: container.showFillets ? container.r : 0
+        attachTo: clipWin.barMatches ? ["bar"] : []
+        publishShape: clipWin.barMatches
+        edges: clipWin.barMatches ? [] : [clipWin.attachEdge]
+        rects: [SurfaceRegistry.itemSurfaceRect(container, bgCard)]
     }
 
     // --- CONTAINER: the thing that grows ------------------------------------
@@ -573,19 +560,10 @@ PanelWindow {
         Shortcut { sequence: "Ctrl+Tab"; enabled: clipWin.isVisible; onActivated: clipWin.cycleView(1) }
         Shortcut { sequences: ["Ctrl+Shift+Tab", "Ctrl+Backtab"]; enabled: clipWin.isVisible; onActivated: clipWin.cycleView(-1) }
 
-        Fillet { visible: container.showFillets && clipWin.attachEdge === "top";    x: -container.r;                  y: 0;                              vertexX: "right"; vertexY: "top" }
-        Fillet { visible: container.showFillets && clipWin.attachEdge === "top";    x: container.width;               y: 0;                              vertexX: "left";  vertexY: "top" }
-        Fillet { visible: container.showFillets && clipWin.attachEdge === "bottom"; x: -container.r;                  y: container.height - container.r; vertexX: "right"; vertexY: "bottom" }
-        Fillet { visible: container.showFillets && clipWin.attachEdge === "bottom"; x: container.width;               y: container.height - container.r; vertexX: "left";  vertexY: "bottom" }
-        Fillet { visible: container.showFillets && clipWin.attachEdge === "left";   x: 0;                             y: -container.r;                   vertexX: "left";  vertexY: "bottom" }
-        Fillet { visible: container.showFillets && clipWin.attachEdge === "left";   x: 0;                             y: container.height;               vertexX: "left";  vertexY: "top" }
-        Fillet { visible: container.showFillets && clipWin.attachEdge === "right";  x: container.width - container.r; y: -container.r;                   vertexX: "right"; vertexY: "bottom" }
-        Fillet { visible: container.showFillets && clipWin.attachEdge === "right";  x: container.width - container.r; y: container.height;               vertexX: "right"; vertexY: "top" }
-
         Rectangle {
             id: bgCard
             anchors.fill: parent
-            color: clipWin.base
+            color: "transparent"
             radius: container.r
             topLeftRadius:     (clipWin.attachEdge === "top"    || clipWin.attachEdge === "left")  ? 0 : container.r
             topRightRadius:    (clipWin.attachEdge === "top"    || clipWin.attachEdge === "right") ? 0 : container.r

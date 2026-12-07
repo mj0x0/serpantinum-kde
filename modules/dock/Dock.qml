@@ -3,12 +3,12 @@
 
 import "../../services/audio"
 import "../../services/layout"
+import "../../services/reusables"
 import "../../services/settings"
 import "../../services/theme"
 import "../../services/window"
 import Quickshell
 import QtQuick
-import QtQuick.Shapes
 
 Item {
     id: root
@@ -49,8 +49,7 @@ Item {
         return (p === "top" || p === "left" || p === "right") ? p : "bottom";
     }
     readonly property bool vertical: position === "left" || position === "right"
-    // A CurveRenderer Shape whose fill is still "transparent" at first paint never paints
-    // again (Qt 6, cold start only), so the fillets wait for the theme to land.
+    // The surface waits for the theme to land.
     readonly property bool themed: Colors.md3.surface.a > 0
 
     // ── Pinned apps ───────────────────────────────────────────────────────
@@ -74,7 +73,6 @@ Item {
     property int islandPadAcross: 6    // between the icons and the island's long sides
     property int islandRadius:   Radius.chassis(24)    // island corners; matches the launcher
     readonly property int filletRadius: islandRadius
-    readonly property bool filleted: themed && filletRadius > 0.5
     property int edgeMargin:     0     // shell.qml PanelWindow margin off the edge (genie rect)
 
     // Across the edge (thickness) and along it (length).
@@ -250,15 +248,21 @@ Item {
             Behavior on y { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
         }
 
-        // One fillet at each end of the island, its vertex in the corner between island and edge.
-        Fillet { visible: root.filleted && root.position === "top";    x: island.x - r;                y: island.y;                     vertexX: "right"; vertexY: "top" }
-        Fillet { visible: root.filleted && root.position === "top";    x: island.x + island.width;     y: island.y;                     vertexX: "left";  vertexY: "top" }
-        Fillet { visible: root.filleted && root.position === "bottom"; x: island.x - r;                y: island.y + island.height - r; vertexX: "right"; vertexY: "bottom" }
-        Fillet { visible: root.filleted && root.position === "bottom"; x: island.x + island.width;     y: island.y + island.height - r; vertexX: "left";  vertexY: "bottom" }
-        Fillet { visible: root.filleted && root.position === "left";   x: island.x;                    y: island.y - r;                 vertexX: "left";  vertexY: "bottom" }
-        Fillet { visible: root.filleted && root.position === "left";   x: island.x;                    y: island.y + island.height;     vertexX: "left";  vertexY: "top" }
-        Fillet { visible: root.filleted && root.position === "right";  x: island.x + island.width - r; y: island.y - r;                 vertexX: "right"; vertexY: "bottom" }
-        Fillet { visible: root.filleted && root.position === "right";  x: island.x + island.width - r; y: island.y + island.height;     vertexX: "right"; vertexY: "top" }
+        // Island body and edge fillets as one field surface; the Rectangle below only masks the icons.
+        AttachedSurface {
+            id: dockSurface
+            kind: "dock"
+            visible: root.themed && island.width > 0 && island.height > 0
+            // Rects are content coordinates: root's window position plus the slide.
+            offset: Qt.point(root.x + slide.x, root.y + slide.y)
+            edges: [root.position]
+            filletRadius: root.filletRadius
+            color: root.islandColor
+            rects: [{
+                x: island.x, y: island.y, w: island.width, h: island.height,
+                r: [island.topLeftRadius, island.topRightRadius, island.bottomRightRadius, island.bottomLeftRadius]
+            }]
+        }
 
         // The island: flush to its edge, rounded only on the corners away from it.
         Rectangle {
@@ -271,7 +275,7 @@ Item {
             topRightRadius:    (root.position === "top"    || root.position === "right") ? 0 : root.islandRadius
             bottomLeftRadius:  (root.position === "bottom" || root.position === "left")  ? 0 : root.islandRadius
             bottomRightRadius: (root.position === "bottom" || root.position === "right") ? 0 : root.islandRadius
-            color: root.islandColor
+            color: "transparent"
 
             // Grid, not Row/Column: it flips between one row and one column.
             Grid {
@@ -354,34 +358,6 @@ Item {
                     if (g) root.setPinned(g, !g.pinned)
                 }
             }
-        }
-    }
-
-    // Concave wedge filling one vertex of its square, the launcher's join shape.
-    component Fillet : Shape {
-        id: fil
-        readonly property real r: root.filletRadius
-        property string vertexX: "left"   // left | right
-        property string vertexY: "top"    // top | bottom
-        readonly property real vx: vertexX === "left" ? 0 : r
-        readonly property real ox: vertexX === "left" ? r : 0
-        readonly property real vy: vertexY === "top" ? 0 : r
-        readonly property real oy: vertexY === "top" ? r : 0
-        width: r
-        height: r
-        preferredRendererType: Shape.CurveRenderer
-        ShapePath {
-            fillColor: root.islandColor
-            strokeColor: "transparent"
-            startX: fil.vx
-            startY: fil.vy
-            PathLine { x: fil.ox; y: fil.vy }
-            PathArc {
-                x: fil.vx; y: fil.oy
-                radiusX: fil.r; radiusY: fil.r
-                direction: ((fil.vertexX === "left") !== (fil.vertexY === "top")) ? PathArc.Clockwise : PathArc.Counterclockwise
-            }
-            PathLine { x: fil.vx; y: fil.vy }
         }
     }
 }

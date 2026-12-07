@@ -15,7 +15,6 @@ import QtQuick.Effects
 import QtQuick.Layouts
 import "../../services/reusables" as V2
 import QtQuick.Controls
-import QtQuick.Shapes
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Io
@@ -436,33 +435,19 @@ PanelWindow {
         height: !active ? 0 : (BarState.isVertical ? launcher.height : t)
     }
 
-    // Concave fillet hugging one vertex of its square: the wedge between the bar
-    // and the container's attached side. Non-Items inside resolve `fil`, not parent.
-    component Fillet : Shape {
-        id: fil
-        property string vertexX: "left"   // left | right
-        property string vertexY: "top"    // top | bottom
-        readonly property real r: container.r
-        readonly property real vx: vertexX === "left" ? 0 : r
-        readonly property real ox: vertexX === "left" ? r : 0
-        readonly property real vy: vertexY === "top" ? 0 : r
-        readonly property real oy: vertexY === "top" ? r : 0
-        width: r
-        height: r
-        preferredRendererType: Shape.CurveRenderer
-        ShapePath {
-            fillColor: launcher.base
-            strokeColor: "transparent"
-            startX: fil.vx
-            startY: fil.vy
-            PathLine { x: fil.ox; y: fil.vy }
-            PathArc {
-                x: fil.vx; y: fil.oy
-                radiusX: fil.r; radiusY: fil.r
-                direction: ((fil.vertexX === "left") !== (fil.vertexY === "top")) ? PathArc.Clockwise : PathArc.Counterclockwise
-            }
-            PathLine { x: fil.vx; y: fil.vy }
-        }
+    // The card's body and its fillets, drawn by the surface field as one union with the
+    // bar's slab (or the bare screen edge); bgCard itself only masks the content.
+    V2.AttachedSurface {
+        id: cardSurface
+        kind: "launcher"
+        visible: container.animProgress > 0.001 && container.width > 0 && container.height > 0
+        opacity: container.opacity
+        color: launcher.base
+        filletRadius: container.showFillets ? container.r : 0
+        attachTo: launcher.barMatches ? ["bar"] : []
+        publishShape: launcher.barMatches
+        edges: container.flush && !launcher.barMatches ? [launcher.attachEdge] : []
+        rects: [SurfaceRegistry.itemSurfaceRect(container, bgCard)]
     }
 
     // --- CONTAINER: the thing that grows ------------------------------------
@@ -513,19 +498,10 @@ PanelWindow {
         // Swallow clicks on the card so they never reach the catcher above.
         MouseArea { anchors.fill: parent }
 
-        Fillet { visible: container.showFillets && launcher.attachEdge === "top";    x: -container.r;                       y: 0;                                  vertexX: "right"; vertexY: "top" }
-        Fillet { visible: container.showFillets && launcher.attachEdge === "top";    x: container.width;                    y: 0;                                  vertexX: "left";  vertexY: "top" }
-        Fillet { visible: container.showFillets && launcher.attachEdge === "bottom"; x: -container.r;                       y: container.height - container.r;     vertexX: "right"; vertexY: "bottom" }
-        Fillet { visible: container.showFillets && launcher.attachEdge === "bottom"; x: container.width;                    y: container.height - container.r;     vertexX: "left";  vertexY: "bottom" }
-        Fillet { visible: container.showFillets && launcher.attachEdge === "left";   x: 0;                                  y: -container.r;                       vertexX: "left";  vertexY: "bottom" }
-        Fillet { visible: container.showFillets && launcher.attachEdge === "left";   x: 0;                                  y: container.height;                   vertexX: "left";  vertexY: "top" }
-        Fillet { visible: container.showFillets && launcher.attachEdge === "right";  x: container.width - container.r;      y: -container.r;                       vertexX: "right"; vertexY: "bottom" }
-        Fillet { visible: container.showFillets && launcher.attachEdge === "right";  x: container.width - container.r;      y: container.height;                   vertexX: "right"; vertexY: "top" }
-
         Rectangle {
             id: bgCard
             anchors.fill: parent
-            color: launcher.base
+            color: "transparent"
             radius: container.r
             // The attached side goes square so the fillets read as one surface with the bar.
             topLeftRadius:     (container.flush && (launcher.attachEdge === "top"    || launcher.attachEdge === "left"))  ? 0 : container.r

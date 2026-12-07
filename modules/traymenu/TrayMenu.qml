@@ -2,6 +2,7 @@
 // tray icon, side cards for submenus, checkbox and radio states.
 import "../../services/bar"
 import "../../services/layout"
+import "../../services/reusables"
 import "../../services/theme"
 import QtQuick
 import QtQuick.Layouts
@@ -80,6 +81,11 @@ PanelWindow {
         property var menuHandle: null
         property int level: 0
         property real progress: 0
+        // Hanging off a solid bar: the ends resting on it go square (the surface field draws the body).
+        property bool attached: false
+        property bool flatStart: true
+        property bool flatEnd: true
+        readonly property string side: attached ? BarState.position : ""
 
         QsMenuOpener { id: opener; menu: card.menuHandle }
 
@@ -94,8 +100,12 @@ PanelWindow {
         width: Math.min(win.s(420), Math.max(win.s(200), col.implicitWidth + win.s(12)))
         height: col.implicitHeight + win.s(12)
         radius: Radius.outer(win.s(14))
-        color: c.base
-        border.width: 1
+        topLeftRadius: ((side === "top" || side === "left") && flatStart) ? 0 : radius
+        topRightRadius: ((side === "top" && flatEnd) || (side === "right" && flatStart)) ? 0 : radius
+        bottomLeftRadius: ((side === "bottom" && flatStart) || (side === "left" && flatEnd)) ? 0 : radius
+        bottomRightRadius: ((side === "bottom" || side === "right") && flatEnd) ? 0 : radius
+        color: card.level === 0 ? "transparent" : c.base
+        border.width: attached ? 0 : 1
         border.color: Qt.rgba(c.surface2.r, c.surface2.g, c.surface2.b, 0.9)
         opacity: progress
         scale: 0.97 + 0.03 * progress
@@ -240,29 +250,57 @@ PanelWindow {
         }
     }
 
-    // Root menu: by the icon on the bar's edge, clear of the bar like the popups.
+    AttachedSurface {
+        kind: "traymenu"
+        visible: rootCard.progress > 0.001 && rootCard.width > 0 && rootCard.height > 0
+        opacity: rootCard.opacity
+        color: c.base
+        filletRadius: rootCard.attached ? Radius.outer(win.s(14)) : 0
+        attachTo: rootCard.attached ? ["bar"] : []
+        publishShape: rootCard.attached
+        rects: {
+            const r = SurfaceRegistry.itemSurfaceRect(rootCard, rootCard);
+            r.x += rootSlide.x;
+            r.y += rootSlide.y;
+            return [r];
+        }
+    }
+
+    // Root menu: by the icon on the bar's edge; flush to a solid bar, else clear of it like the popups.
     MenuCard {
         id: rootCard
         menuHandle: TrayMenuState.item ? TrayMenuState.item.menu : null
         level: 0
         progress: win.rootProg
+        attached: !TrayMenuState.beside && BarState.solid && !BarState.hidden
 
         readonly property real m: win.s(8)
         // Beside the tray drawer's card there is no bar edge to slide from.
         readonly property string edge: TrayMenuState.beside ? "" : BarState.position
         readonly property rect br: TrayMenuState.besideRect
+        readonly property real alongSize: BarState.isVertical ? height : width
+        // Along the bar: centred on the icon and clamped to the screen; attached, fitted inside the slab's span.
+        readonly property real along: {
+            const span = BarState.isVertical ? win.height : win.width;
+            const anchor = BarState.isVertical ? TrayMenuState.anchorY : TrayMenuState.anchorX;
+            const pos = Math.max(m, Math.min(span - alongSize - m, anchor - alongSize / 2));
+            return attached ? SurfaceRegistry.fitToBar(pos, alongSize, BarState.spanStart, BarState.spanEnd, span, m, BarState.endRadius, Radius.outer(win.s(14)), true) : pos;
+        }
+        flatStart: along >= BarState.spanStart - 0.5 && along <= BarState.spanEnd + 0.5
+        flatEnd: along + alongSize >= BarState.spanStart - 0.5 && along + alongSize <= BarState.spanEnd + 0.5
         x: TrayMenuState.beside
            ? (br.x + br.width + m + width <= win.width - m ? br.x + br.width + m : Math.max(m, br.x - m - width))
-         : edge === "left" ? BarState.leftGap
-         : edge === "right" ? win.width - width - BarState.rightGap
-         : Math.max(m, Math.min(win.width - width - m, TrayMenuState.anchorX - width / 2))
+         : edge === "left" ? (attached ? BarState.slabThickness : BarState.leftGap)
+         : edge === "right" ? win.width - width - (attached ? BarState.slabThickness : BarState.rightGap)
+         : along
         y: TrayMenuState.beside ? Math.max(m, Math.min(win.height - height - m, br.y))
-         : edge === "top" ? BarState.topGap
-         : edge === "bottom" ? win.height - height - BarState.bottomGap
-         : Math.max(m, Math.min(win.height - height - m, TrayMenuState.anchorY - height / 2))
+         : edge === "top" ? (attached ? BarState.slabThickness : BarState.topGap)
+         : edge === "bottom" ? win.height - height - (attached ? BarState.slabThickness : BarState.bottomGap)
+         : along
         transform: Translate {
-            x: (rootCard.edge === "left" ? -1 : rootCard.edge === "right" ? 1 : 0) * win.s(8) * (1 - rootCard.progress)
-            y: (rootCard.edge === "top" ? -1 : rootCard.edge === "bottom" ? 1 : 0) * win.s(8) * (1 - rootCard.progress)
+            id: rootSlide
+            x: rootCard.attached ? 0 : (rootCard.edge === "left" ? -1 : rootCard.edge === "right" ? 1 : 0) * win.s(8) * (1 - rootCard.progress)
+            y: rootCard.attached ? 0 : (rootCard.edge === "top" ? -1 : rootCard.edge === "bottom" ? 1 : 0) * win.s(8) * (1 - rootCard.progress)
         }
     }
 

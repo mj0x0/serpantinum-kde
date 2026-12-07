@@ -4,12 +4,12 @@ import "../../services/audio"
 import "../music"
 import "../../services/bar"
 import "../../services/layout"
+import "../../services/reusables"
 // Qualified: services/shims also declares a Scaler, and this file instantiates layout's.
 import "../../services/shims" as Shims
 import "../../services/theme"
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Shapes
 import Quickshell
 import Quickshell.Wayland
 
@@ -77,31 +77,18 @@ PanelWindow {
     readonly property real cardH: s(140)
     readonly property real cornerR: Radius.outer(s(14))
 
-    component Fillet : Shape {
-        id: fil
-        property string vertexX: "left"
-        property string vertexY: "top"
-        readonly property real r: card.r
-        readonly property real vx: vertexX === "left" ? 0 : r
-        readonly property real ox: vertexX === "left" ? r : 0
-        readonly property real vy: vertexY === "top" ? 0 : r
-        readonly property real oy: vertexY === "top" ? r : 0
-        width: r
-        height: r
-        preferredRendererType: Shape.CurveRenderer
-        ShapePath {
-            fillColor: c.base
-            strokeColor: "transparent"
-            startX: fil.vx
-            startY: fil.vy
-            PathLine { x: fil.ox; y: fil.vy }
-            PathArc {
-                x: fil.vx; y: fil.oy
-                radiusX: fil.r; radiusY: fil.r
-                direction: ((fil.vertexX === "left") !== (fil.vertexY === "top")) ? PathArc.Clockwise : PathArc.Counterclockwise
-            }
-            PathLine { x: fil.vx; y: fil.vy }
-        }
+    // Body and bar fillets come from the surface field; bg only clips and borders.
+    AttachedSurface {
+        id: cardSurface
+        kind: "miniplayer"
+        visible: card.prog > 0.001 && card.width > 0 && card.height > 0
+        opacity: card.opacity
+        color: c.base
+        filletRadius: pop.flush ? card.r : 0
+        attachTo: pop.flush ? ["bar"] : []
+        publishShape: pop.flush
+        edges: []
+        rects: [SurfaceRegistry.itemSurfaceRect(card, bg)]
     }
 
     Item {
@@ -140,19 +127,10 @@ PanelWindow {
             }
         }
 
-        Fillet { visible: pop.flush && card.r > 0.5 && pop.edge === "top";    x: -card.r;                  y: 0;                        vertexX: "right"; vertexY: "top" }
-        Fillet { visible: pop.flush && card.r > 0.5 && pop.edge === "top";    x: card.width;               y: 0;                        vertexX: "left";  vertexY: "top" }
-        Fillet { visible: pop.flush && card.r > 0.5 && pop.edge === "bottom"; x: -card.r;                  y: card.height - card.r;     vertexX: "right"; vertexY: "bottom" }
-        Fillet { visible: pop.flush && card.r > 0.5 && pop.edge === "bottom"; x: card.width;               y: card.height - card.r;     vertexX: "left";  vertexY: "bottom" }
-        Fillet { visible: pop.flush && card.r > 0.5 && pop.edge === "left";   x: 0;                        y: -card.r;                  vertexX: "left";  vertexY: "bottom" }
-        Fillet { visible: pop.flush && card.r > 0.5 && pop.edge === "left";   x: 0;                        y: card.height;              vertexX: "left";  vertexY: "top" }
-        Fillet { visible: pop.flush && card.r > 0.5 && pop.edge === "right";  x: card.width - card.r;      y: -card.r;                  vertexX: "right"; vertexY: "bottom" }
-        Fillet { visible: pop.flush && card.r > 0.5 && pop.edge === "right";  x: card.width - card.r;      y: card.height;              vertexX: "right"; vertexY: "top" }
-
         Rectangle {
             id: bg
             anchors.fill: parent
-            color: c.base
+            color: "transparent"
             radius: pop.cornerR
             topLeftRadius:     pop.flush && (pop.edge === "top"    || pop.edge === "left")  ? 0 : pop.cornerR
             topRightRadius:    pop.flush && (pop.edge === "top"    || pop.edge === "right") ? 0 : pop.cornerR

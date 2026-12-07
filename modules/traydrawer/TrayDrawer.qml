@@ -4,6 +4,7 @@ import "../../services/audio"
 import "../traymenu"
 import "../../services/bar"
 import "../../services/layout"
+import "../../services/reusables"
 import "../../services/theme"
 import "../../services/tray"
 import "../../services/bar/BarModules.js" as BarModules
@@ -27,7 +28,11 @@ PanelWindow {
     color: "transparent"
 
     // The bar strip stays clickable, so the tray button can close the drawer again.
-    mask: Region { item: barHole; intersection: Intersection.Xor }
+    mask: Region {
+        item: barHole
+        intersection: Intersection.Xor
+        Region { item: card; intersection: Intersection.Subtract }
+    }
 
     Scaler { id: scaler; currentWidth: Screen.width }
     function s(val) { return scaler.s(val); }
@@ -73,31 +78,62 @@ PanelWindow {
 
     MouseArea { anchors.fill: parent; enabled: drawer.isOpen; onClicked: drawer.close() }
 
+    // The card's body in the surface field: on a solid bar it hangs off the slab with fillets.
+    AttachedSurface {
+        id: cardSurface
+        kind: "traydrawer"
+        visible: drawer.prog > 0.001 && card.width > 0 && card.height > 0
+        opacity: card.opacity
+        color: c.base
+        filletRadius: card.attached ? card.r : 0
+        attachTo: card.attached ? ["bar"] : []
+        publishShape: card.attached
+        rects: {
+            var rect = SurfaceRegistry.itemSurfaceRect(card, card);
+            rect.x += slide.x;
+            rect.y += slide.y;
+            return [rect];
+        }
+    }
+
     Rectangle {
         id: card
 
         readonly property real m: drawer.s(8)
         readonly property string edge: BarState.position
+        readonly property real r: Radius.outer(drawer.s(14))
         readonly property int columns: Math.max(1, Math.min(counter.count, BarState.isVertical ? 3 : 4))
+        readonly property bool attached: BarState.solid && !BarState.hidden
+        // An end resting on the slab squares its bar-side corner so the fillet meets it.
+        readonly property real along: BarState.isVertical ? y : x
+        readonly property real alongSize: BarState.isVertical ? height : width
+        readonly property bool flatStart: attached && along >= BarState.spanStart - 0.5 && along <= BarState.spanEnd + 0.5
+        readonly property bool flatEnd: attached && along + alongSize >= BarState.spanStart - 0.5 && along + alongSize <= BarState.spanEnd + 0.5
 
         width: Math.max(grid.implicitWidth, drawer.s(120)) + drawer.s(20)
         height: grid.implicitHeight + label.implicitHeight + drawer.s(26)
-        x: edge === "left" ? BarState.leftGap
-         : edge === "right" ? drawer.width - width - BarState.rightGap
+        x: edge === "left" ? (attached ? BarState.slabThickness : BarState.leftGap)
+         : edge === "right" ? drawer.width - width - (attached ? BarState.slabThickness : BarState.rightGap)
+         : attached ? SurfaceRegistry.fitToBar(TrayDrawerState.anchorX - width / 2, width, BarState.spanStart, BarState.spanEnd, drawer.width, m, BarState.endRadius, r, true)
          : Math.max(m, Math.min(drawer.width - width - m, TrayDrawerState.anchorX - width / 2))
-        y: edge === "top" ? BarState.topGap
-         : edge === "bottom" ? drawer.height - height - BarState.bottomGap
+        y: edge === "top" ? (attached ? BarState.slabThickness : BarState.topGap)
+         : edge === "bottom" ? drawer.height - height - (attached ? BarState.slabThickness : BarState.bottomGap)
+         : attached ? SurfaceRegistry.fitToBar(TrayDrawerState.anchorY - height / 2, height, BarState.spanStart, BarState.spanEnd, drawer.height, m, BarState.endRadius, r, true)
          : Math.max(m, Math.min(drawer.height - height - m, TrayDrawerState.anchorY - height / 2))
 
-        radius: Radius.outer(drawer.s(14))
-        color: c.base
-        border.width: 1
+        topLeftRadius: ((edge === "top" || edge === "left") && flatStart) ? 0 : r
+        topRightRadius: ((edge === "top" && flatEnd) || (edge === "right" && flatStart)) ? 0 : r
+        bottomLeftRadius: ((edge === "bottom" && flatStart) || (edge === "left" && flatEnd)) ? 0 : r
+        bottomRightRadius: ((edge === "bottom" || edge === "right") && flatEnd) ? 0 : r
+        color: "transparent"
+        border.width: attached ? 0 : 1
         border.color: Qt.rgba(c.surface2.r, c.surface2.g, c.surface2.b, 0.9)
         opacity: drawer.prog
         scale: 0.97 + 0.03 * drawer.prog
         transform: Translate {
-            x: (card.edge === "left" ? -1 : card.edge === "right" ? 1 : 0) * drawer.s(8) * (1 - drawer.prog)
-            y: (card.edge === "top" ? -1 : card.edge === "bottom" ? 1 : 0) * drawer.s(8) * (1 - drawer.prog)
+            id: slide
+            x: card.attached ? 0 : (card.edge === "left" ? -1 : card.edge === "right" ? 1 : 0) * drawer.s(8) * (1 - drawer.prog)
+            y: card.attached ? 0 : (card.edge === "top" ? -1 : card.edge === "bottom" ? 1 : 0) * drawer.s(8) * (1 - drawer.prog)
         }
 
         MouseArea { anchors.fill: parent }

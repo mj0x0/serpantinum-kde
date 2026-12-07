@@ -369,6 +369,27 @@ PanelWindow {
         }
     }
 
+    // The pill's body in the surface field: on a solid bar it joins it with fillets; osdBox only clips.
+    V2.AttachedSurface {
+        id: osdSurface
+        kind: "osd"
+        visible: osdContainer.opacity > 0.001 && osdContainer.width > 0 && osdContainer.height > 0
+        opacity: osdContainer.opacity
+        color: mocha.base
+        filletRadius: osdWindow.isAttached ? osdContainer.dynamicCornerRadius : 0
+        attachTo: osdWindow.isAttached ? ["bar"] : []
+        publishShape: osdWindow.isAttached
+        rects: {
+            const r = osdWindow.cornerRadius;
+            const e = osdWindow.isAttached ? osdWindow.barPosition : "";
+            const tl = (e === "top" || e === "left") ? 0 : r;
+            const tr = (e === "top" || e === "right") ? 0 : r;
+            const br = (e === "bottom" || e === "right") ? 0 : r;
+            const bl = (e === "bottom" || e === "left") ? 0 : r;
+            return [{ x: osdContainer.x, y: osdContainer.y, w: osdContainer.width, h: osdContainer.height, r: [tl, tr, br, bl] }];
+        }
+    }
+
     Item {
         id: osdContainer
 
@@ -436,142 +457,14 @@ PanelWindow {
             return Item.Center;
         }
 
-        // Concave fillets that blend the pill into the bar's edge.
-        ShaderEffect {
-            visible: osdWindow.isAttached && osdContainer.dynamicCornerRadius > 0.5
-            x: {
-                if (osdWindow.isSideBar) {
-                    return osdWindow.isRightBar ? (parent.width - osdContainer.dynamicCornerRadius) : 0;
-                }
-                return -osdContainer.dynamicCornerRadius;
-            }
-            y: {
-                if (osdWindow.isSideBar) {
-                    return -osdContainer.dynamicCornerRadius;
-                }
-                return osdWindow.isBottomBar ? (parent.height - osdContainer.dynamicCornerRadius) : 0;
-            }
-            width: osdContainer.dynamicCornerRadius
-            height: osdContainer.dynamicCornerRadius
-            property vector2d itemSize: Qt.vector2d(width, height)
-            property real cornerIndex: {
-                if (osdWindow.isSideBar) {
-                    return osdWindow.isRightBar ? 3.0 : 2.0;
-                }
-                return osdWindow.isBottomBar ? 3.0 : 1.0;
-            }
-            property color color: mocha.base
-            fragmentShader: Qt.resolvedUrl("../../services/reusables/assets/shaders/ui/corner_cutout.frag.qsb")
-        }
-
-        ShaderEffect {
-            visible: osdWindow.isAttached && osdContainer.dynamicCornerRadius > 0.5
-            x: {
-                if (osdWindow.isSideBar) {
-                    return osdWindow.isRightBar ? (parent.width - osdContainer.dynamicCornerRadius) : 0;
-                }
-                return parent.width;
-            }
-            y: {
-                if (osdWindow.isSideBar) {
-                    return parent.height;
-                }
-                return osdWindow.isBottomBar ? (parent.height - osdContainer.dynamicCornerRadius) : 0;
-            }
-            width: osdContainer.dynamicCornerRadius
-            height: osdContainer.dynamicCornerRadius
-            property vector2d itemSize: Qt.vector2d(width, height)
-            property real cornerIndex: {
-                if (osdWindow.isSideBar) {
-                    return osdWindow.isRightBar ? 1.0 : 0.0;
-                }
-                return osdWindow.isBottomBar ? 2.0 : 0.0;
-            }
-            property color color: mocha.base
-            fragmentShader: Qt.resolvedUrl("../../services/reusables/assets/shaders/ui/corner_cutout.frag.qsb")
-        }
-
         Rectangle {
             id: osdBox
             anchors.fill: parent
-            color: mocha.base
+            color: "transparent"
             radius: osdWindow.cornerRadius
             border.width: osdWindow.isAttached ? 0 : 1
             border.color: osdWindow.isAttached ? "transparent" : mocha.surface0
             clip: true
-
-            // Square off the two corners that meet the bar.
-            Rectangle {
-                visible: osdWindow.isAttached && !osdWindow.isSideBar && !osdWindow.isBottomBar && osdContainer.dynamicCornerRadius > 0.5
-                x: 0
-                y: 0
-                width: osdContainer.dynamicCornerRadius
-                height: osdContainer.dynamicCornerRadius
-                color: mocha.base
-            }
-
-            Rectangle {
-                visible: osdWindow.isAttached && !osdWindow.isSideBar && !osdWindow.isBottomBar && osdContainer.dynamicCornerRadius > 0.5
-                x: parent.width - osdContainer.dynamicCornerRadius
-                y: 0
-                width: osdContainer.dynamicCornerRadius
-                height: osdContainer.dynamicCornerRadius
-                color: mocha.base
-            }
-
-            Rectangle {
-                visible: osdWindow.isAttached && !osdWindow.isSideBar && osdWindow.isBottomBar && osdContainer.dynamicCornerRadius > 0.5
-                x: 0
-                y: parent.height - osdContainer.dynamicCornerRadius
-                width: osdContainer.dynamicCornerRadius
-                height: osdContainer.dynamicCornerRadius
-                color: mocha.base
-            }
-
-            Rectangle {
-                visible: osdWindow.isAttached && !osdWindow.isSideBar && osdWindow.isBottomBar && osdContainer.dynamicCornerRadius > 0.5
-                x: parent.width - osdContainer.dynamicCornerRadius
-                y: parent.height - osdContainer.dynamicCornerRadius
-                width: osdContainer.dynamicCornerRadius
-                height: osdContainer.dynamicCornerRadius
-                color: mocha.base
-            }
-
-            Rectangle {
-                visible: osdWindow.isAttached && osdWindow.isSideBar && !osdWindow.isRightBar && osdContainer.dynamicCornerRadius > 0.5
-                x: 0
-                y: 0
-                width: osdContainer.dynamicCornerRadius
-                height: osdContainer.dynamicCornerRadius
-                color: mocha.base
-            }
-
-            Rectangle {
-                visible: osdWindow.isAttached && osdWindow.isSideBar && !osdWindow.isRightBar && osdContainer.dynamicCornerRadius > 0.5
-                x: 0
-                y: parent.height - osdContainer.dynamicCornerRadius
-                width: osdContainer.dynamicCornerRadius
-                height: osdContainer.dynamicCornerRadius
-                color: mocha.base
-            }
-
-            Rectangle {
-                visible: osdWindow.isAttached && osdWindow.isSideBar && osdWindow.isRightBar && osdContainer.dynamicCornerRadius > 0.5
-                x: parent.width - osdContainer.dynamicCornerRadius
-                y: 0
-                width: osdContainer.dynamicCornerRadius
-                height: osdContainer.dynamicCornerRadius
-                color: mocha.base
-            }
-
-            Rectangle {
-                visible: osdWindow.isAttached && osdWindow.isSideBar && osdWindow.isRightBar && osdContainer.dynamicCornerRadius > 0.5
-                x: parent.width - osdContainer.dynamicCornerRadius
-                y: parent.height - osdContainer.dynamicCornerRadius
-                width: osdContainer.dynamicCornerRadius
-                height: osdContainer.dynamicCornerRadius
-                color: mocha.base
-            }
 
             HoverHandler {
                 id: osdHoverHandler
