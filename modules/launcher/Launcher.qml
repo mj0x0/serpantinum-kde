@@ -92,8 +92,13 @@ PanelWindow {
 
     // v2's rule: flush to the screen edge, or to a solid bar's slab on the same edge.
     // A modular bar is simply overlapped.
-    readonly property bool barMatches: !isCentered && BarState.position === attachEdge && !barHidden && BarState.solid
-    readonly property real edgeOffset: barMatches ? BarState.slabThickness : 0
+    readonly property bool barHere: !isCentered && BarState.position === attachEdge && !barHidden && BarState.solid
+    // Hangs off the slab only when it fits inside it with a fillet at each end; a card as wide
+    // as the bar would merge into one block, so it floats clear of the bar instead.
+    readonly property bool fitsBar: (isSideAttached ? animatedHeight : baseWidth) <= BarState.spanEnd - BarState.spanStart - 2 * (BarState.endRadius + cornerRadius)
+    readonly property bool barMatches: barHere && fitsBar
+    readonly property bool floating: barHere && !fitsBar
+    readonly property real edgeOffset: barMatches ? BarState.slabThickness : (floating ? BarState.edgeGap : 0)
 
     onAttachEdgeChanged: LauncherState.hide()
     onBarMatchesChanged: LauncherState.hide()
@@ -472,7 +477,7 @@ PanelWindow {
         // Fillet radius follows the growing side so the join never inverts mid-animation.
         readonly property real r: Math.max(0, Math.min(launcher.cornerRadius, (launcher.isSideAttached ? width : height) * 0.5))
         // Square corners + fillets on the attached side; centred stays a rounded card.
-        readonly property bool flush: !launcher.isCentered
+        readonly property bool flush: !launcher.isCentered && !launcher.floating
         readonly property bool showFillets: flush && r > 0.5
 
         x: launcher.attachEdge === "left" ? launcher.edgeOffset

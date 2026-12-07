@@ -59,8 +59,13 @@ PanelWindow {
         target: BarState
         function onHiddenChanged() { if (!settingsWin.isVisible) settingsWin.barHidden = BarState.hidden }
     }
-    readonly property bool barMatches: !isCenter && BarState.position === attachEdge && !barHidden && BarState.solid
-    readonly property real edgeOffset: barMatches ? BarState.slabThickness : 0
+    readonly property bool barHere: !isCenter && BarState.position === attachEdge && !barHidden && BarState.solid
+    // Hangs off the slab only when it fits inside it with a fillet at each end; a card as wide
+    // as the bar would merge into one block, so it floats clear of the bar instead.
+    readonly property bool fitsBar: (isSideAttached ? s(750) : s(1200)) <= BarState.spanEnd - BarState.spanStart - 2 * (BarState.endRadius + cornerRadius)
+    readonly property bool barMatches: barHere && fitsBar
+    readonly property bool floating: barHere && !fitsBar
+    readonly property real edgeOffset: barMatches ? BarState.slabThickness : (floating ? BarState.edgeGap : 0)
 
     onAttachEdgeChanged: SettingsState.hide()
     onBarMatchesChanged: SettingsState.hide()
@@ -136,9 +141,9 @@ PanelWindow {
         filletRadius: container.showFillets ? container.r : 0
         attachTo: settingsWin.barMatches ? ["bar"] : []
         publishShape: settingsWin.barMatches
-        edges: !settingsWin.isCenter && !settingsWin.barMatches ? [settingsWin.attachEdge] : []
+        edges: !settingsWin.isCenter && !settingsWin.barMatches && !settingsWin.floating ? [settingsWin.attachEdge] : []
         rects: {
-            var e = settingsWin.attachEdge, r = settingsWin.isCenter ? Radius.eased(settingsWin.s(18)) : container.r;
+            var e = settingsWin.floating ? "" : settingsWin.attachEdge, r = settingsWin.isCenter || settingsWin.floating ? Radius.eased(settingsWin.s(18)) : container.r;
             var tl = (e === "top" || e === "left") ? 0 : r;
             var tr = (e === "top" || e === "right") ? 0 : r;
             var bl = (e === "bottom" || e === "left") ? 0 : r;
@@ -165,7 +170,7 @@ PanelWindow {
         }
 
         readonly property real r: Math.max(0, Math.min(settingsWin.cornerRadius, (settingsWin.isSideAttached ? width : height) * 0.5))
-        readonly property bool showFillets: !settingsWin.isCenter && r > 0.5
+        readonly property bool showFillets: !settingsWin.isCenter && !settingsWin.floating && r > 0.5
 
         x: settingsWin.attachEdge === "left" ? settingsWin.edgeOffset
          : settingsWin.attachEdge === "right" ? settingsWin.width - settingsWin.edgeOffset - width
@@ -197,8 +202,8 @@ PanelWindow {
                 y: settingsWin.attachEdge === "bottom" ? parent.height - height : 0
                 active: settingsWin.visible
                 sourceComponent: SettingsPopup {
-                    attachEdge: settingsWin.attachEdge
-                    cardRadius: settingsWin.isCenter ? Radius.eased(settingsWin.s(18)) : container.r
+                    attachEdge: settingsWin.floating ? "" : settingsWin.attachEdge
+                    cardRadius: settingsWin.isCenter || settingsWin.floating ? Radius.eased(settingsWin.s(18)) : container.r
                 }
                 onLoaded: item.forceActiveFocus()
             }

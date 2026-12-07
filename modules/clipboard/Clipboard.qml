@@ -76,8 +76,13 @@ PanelWindow {
         target: BarState
         function onHiddenChanged() { if (!clipWin.isVisible) clipWin.barHidden = BarState.hidden }
     }
-    readonly property bool barMatches: BarState.position === attachEdge && !barHidden && BarState.solid
-    readonly property real edgeOffset: barMatches ? BarState.slabThickness : 0
+    readonly property bool barHere: BarState.position === attachEdge && !barHidden && BarState.solid
+    // Hangs off the slab only when it fits inside it with a fillet at each end; a card as wide
+    // as the bar would merge into one block, so it floats clear of the bar instead.
+    readonly property bool fitsBar: (isSideAttached ? animatedHeight : baseWidth) <= BarState.spanEnd - BarState.spanStart - 2 * (BarState.endRadius + cornerRadius)
+    readonly property bool barMatches: barHere && fitsBar
+    readonly property bool floating: barHere && !fitsBar
+    readonly property real edgeOffset: barMatches ? BarState.slabThickness : (floating ? BarState.edgeGap : 0)
 
     onAttachEdgeChanged: ClipboardState.hide()
     onBarMatchesChanged: ClipboardState.hide()
@@ -518,7 +523,7 @@ PanelWindow {
         filletRadius: container.showFillets ? container.r : 0
         attachTo: clipWin.barMatches ? ["bar"] : []
         publishShape: clipWin.barMatches
-        edges: clipWin.barMatches ? [] : [clipWin.attachEdge]
+        edges: clipWin.barMatches || clipWin.floating ? [] : [clipWin.attachEdge]
         rects: [SurfaceRegistry.itemSurfaceRect(container, bgCard)]
     }
 
@@ -540,7 +545,7 @@ PanelWindow {
         readonly property bool settled: clipWin.isVisible && animProgress > 0.98
 
         readonly property real r: Math.max(0, Math.min(clipWin.cornerRadius, (clipWin.isSideAttached ? width : height) * 0.5))
-        readonly property bool showFillets: r > 0.5
+        readonly property bool showFillets: !clipWin.floating && r > 0.5
 
         x: clipWin.attachEdge === "left" ? clipWin.edgeOffset
          : clipWin.attachEdge === "right" ? clipWin.width - clipWin.edgeOffset - width
@@ -565,10 +570,10 @@ PanelWindow {
             anchors.fill: parent
             color: "transparent"
             radius: container.r
-            topLeftRadius:     (clipWin.attachEdge === "top"    || clipWin.attachEdge === "left")  ? 0 : container.r
-            topRightRadius:    (clipWin.attachEdge === "top"    || clipWin.attachEdge === "right") ? 0 : container.r
-            bottomLeftRadius:  (clipWin.attachEdge === "bottom" || clipWin.attachEdge === "left")  ? 0 : container.r
-            bottomRightRadius: (clipWin.attachEdge === "bottom" || clipWin.attachEdge === "right") ? 0 : container.r
+            topLeftRadius:     !clipWin.floating && (clipWin.attachEdge === "top"    || clipWin.attachEdge === "left")  ? 0 : container.r
+            topRightRadius:    !clipWin.floating && (clipWin.attachEdge === "top"    || clipWin.attachEdge === "right") ? 0 : container.r
+            bottomLeftRadius:  !clipWin.floating && (clipWin.attachEdge === "bottom" || clipWin.attachEdge === "left")  ? 0 : container.r
+            bottomRightRadius: !clipWin.floating && (clipWin.attachEdge === "bottom" || clipWin.attachEdge === "right") ? 0 : container.r
             clip: true
 
             Rectangle {

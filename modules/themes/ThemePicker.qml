@@ -69,8 +69,13 @@ PanelWindow {
         target: BarState
         function onHiddenChanged() { if (!themeWin.isVisible) themeWin.barHidden = BarState.hidden }
     }
-    readonly property bool barMatches: !isCenter && BarState.position === attachEdge && !barHidden && BarState.solid
-    readonly property real edgeOffset: barMatches ? BarState.slabThickness : 0
+    readonly property bool barHere: !isCenter && BarState.position === attachEdge && !barHidden && BarState.solid
+    // Hangs off the slab only when it fits inside it with a fillet at each end; a card as wide
+    // as the bar would merge into one block, so it floats clear of the bar instead.
+    readonly property bool fitsBar: (isSideAttached ? animatedHeight : baseWidth) <= BarState.spanEnd - BarState.spanStart - 2 * (BarState.endRadius + cornerRadius)
+    readonly property bool barMatches: barHere && fitsBar
+    readonly property bool floating: barHere && !fitsBar
+    readonly property real edgeOffset: barMatches ? BarState.slabThickness : (floating ? BarState.edgeGap : 0)
 
     onAttachEdgeChanged: ThemePickerState.hide()
     onBarMatchesChanged: ThemePickerState.hide()
@@ -324,7 +329,7 @@ PanelWindow {
         filletRadius: container.showFillets ? container.r : 0
         attachTo: themeWin.barMatches ? ["bar"] : []
         publishShape: themeWin.barMatches
-        edges: !themeWin.isCenter && !themeWin.barMatches ? [themeWin.attachEdge] : []
+        edges: !themeWin.isCenter && !themeWin.barMatches && !themeWin.floating ? [themeWin.attachEdge] : []
         rects: [SurfaceRegistry.itemSurfaceRect(container, bgCard)]
     }
 
@@ -345,7 +350,7 @@ PanelWindow {
         }
 
         readonly property real r: Math.max(0, Math.min(themeWin.cornerRadius, (themeWin.isSideAttached ? width : height) * 0.5))
-        readonly property bool showFillets: !themeWin.isCenter && r > 0.5
+        readonly property bool showFillets: !themeWin.isCenter && !themeWin.floating && r > 0.5
 
         x: themeWin.attachEdge === "left" ? themeWin.edgeOffset
          : themeWin.attachEdge === "right" ? themeWin.width - themeWin.edgeOffset - width
@@ -373,10 +378,10 @@ PanelWindow {
             anchors.fill: parent
             color: "transparent"
             radius: container.r
-            topLeftRadius:     (themeWin.attachEdge === "top"    || themeWin.attachEdge === "left")  ? 0 : container.r
-            topRightRadius:    (themeWin.attachEdge === "top"    || themeWin.attachEdge === "right") ? 0 : container.r
-            bottomLeftRadius:  (themeWin.attachEdge === "bottom" || themeWin.attachEdge === "left")  ? 0 : container.r
-            bottomRightRadius: (themeWin.attachEdge === "bottom" || themeWin.attachEdge === "right") ? 0 : container.r
+            topLeftRadius:     !themeWin.floating && (themeWin.attachEdge === "top"    || themeWin.attachEdge === "left")  ? 0 : container.r
+            topRightRadius:    !themeWin.floating && (themeWin.attachEdge === "top"    || themeWin.attachEdge === "right") ? 0 : container.r
+            bottomLeftRadius:  !themeWin.floating && (themeWin.attachEdge === "bottom" || themeWin.attachEdge === "left")  ? 0 : container.r
+            bottomRightRadius: !themeWin.floating && (themeWin.attachEdge === "bottom" || themeWin.attachEdge === "right") ? 0 : container.r
             clip: true
 
             Rectangle {
