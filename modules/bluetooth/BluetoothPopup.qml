@@ -40,6 +40,10 @@ Item {
     width: s(860)
     height: s(620)
     property string attachEdge: ""
+    // From PopupHost: which ends of the attached side rest on the bar; the host's surface field paints the body.
+    property bool attachFlatStart: true
+    property bool attachFlatEnd: true
+    readonly property real attachRadius: Radius.outer(s(20))
 
     // --- Adapter + devices --- multi-adapter machines are normal; prefer the default.
     readonly property var adapter: Bluetooth.defaultAdapter
@@ -204,10 +208,10 @@ Item {
     Rectangle {
         id: cardMask
         anchors.fill: parent
-        topLeftRadius:     (window.attachEdge === "top"    || window.attachEdge === "left")  ? 0 : Radius.outer(s(20))
-        topRightRadius:    (window.attachEdge === "top"    || window.attachEdge === "right") ? 0 : Radius.outer(s(20))
-        bottomLeftRadius:  (window.attachEdge === "bottom" || window.attachEdge === "left")  ? 0 : Radius.outer(s(20))
-        bottomRightRadius: (window.attachEdge === "bottom" || window.attachEdge === "right") ? 0 : Radius.outer(s(20))
+        topLeftRadius:     ((window.attachEdge === "top" || window.attachEdge === "left") && window.attachFlatStart) ? 0 : window.attachRadius
+        topRightRadius:    ((window.attachEdge === "top" && window.attachFlatEnd) || (window.attachEdge === "right" && window.attachFlatStart)) ? 0 : window.attachRadius
+        bottomLeftRadius:  ((window.attachEdge === "bottom" && window.attachFlatStart) || (window.attachEdge === "left" && window.attachFlatEnd)) ? 0 : window.attachRadius
+        bottomRightRadius: ((window.attachEdge === "bottom" || window.attachEdge === "right") && window.attachFlatEnd) ? 0 : window.attachRadius
         color: "white"
         visible: false
         layer.enabled: true
@@ -220,11 +224,11 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            topLeftRadius:     (window.attachEdge === "top"    || window.attachEdge === "left")  ? 0 : Radius.outer(s(20))
-            topRightRadius:    (window.attachEdge === "top"    || window.attachEdge === "right") ? 0 : Radius.outer(s(20))
-            bottomLeftRadius:  (window.attachEdge === "bottom" || window.attachEdge === "left")  ? 0 : Radius.outer(s(20))
-            bottomRightRadius: (window.attachEdge === "bottom" || window.attachEdge === "right") ? 0 : Radius.outer(s(20))
-            color: window.base
+            topLeftRadius:     ((window.attachEdge === "top" || window.attachEdge === "left") && window.attachFlatStart) ? 0 : window.attachRadius
+            topRightRadius:    ((window.attachEdge === "top" && window.attachFlatEnd) || (window.attachEdge === "right" && window.attachFlatStart)) ? 0 : window.attachRadius
+            bottomLeftRadius:  ((window.attachEdge === "bottom" && window.attachFlatStart) || (window.attachEdge === "left" && window.attachFlatEnd)) ? 0 : window.attachRadius
+            bottomRightRadius: ((window.attachEdge === "bottom" || window.attachEdge === "right") && window.attachFlatEnd) ? 0 : window.attachRadius
+            color: "transparent"
             border.color: window.surface0
             border.width: window.attachEdge === "" ? 1 : 0
             layer.enabled: true

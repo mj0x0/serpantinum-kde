@@ -42,6 +42,10 @@ Item {
     readonly property real targetMasterHeight: root.s(650)
     // Bar edge the card hangs flush off ("" when floating); set by the popup host.
     property string attachEdge: ""
+    // From PopupHost: which ends of the attached side rest on the bar; the host's surface field paints the body.
+    property bool attachFlatStart: true
+    property bool attachFlatEnd: true
+    readonly property real attachRadius: Radius.outer(root.s(14))
 
     // Theme Colors
     MatugenColors { id: _theme }
@@ -755,10 +759,10 @@ Item {
                 property real w: width
                 property real h: height
                 property real r: Math.max(0, Radius.outer(root.s(14)) - inset)
-                property real rTL: (root.attachEdge === "top"    || root.attachEdge === "left")  ? 0 : r
-                property real rTR: (root.attachEdge === "top"    || root.attachEdge === "right") ? 0 : r
-                property real rBL: (root.attachEdge === "bottom" || root.attachEdge === "left")  ? 0 : r
-                property real rBR: (root.attachEdge === "bottom" || root.attachEdge === "right") ? 0 : r
+                property real rTL: ((root.attachEdge === "top" || root.attachEdge === "left") && root.attachFlatStart) ? 0 : r
+                property real rTR: ((root.attachEdge === "top" && root.attachFlatEnd) || (root.attachEdge === "right" && root.attachFlatStart)) ? 0 : r
+                property real rBL: ((root.attachEdge === "bottom" && root.attachFlatStart) || (root.attachEdge === "left" && root.attachFlatEnd)) ? 0 : r
+                property real rBR: ((root.attachEdge === "bottom" || root.attachEdge === "right") && root.attachFlatEnd) ? 0 : r
                 
                 // Mathematical perimeter
                 // Attached to the bar, that side runs along the card edge and the wick skips it.
@@ -877,11 +881,11 @@ Item {
             id: innerBg
             anchors.fill: parent
             anchors.margins: root.s(3)
-            color: root.base
-            topLeftRadius:     (root.attachEdge === "top"    || root.attachEdge === "left")  ? 0 : Radius.inset(root.s(10), root.s(3))
-            topRightRadius:    (root.attachEdge === "top"    || root.attachEdge === "right") ? 0 : Radius.inset(root.s(10), root.s(3))
-            bottomLeftRadius:  (root.attachEdge === "bottom" || root.attachEdge === "left")  ? 0 : Radius.inset(root.s(10), root.s(3))
-            bottomRightRadius: (root.attachEdge === "bottom" || root.attachEdge === "right") ? 0 : Radius.inset(root.s(10), root.s(3))
+            color: "transparent"
+            topLeftRadius: ((root.attachEdge === "top" || root.attachEdge === "left") && root.attachFlatStart) ? 0 : Radius.inset(root.s(10), root.s(3))
+            topRightRadius: ((root.attachEdge === "top" && root.attachFlatEnd) || (root.attachEdge === "right" && root.attachFlatStart)) ? 0 : Radius.inset(root.s(10), root.s(3))
+            bottomLeftRadius: ((root.attachEdge === "bottom" && root.attachFlatStart) || (root.attachEdge === "left" && root.attachFlatEnd)) ? 0 : Radius.inset(root.s(10), root.s(3))
+            bottomRightRadius: ((root.attachEdge === "bottom" || root.attachEdge === "right") && root.attachFlatEnd) ? 0 : Radius.inset(root.s(10), root.s(3))
 
             // FIX: This forces the entire background to render as a single hardware texture,
             // preventing the UI from dragging and causing "shadow boxes" during the StackView transition!
@@ -891,10 +895,10 @@ Item {
             Rectangle {
                 id: innerBgMask
                 anchors.fill: parent
-                topLeftRadius:     (root.attachEdge === "top"    || root.attachEdge === "left")  ? 0 : Radius.inset(root.s(10), root.s(3))
-                topRightRadius:    (root.attachEdge === "top"    || root.attachEdge === "right") ? 0 : Radius.inset(root.s(10), root.s(3))
-                bottomLeftRadius:  (root.attachEdge === "bottom" || root.attachEdge === "left")  ? 0 : Radius.inset(root.s(10), root.s(3))
-                bottomRightRadius: (root.attachEdge === "bottom" || root.attachEdge === "right") ? 0 : Radius.inset(root.s(10), root.s(3))
+                topLeftRadius: ((root.attachEdge === "top" || root.attachEdge === "left") && root.attachFlatStart) ? 0 : Radius.inset(root.s(10), root.s(3))
+                topRightRadius: ((root.attachEdge === "top" && root.attachFlatEnd) || (root.attachEdge === "right" && root.attachFlatStart)) ? 0 : Radius.inset(root.s(10), root.s(3))
+                bottomLeftRadius: ((root.attachEdge === "bottom" && root.attachFlatStart) || (root.attachEdge === "left" && root.attachFlatEnd)) ? 0 : Radius.inset(root.s(10), root.s(3))
+                bottomRightRadius: ((root.attachEdge === "bottom" || root.attachEdge === "right") && root.attachFlatEnd) ? 0 : Radius.inset(root.s(10), root.s(3))
                 visible: false
                 
                 // FIX: Masks in MultiEffect strictly require layer.enabled to correctly capture the radius during scaling!

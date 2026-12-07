@@ -31,6 +31,11 @@ Singleton {
     // The bar stretches the nearest island to cover it.
     property real attachStart: -1
     property real attachEnd: -1
+    // The slab's extent along the bar (screen px from the top or left) and its end rounding:
+    // cards fit themselves inside it (SurfaceRegistry.fitToBar).
+    property real spanStart: 0
+    property real spanEnd: 0
+    property real endRadius: 0
 
     // Per-edge clearance: the bar's edge needs edgeGap, the others a sliver.
     readonly property real topGap: position === "top" ? edgeGap : 12

@@ -45,10 +45,14 @@ Item {
     readonly property real calendarNavRadius: Math.max(window.s(8), calendarCardRadius - window.s(12))
     property color backgroundColor: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
     property string attachEdge: ""
-    property real cornerTopLeft: (attachEdge === "top" || attachEdge === "left") ? 0 : panelRadius
-    property real cornerTopRight: (attachEdge === "top" || attachEdge === "right") ? 0 : panelRadius
-    property real cornerBottomLeft: (attachEdge === "bottom" || attachEdge === "left") ? 0 : panelRadius
-    property real cornerBottomRight: (attachEdge === "bottom" || attachEdge === "right") ? 0 : panelRadius
+    // From PopupHost: which ends of the attached side rest on the bar; the host's surface field paints the body.
+    property bool attachFlatStart: true
+    property bool attachFlatEnd: true
+    readonly property real attachRadius: panelRadius
+    property real cornerTopLeft: ((attachEdge === "top" || attachEdge === "left") && window.attachFlatStart) ? 0 : panelRadius
+    property real cornerTopRight: ((attachEdge === "top" && window.attachFlatEnd) || (attachEdge === "right" && window.attachFlatStart)) ? 0 : panelRadius
+    property real cornerBottomLeft: ((attachEdge === "bottom" && window.attachFlatStart) || (attachEdge === "left" && window.attachFlatEnd)) ? 0 : panelRadius
+    property real cornerBottomRight: ((attachEdge === "bottom" || attachEdge === "right") && window.attachFlatEnd) ? 0 : panelRadius
 
     Shortcut {
         sequence: "Left"
@@ -690,7 +694,7 @@ Item {
             topRightRadius: window.cornerTopRight
             bottomLeftRadius: window.cornerBottomLeft
             bottomRightRadius: window.cornerBottomRight
-            color: window.backgroundColor
+            color: "transparent"
             clip: true
 
             Blob {

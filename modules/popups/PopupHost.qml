@@ -4,6 +4,7 @@
 
 import "../../services/bar"
 import "../../services/layout"
+import "../../services/reusables"
 import "../../services/theme"
 import "../bluetooth"
 import "../music"
@@ -20,10 +21,13 @@ PanelWindow {
     id: host
 
     readonly property bool shown: Popups.current !== "hidden"
-    // Notched bar: the attached cards hang flush off it and the bar stretches an island over them.
-    readonly property bool flushNow: BarState.notched && !BarState.hidden && shown && Registry.attaches(Popups.current)
-    // The look outlives the exit fade: wedges and square corners leave with the card, not before it.
-    readonly property bool flushLook: BarState.notched && !BarState.hidden && (shown || stage.opacity > 0.01) && Registry.attaches(stage.item ? stage.item.objectName : "")
+    // On a solid, fill or notched bar the attach-able cards hang off its face and the field joins
+    // them to it (cardSurface); a notched bar also stretches an island over them. attachedLook
+    // outlives the exit fade so the square corners and fillets leave with the card, not before it.
+    property bool attachedLook: false
+    property bool flatStart: true
+    property bool flatEnd: true
+    readonly property bool attachedNow: shown && attachedLook
     // Stays mapped until the exit fade has run out.
     visible: shown || stage.opacity > 0.01
     anchors { top: true; bottom: true; left: true; right: true }
@@ -95,11 +99,27 @@ PanelWindow {
             if (typeof item.targetMasterWidth === "number" && item.targetMasterWidth >= 50) w = item.targetMasterWidth;
             if (typeof item.targetMasterHeight === "number" && item.targetMasterHeight >= 50) h = item.targetMasterHeight;
         }
+        var attached = BarState.solid && !BarState.hidden && Registry.attaches(name);
         var gaps = { top: BarState.topGap, bottom: BarState.bottomGap, left: BarState.leftGap, right: BarState.rightGap };
-        if (BarState.notched && !BarState.hidden && Registry.attaches(name)) gaps[BarState.position] = BarState.thickness;
+        if (attached) gaps[BarState.position] = BarState.slabThickness;
         var p = Registry.place(t.pos[BarState.position] || t.pos.top, BarState.position,
                                w, h, W, H, gaps, iconCenter(name), s);
-        return { x: p.x, y: p.y, w: w, h: h };
+        var fs = attached, fe = attached;
+        if (attached && !BarState.notched) {
+            // Upstream's fitToBar: inside the slab's span when it fits with a fillet at each end,
+            // else left where it is. A corner that lands on the slab goes square, one past its end stays round.
+            var vert = BarState.isVertical;
+            var pos = vert ? p.y : p.x, size = vert ? h : w;
+            pos = Math.round(SurfaceRegistry.fitToBar(pos, size, BarState.spanStart, BarState.spanEnd, vert ? H : W, 12, BarState.endRadius, cornerRadiusOf(item), true));
+            if (vert) p.y = pos; else p.x = pos;
+            fs = pos >= BarState.spanStart - 0.5 && pos <= BarState.spanEnd + 0.5;
+            fe = pos + size >= BarState.spanStart - 0.5 && pos + size <= BarState.spanEnd + 0.5;
+        }
+        return { x: p.x, y: p.y, w: w, h: h, attached: attached, flatStart: fs, flatEnd: fe };
+    }
+
+    function cornerRadiusOf(item) {
+        return item && typeof item.attachRadius === "number" && item.attachRadius >= 0 ? item.attachRadius : s(20);
     }
 
     // Re-evaluated when the screen, the bar or the popup's own target size changes.
@@ -118,11 +138,12 @@ PanelWindow {
     function applyLayout(l) {
         boxX = l.x; boxY = l.y; boxW = l.w; boxH = l.h;
         stageW = l.w; stageH = l.h;
+        attachedLook = l.attached; flatStart = l.flatStart; flatEnd = l.flatEnd;
     }
 
     // Target geometry, not the animated box, so the island and the box animate in lockstep.
-    Binding { target: BarState; property: "attachStart"; value: host.flushNow ? (BarState.isVertical ? host.boxY : host.boxX) : -1 }
-    Binding { target: BarState; property: "attachEnd";   value: host.flushNow ? (BarState.isVertical ? host.boxY + host.boxH : host.boxX + host.boxW) : -1 }
+    Binding { target: BarState; property: "attachStart"; value: host.attachedNow ? (BarState.isVertical ? host.boxY : host.boxX) : -1 }
+    Binding { target: BarState; property: "attachEnd";   value: host.attachedNow ? (BarState.isVertical ? host.boxY + host.boxH : host.boxX + host.boxW) : -1 }
 
     // --- switching ----------------------------------------------------------
     property int generation: 0
@@ -186,7 +207,9 @@ PanelWindow {
         item.objectName = name;
         item.width = Qt.binding(function () { return stage.width; });
         item.height = Qt.binding(function () { return stage.height; });
-        if (item.attachEdge !== undefined) item.attachEdge = Qt.binding(function () { return host.flushLook && stage.item === item ? BarState.position : ""; });
+        if (item.attachEdge !== undefined) item.attachEdge = Qt.binding(function () { return host.attachedLook && stage.item === item ? BarState.position : ""; });
+        if (item.attachFlatStart !== undefined) item.attachFlatStart = Qt.binding(function () { return host.flatStart; });
+        if (item.attachFlatEnd !== undefined) item.attachFlatEnd = Qt.binding(function () { return host.flatEnd; });
         if (item.closeRequested !== undefined) item.closeRequested.connect(function () { Popups.hideIf(name); });
 
         var old = stage.item;
@@ -210,47 +233,39 @@ PanelWindow {
             if (Popups.current !== "hidden" || gen !== host.generation) return;
             if (stage.item) { stage.item.destroy(); stage.item = null; }
             host.morph = false;
+            host.attachedLook = false;
         }
     }
 
-    // Two concave wedges joining the attached card to the bar; outside the clipped box, riding its live geometry.
-    Canvas {
-        id: joinFillets
-        readonly property real r: BarState.fillet
-        property color fill: mocha.base
-        visible: host.flushLook && r > 0.5
+    // The card's body as a surface field, riding the box's live geometry and the stage's scale
+    // and fade: on a bar it attaches to, the field joins the two with fillets and squares the
+    // corners that rest on the slab (services/reusables/AttachedSurface.qml). The cards' own
+    // chassis rectangles are transparent and only mask their content.
+    AttachedSurface {
+        id: cardSurface
+        kind: "popup"
+        z: -1
+        readonly property real cr: host.cornerRadiusOf(stage.item)
+        // Only cards that opted in (attachRadius) hand their body to the field; the sheets and
+        // centred popups keep painting their own chassis.
+        readonly property bool fielded: stage.item !== null && stage.item.attachRadius !== undefined
+        visible: host.visible && fielded && box.width > 0 && box.height > 0
         opacity: stage.opacity
-        x: BarState.isVertical ? (BarState.position === "left" ? box.x : box.x + box.width - r) : box.x - r
-        y: BarState.isVertical ? box.y - r : (BarState.position === "top" ? box.y : box.y + box.height - r)
-        width: BarState.isVertical ? r : box.width + 2 * r
-        height: BarState.isVertical ? box.height + 2 * r : r
-        onFillChanged: requestPaint()
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
-        onVisibleChanged: requestPaint()
-
-        // EdgeCorner's path: an r x r square at (x0, y0) whose wedge hugs the vertex (vx, vy).
-        function wedge(ctx, x0, y0, vx, vy) {
-            var ox = vx === x0 ? x0 + r : x0, oy = vy === y0 ? y0 + r : y0;
-            ctx.beginPath();
-            ctx.moveTo(vx, vy);
-            ctx.lineTo(ox, vy);
-            ctx.arcTo(vx, vy, vx, oy, r);
-            ctx.lineTo(vx, oy);
-            ctx.closePath();
-            ctx.fill();
-        }
-        onPaint: {
-            var ctx = getContext("2d");
-            ctx.reset();
-            ctx.fillStyle = fill;
-            var p = BarState.position;
-            // Welded under the card's edge too: an inset chassis (the music ring) would show a hairline.
-            if (BarState.isVertical) ctx.fillRect(0, r, width, height - 2 * r); else ctx.fillRect(r, 0, width - 2 * r, height);
-            if (p === "top")         { wedge(ctx, 0, 0, r, 0); wedge(ctx, width - r, 0, width - r, 0); }
-            else if (p === "bottom") { wedge(ctx, 0, 0, r, r); wedge(ctx, width - r, 0, width - r, r); }
-            else if (p === "left")   { wedge(ctx, 0, 0, 0, r); wedge(ctx, 0, height - r, 0, height - r); }
-            else                     { wedge(ctx, 0, 0, r, r); wedge(ctx, 0, height - r, r, height - r); }
+        // A card that declares backgroundColor (the dashboard's translucent base) keeps it.
+        color: stage.item && stage.item.backgroundColor !== undefined ? stage.item.backgroundColor : mocha.base
+        filletRadius: host.attachedLook && BarState.notched ? BarState.fillet : cr
+        attachTo: host.attachedLook && fielded ? ["bar"] : []
+        publishShape: host.attachedLook && fielded
+        rects: {
+            var e = host.attachedLook ? BarState.position : "", fs = host.flatStart, fe = host.flatEnd, r = cr;
+            var tl = ((e === "top" || e === "left") && fs) ? 0 : r;
+            var tr = ((e === "top" && fe) || (e === "right" && fs)) ? 0 : r;
+            var bl = ((e === "bottom" && fs) || (e === "left" && fe)) ? 0 : r;
+            var br = ((e === "bottom" || e === "right") && fe) ? 0 : r;
+            var o = stage.transformOrigin, ox = box.width / 2, oy = box.height / 2;
+            if (o === Item.Top) oy = 0; else if (o === Item.Bottom) oy = box.height;
+            if (o === Item.Left) ox = 0; else if (o === Item.Right) ox = box.width;
+            return [SurfaceRegistry.surfaceRect(box.x, box.y, box.width, box.height, stage.scale, stage.scale, ox, oy, [tl, tr, br, bl])];
         }
     }
 
@@ -277,7 +292,7 @@ PanelWindow {
             x: (box.width - width) / 2
             y: (box.height - height) / 2
             // Attached cards grow out of the bar instead of their centre.
-            transformOrigin: host.flushLook ? (BarState.position === "top" ? Item.Top : BarState.position === "bottom" ? Item.Bottom : BarState.position === "left" ? Item.Left : Item.Right) : Item.Center
+            transformOrigin: host.attachedLook ? (BarState.position === "top" ? Item.Top : BarState.position === "bottom" ? Item.Bottom : BarState.position === "left" ? Item.Left : Item.Right) : Item.Center
             // Set by popups that play their own entrance and exit; the host then only shows and hides them.
             readonly property bool selfAnimates: item !== null && item.selfAnimates === true
 
