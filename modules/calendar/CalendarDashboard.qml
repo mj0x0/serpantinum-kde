@@ -43,7 +43,8 @@ Item {
     readonly property real panelRadius: Math.min(ThemeBackend.borderRadius, window.s(28))
     readonly property real calendarCardRadius: Math.min(ThemeBackend.borderRadius, window.s(26))
     readonly property real calendarNavRadius: Math.max(window.s(8), calendarCardRadius - window.s(12))
-    property color backgroundColor: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
+    // Plain base: the host's surface field applies ui.opacity, so fading here would double it.
+    property color backgroundColor: ThemeBackend.base
     property string attachEdge: ""
     // From PopupHost: which ends of the attached side rest on the bar; the host's surface field paints the body.
     property bool attachFlatStart: true

@@ -28,7 +28,7 @@ ColumnLayout {
         host: root.host
         label: "OSD attaches to the bar"
         glyph: "\u{f0176}"
-        desc: "Only takes effect on a solid or fill bar at full opacity, with a matching "
+        desc: "Only takes effect on a solid or fill bar with a matching "
             + "orientation; otherwise the position below is used"
         SettingsToggle {
             host: root.host

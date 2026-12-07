@@ -611,7 +611,7 @@ Item {
     Rectangle {
         id: sidebarPanel
         anchors.fill: parent
-        color: Qt.rgba(ThemeBackend.base.r, ThemeBackend.base.g, ThemeBackend.base.b, 0.97)
+        color: Opacity.faded(ThemeBackend.base)
         radius: Radius.inner(root.s(28))
         clip: true
         // Solid while it slides; only the first few frames fade, so it doesn't pop in.

@@ -309,7 +309,7 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius: Radius.outer(s(20))
-            color: window.base
+            color: Opacity.faded(window.base)
             border.color: window.surface0
             border.width: 1
             layer.enabled: true

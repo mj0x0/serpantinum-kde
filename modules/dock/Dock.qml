@@ -38,11 +38,6 @@ Item {
         return r;
     }
 
-    // Surface alpha only; the blur behind it is shell-wide (ui.blur, see shell.qml).
-    property bool translucent: ShellSettings.value("dock.translucent",
-                                                   ShellSettings.value("dock.frosted", false)) === true
-    property real frostAlpha:  0.72
-
     // ── Edge ──────────────────────────────────────────────────────────────
     readonly property string position: {
         let p = "" + ShellSettings.value("dock.position", "bottom");
@@ -80,10 +75,8 @@ Item {
     readonly property int islandLength: (vertical ? grid.height : grid.width) + islandPadAlong * 2
     readonly property int hiddenOffset: islandThickness + 4
 
-    // Same surface as the launcher, so the two read as one family.
-    readonly property color islandColor: root.translucent
-        ? Qt.rgba(Colors.md3.surface.r, Colors.md3.surface.g, Colors.md3.surface.b, root.frostAlpha)
-        : Colors.md3.surface
+    // Same surface as the launcher, so the two read as one family. Alpha is shell-wide (ui.opacity).
+    readonly property color islandColor: Colors.md3.surface
 
     // ── Auto-hide ─────────────────────────────────────────────────────────
     property bool autoHide:      ShellSettings.value("dock.autoHide", false) === true

@@ -278,7 +278,6 @@ Rectangle {
                     buttonIcon: "󰒮"
                     iconFontSize: barWindow.s(8)
                     accentColor: mocha.surface0
-                    bgOpacity: barWindow.barOpacity
                     textColor: isHoveredOrHighlighted ? mocha.text : mocha.overlay2
                     clickSound: "system/quick_click.wav"
                     anchors.verticalCenter: parent.verticalCenter
@@ -291,7 +290,6 @@ Rectangle {
                     buttonIcon: barWindow.musicData.status === "Playing" ? "󰏤" : "󰐊"
                     iconFontSize: barWindow.s(10)
                     accentColor: mocha.surface0
-                    bgOpacity: barWindow.barOpacity
                     textColor: isHoveredOrHighlighted ? mocha.green : mocha.text
                     clickSound: "system/quick_click.wav"
                     anchors.verticalCenter: parent.verticalCenter
@@ -304,7 +302,6 @@ Rectangle {
                     buttonIcon: "󰒭"
                     iconFontSize: barWindow.s(8)
                     accentColor: mocha.surface0
-                    bgOpacity: barWindow.barOpacity
                     textColor: isHoveredOrHighlighted ? mocha.text : mocha.overlay2
                     clickSound: "system/quick_click.wav"
                     anchors.verticalCenter: parent.verticalCenter

@@ -38,8 +38,8 @@ Singleton {
     readonly property color red:      c.red
     readonly property color maroon:   c.maroon
 
-    // No element-opacity knob here, so ported files that honour it stay fully opaque.
-    readonly property real elementOpacity: 1.0
+    // Upstream's uniform element alpha, wired to ui.opacity.
+    readonly property real elementOpacity: Opacity.value
 
     // Upstream's liquid-glass pass is not ported; every `liquidGlass ? ... : ...` takes the plain branch.
     readonly property bool liquidGlass: false

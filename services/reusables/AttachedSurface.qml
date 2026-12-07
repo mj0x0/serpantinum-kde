@@ -347,7 +347,9 @@ Item {
 
     ShaderEffect {
         anchors.fill: parent
-        property color color: root.color
+        // ui.opacity lands here, once per window: the field is the only painter of a chassis,
+        // and the shader subtracts an owner's body, so an attached card never compounds.
+        property color color: Qt.alpha(root.color, Opacity.value)
         property vector2d itemSize: root.itemSize
         property vector2d origin: root.origin
         property real smoothing: root.smoothing

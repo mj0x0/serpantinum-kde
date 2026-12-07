@@ -241,6 +241,7 @@ PanelWindow {
     // and fade: on a bar it attaches to, the field joins the two with fillets and squares the
     // corners that rest on the slab (services/reusables/AttachedSurface.qml). The cards' own
     // chassis rectangles are transparent and only mask their content.
+
     AttachedSurface {
         id: cardSurface
         kind: "popup"
@@ -251,7 +252,7 @@ PanelWindow {
         readonly property bool fielded: stage.item !== null && stage.item.attachRadius !== undefined
         visible: host.visible && fielded && box.width > 0 && box.height > 0
         opacity: stage.opacity
-        // A card that declares backgroundColor (the dashboard's translucent base) keeps it.
+        // A card that declares backgroundColor keeps it; the field applies ui.opacity.
         color: stage.item && stage.item.backgroundColor !== undefined ? stage.item.backgroundColor : mocha.base
         filletRadius: host.attachedLook && BarState.notched ? BarState.fillet : cr
         attachTo: host.attachedLook && fielded ? ["bar"] : []

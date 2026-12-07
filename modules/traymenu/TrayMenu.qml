@@ -109,7 +109,8 @@ PanelWindow {
         topRightRadius: ((side === "top" && flatEnd) || (side === "right" && flatStart)) ? 0 : radius
         bottomLeftRadius: ((side === "bottom" && flatStart) || (side === "left" && flatEnd)) ? 0 : radius
         bottomRightRadius: ((side === "bottom" || side === "right") && flatEnd) ? 0 : radius
-        color: card.level === 0 ? "transparent" : c.base
+        // Only the root card is in the field; a submenu paints itself and takes the alpha here.
+        color: card.level === 0 ? "transparent" : Opacity.faded(c.base)
         border.width: attached ? 0 : 1
         border.color: Qt.rgba(c.surface2.r, c.surface2.g, c.surface2.b, 0.9)
         opacity: progress

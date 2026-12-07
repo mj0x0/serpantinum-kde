@@ -20,18 +20,6 @@ SettingsPage {
     }
     SettingsRow {
         host: page.host
-        label: "Translucent"
-        glyph: "\u{f00a3}"
-        desc: "See-through island surface; frost it behind with Appearance \u2192 Blur"
-        SettingsToggle {
-            host: page.host
-            checked: ShellSettings.value("dock.translucent",
-                                         ShellSettings.value("dock.frosted", false)) === true
-            onToggled: v => ShellSettings.setValue("dock.translucent", v)
-        }
-    }
-    SettingsRow {
-        host: page.host
         label: "Tinted icons"
         glyph: "\u{f0301}"
         desc: "Recolour app icons with the accent"

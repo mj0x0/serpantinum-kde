@@ -38,6 +38,19 @@ ColumnLayout {
 
     SettingsRow {
         host: root.host
+        label: "Opacity"
+        glyph: "\u{f00df}"
+        desc: "Background alpha of every shell surface: bar, dock, popups and the floating panel"
+        SettingsSlider {
+            host: root.host
+            from: 20; to: 100; step: 5
+            value: Opacity.percent
+            onCommitted: v => ShellSettings.setValue("ui.opacity", v)
+        }
+    }
+
+    SettingsRow {
+        host: root.host
         label: "Blur"
         glyph: "\u{f00a3}"
         desc: "Frost what sits behind the shell: bar, dock and the floating panel"

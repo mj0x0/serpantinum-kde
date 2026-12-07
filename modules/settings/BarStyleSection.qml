@@ -1,5 +1,4 @@
-// Bar style, upstream's bar/general/BarStyleSection.qml. Opacity has no upstream
-// bar-level counterpart; it stays here so no control changes tab.
+// Bar style, upstream's bar/general/BarStyleSection.qml.
 
 import "../../services/settings"
 import QtQuick
@@ -21,19 +20,6 @@ ColumnLayout {
             options: ["modular", "solid", "fill", "notched"]
             current: "" + ShellSettings.value("bar.style", "modular")
             onPicked: v => ShellSettings.setValue("bar.style", v)
-        }
-    }
-
-    SettingsRow {
-        host: root.host
-        label: "Opacity"
-        glyph: "\u{f05cc}"
-        desc: "Background alpha of the bar surfaces"
-        SettingsSlider {
-            host: root.host
-            from: 20; to: 100; step: 5
-            value: Number(ShellSettings.value("bar.opacity", 85))
-            onCommitted: v => ShellSettings.setValue("bar.opacity", v)
         }
     }
 

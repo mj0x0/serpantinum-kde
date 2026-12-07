@@ -92,14 +92,12 @@ Variants {
             readonly property bool isFlush: isFill || isNotched
             readonly property real notchLip: { var v = Number(ShellSettings.value("bar.notchLip", 7)); return Math.round(s(isFinite(v) ? Math.max(0, v) : 7)) }
             readonly property real notchFillet: { var v = Number(ShellSettings.value("bar.notchFillet", 19)); return Math.round(Math.max(0, Math.min(s(isFinite(v) ? v : 19), (barHeight - notchLip) / 2))) }
-            readonly property color slabColor: Qt.rgba(mocha.base.r, mocha.base.g, mocha.base.b, barOpacity)
             // Room past the bar for the outer flares to fade out in.
             readonly property real edgeOverhang: isNotched ? notchFillet : (isFill ? s(14) : 0)
             // Pill corners follow ui.radius; controls inside a pill sit 2px in, as upstream.
             readonly property real pillRadius: Radius.outer(s(14))
             readonly property real innerRadius: Radius.inset(s(10), s(2))
             property bool distinctPills: ShellSettings.value("bar.distinctPills", false) === true
-            property real barOpacity: Number(ShellSettings.value("bar.opacity", 85)) / 100
             property bool autohide: ShellSettings.value("bar.autohide", false) === true
             property int autohideTimeout: Number(ShellSettings.value("bar.autohideTimeout", 1000))
             property real barWidthPercent: Number(ShellSettings.value("bar.width", 100))
@@ -108,9 +106,11 @@ Variants {
 
             // Pill chrome shared by every section. Solid styles swallow the pill
             // backgrounds unless distinctPills keeps the segmented look.
+            // Modular has no slab, so the pill is the outermost surface and takes ui.opacity;
+            // a distinct pill is a tint on the faded slab and stays opaque, or the two compound.
             readonly property color pillBg: isSolid
-                ? (distinctPills ? Qt.alpha(Qt.darker(mocha.surface0, 1.15), barOpacity) : "transparent")
-                : Qt.alpha(mocha.base, barOpacity)
+                ? (distinctPills ? Qt.darker(mocha.surface0, 1.15) : "transparent")
+                : Opacity.faded(mocha.base)
             readonly property real pillBorderAlpha: isSolid ? 0 : 1
             // Upstream BarModule: a distinct pill sits 6px inside the bar's faces, a grouped one 8.
             readonly property real pillThick: isSolid && distinctPills ? barHeight - 6 : barHeight
@@ -677,7 +677,7 @@ Variants {
                     z: -3
                     visible: barWindow.isSolid
                     publishShape: true
-                    color: barWindow.slabColor
+                    color: mocha.base
                     filletRadius: barWindow.isNotched ? barWindow.notchFillet : (barWindow.isFill ? barWindow.s(14) : barWindow.pillRadius)
                     offset: Qt.point(barContent.x + hideShift.x, barContent.y + hideShift.y)
                     readonly property real far: 10000

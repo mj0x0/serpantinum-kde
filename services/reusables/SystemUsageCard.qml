@@ -118,7 +118,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: root.cardRadius
-        color: root.colorBase
+        color: Qt.alpha(root.colorBase, root.bgOpacity)
         border.width: 1
         border.color: root.borderColor
     }
@@ -148,6 +148,7 @@ Item {
             size: Math.round(root.iconSize)
             cornerRadius: Math.round(root.iconCornerRadius)
             accentColor: root.iconAccentColor
+            bgOpacity: root.bgOpacity
             textColor: root.iconTextColor
             buttonIcon: root.icon
             centerInk: true

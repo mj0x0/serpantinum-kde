@@ -131,17 +131,14 @@ PanelWindow {
     onBarStyleChanged: OsdState.hide()
 
     property string barPosition: BarState.position
-    property real barOpacity: {
-        let op = Number(ShellSettings.value("bar.opacity", 85));
-        return op > 1.0 ? (op / 100.0) : op;
-    }
 
     // BarState.hidden is autohide || fullscreen, fed by the bar window.
     readonly property bool isBarEffectivelyHidden: barAutohide || BarState.hidden
     property bool isSideBar: barPosition === "left" || barPosition === "right"
     property bool isRightBar: barPosition === "right"
     property bool isBottomBar: barPosition === "bottom"
-    property bool isSolid: (barStyle === "solid" || barStyle === "fill") && Math.round(barOpacity * 100) >= 100
+    // No opacity term: the field subtracts the bar's body, so pill and slab share one alpha seamlessly.
+    property bool isSolid: barStyle === "solid" || barStyle === "fill"
     readonly property bool isAttached: attachToBar && isSolid && !isBarEffectivelyHidden && (!isSideBar || !isToggleKind) && (isSideBar ? isVertical : !isVertical)
     readonly property bool isVerticalLayout: isAttached ? isSideBar : isVertical
 
@@ -278,7 +275,7 @@ PanelWindow {
                 area: osdWindow.areaW + "x" + osdWindow.areaH,
                 barPosition: osdWindow.barPosition,
                 barStyle: osdWindow.barStyle,
-                barOpacity: osdWindow.barOpacity,
+                opacity: Opacity.percent,
                 barHidden: osdWindow.isBarEffectivelyHidden,
                 barThickness: Math.round(osdWindow.barHeight),
                 attachToBar: osdWindow.attachToBar,

@@ -923,7 +923,7 @@ Variants {
                 visible: sidebarContainer.visible && sidebarContainer.width > 0
                 filletRadius: floatingWidget.outerCornerRadius > 0.5 ? floatingWidget.outerCornerRadius : 0
                 edges: [floatingWidget.activeEdge]
-                color: Qt.rgba(mocha.base.r, mocha.base.g, mocha.base.b, 0.85)
+                color: mocha.base
                 readonly property real cardW: floatingWidget.sidebarW + floatingWidget.currentExtraWidth + floatingWidget.edgeBleed
                 readonly property real cardH: floatingWidget.baseSidebarH + floatingWidget.currentExtraLength
                 readonly property real cardRelX: -sidebarContainer.width / 2 - floatingWidget.edgeBleed

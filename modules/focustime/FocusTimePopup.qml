@@ -508,7 +508,7 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius: Radius.outer(window.s(20))
-            color: window.crust
+            color: Opacity.faded(window.crust)
             border.color: Qt.alpha(window.surface1, 0.2)
             border.width: 1
             clip: true

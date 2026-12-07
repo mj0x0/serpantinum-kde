@@ -1,4 +1,5 @@
 Scaler 1.0 Scaler.qml
 singleton Blur 1.0 Blur.qml
+singleton Opacity 1.0 Opacity.qml
 singleton Radius 1.0 Radius.qml
 singleton SurfaceRegistry 1.0 SurfaceRegistry.qml
