@@ -400,8 +400,8 @@ Variants {
             property real h_ac: Math.max(Math.round(s(54)), Math.round(activeTabMetrics.width + s(20)))
             property real itemSpacing: s(10)
 
-            property real buttonSize: s(19)
-            property real controlAreaHeight: buttonSize * 2 + s(14)
+            property real buttonSize: s(20)
+            property real controlAreaHeight: buttonSize * 2 + s(10)
 
             property real barOffsetY: activeEdge === "left" ? (controlAreaHeight + itemSpacing) : 0
 
@@ -414,7 +414,7 @@ Variants {
             }
 
             // --- SYNCHRONIZED MORPH PROGRESS ---
-            property real baseExpandedWidth: s(378)
+            property real baseExpandedWidth: s(340)
             property real baseExpandedExtraLength: s(224)
             property real expandedPadding: s(15)
             
@@ -633,23 +633,23 @@ Variants {
                 let tabsSpacing = Math.max(0, count - 1) * floatingWidget.itemSpacing;
                 
                 let controlSpacing = count > 0 ? floatingWidget.itemSpacing : 0;
-                let margins = floatingWidget.s(16); 
+                let margins = floatingWidget.s(12);
                 
                 return floatingWidget.controlAreaHeight + controlSpacing + activeTabH + inactiveTabsH + tabsSpacing + margins;
             }
 
-            property real sidebarW: s(35)
+            property real sidebarW: Math.round(s(35))
             
             property real sidebarTargetX: {
                 if (activeEdge === "left") return 0;
                 if (activeEdge === "right") return floatingWidget.width - sidebarW;
-                if (activeEdge === "bottom") return clampedCenterX - sidebarW / 2;
+                if (activeEdge === "bottom") return Math.round(clampedCenterX - sidebarW / 2);
                 return 0;
             }
 
             property real sidebarTargetY: {
-                if (activeEdge === "left" || activeEdge === "right") return clampedCenterY - baseSidebarH / 2;
-                if (activeEdge === "bottom") return floatingWidget.height - sidebarW / 2 - baseSidebarH / 2; 
+                if (activeEdge === "left" || activeEdge === "right") return Math.round(clampedCenterY - baseSidebarH / 2);
+                if (activeEdge === "bottom") return Math.round(floatingWidget.height - sidebarW / 2 - baseSidebarH / 2);
                 return 0;
             }
 
@@ -1042,19 +1042,17 @@ Variants {
 
                         component EmptyBlock : Rectangle {
                             radius: Radius.outer(floatingWidget.s(12)) 
-                            color: Qt.rgba(mocha.text.r, mocha.text.g, mocha.text.b, 0.05)
-                            border.width: 1
-                            border.color: Qt.rgba(mocha.text.r, mocha.text.g, mocha.text.b, 0.08)
+                            color: "transparent"
                             clip: true
                         }
 
                         // --- ADAPTIVE INNER COUNTER-ROTATION FIX ---
                         Item {
                             anchors.fill: parent
-                            anchors.topMargin: floatingWidget.s(15)
-                            anchors.bottomMargin: floatingWidget.s(15)
-                            anchors.leftMargin: floatingWidget.s(15)
-                            anchors.rightMargin: floatingWidget.s(15)
+                            anchors.topMargin: floatingWidget.s(4)
+                            anchors.bottomMargin: floatingWidget.s(4)
+                            anchors.leftMargin: floatingWidget.s(4)
+                            anchors.rightMargin: floatingWidget.s(4)
                             visible: floatingWidget.expandProgress > 0.01
 
                             Item {
@@ -1087,10 +1085,10 @@ Variants {
                                 id: contentLoader
                                 z: 10
                                 anchors.fill: parent
-                                anchors.topMargin: floatingWidget.s(15)
-                                anchors.bottomMargin: floatingWidget.s(15)
-                                anchors.leftMargin: floatingWidget.s(15)
-                                anchors.rightMargin: floatingWidget.s(15)
+                                anchors.topMargin: floatingWidget.s(4)
+                                anchors.bottomMargin: floatingWidget.s(4)
+                                anchors.leftMargin: floatingWidget.s(4)
+                                anchors.rightMargin: floatingWidget.s(4)
 
                                 visible: index === floatingWidget.activeIndex && floatingWidget.expandProgress > 0.01
                                 source: modelData
