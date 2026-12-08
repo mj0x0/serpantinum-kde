@@ -14,11 +14,6 @@ serpantinum (ilyamiro) — AGPL-3.0 — https://github.com/ilyamiro/serpantinum
     the theme presets and the UI sound effects derive from its QML and assets.
     Originally taken at commit 5d4451f ("Serpantinum announcement", 2026-08-08).
 
-caelestia-shell — GPL-3.0 — https://github.com/caelestia-dots/shell
-
-    The workspace switcher's "shapes" style copies its design; no files were
-    vendored. GPLv3 combines with this project's AGPL-3.0 (AGPLv3 §13).
-
 rounded-polygon-qmljs (end-4) — Apache-2.0
 https://github.com/end-4/rounded-polygon-qmljs
 

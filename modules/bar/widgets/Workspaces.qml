@@ -1,7 +1,5 @@
 // Workspace switcher: eight styles on the KWin workspaces bridge; placed by TopBar via targetX/targetY.
 import "../../../services/audio"
-import "../../../services/reusables/rpoly"
-import "../../../services/reusables/rpoly/material-shapes.js" as MaterialShapes
 import "../../../services/settings"
 import "../../../services/theme"
 import QtQuick
@@ -70,9 +68,47 @@ Rectangle {
     readonly property real pillShort: barWindow.s(18)
     readonly property real pillLong: barWindow.s(36)
 
+    readonly property bool usesMorph: wsStyle === "shapes"
     readonly property bool hasContent: shown && placed && workspacesModel.count > 0
-    readonly property real targetWidth: (hasContent && !vertical) ? wsLayout.implicitWidth + barWindow.s(20) : 0
-    readonly property real targetHeight: (hasContent && vertical) ? wsLayout.implicitHeight + barWindow.s(20) : 0
+
+    // MorphFace is upstream's own face and talks to a `widget` with this shape.
+    // The model reads go through revision, which is what ListModel notifies on.
+    readonly property string orientation: vertical ? "vertical" : "horizontal"
+    readonly property color moduleAccent: mocha.mauve
+    // Same active/occupied/empty rule the other styles use, so the knobs reach this face too.
+    readonly property color moduleTakenColor: occupiedBg ? occupiedTint : mocha.overlay0
+    readonly property color moduleEmptyColor: mocha.overlay0
+    readonly property real moduleSlotSpacing: {
+        var v = Number(ShellSettings.value("bar.workspaces.spacing", -1));
+        return isFinite(v) && v >= 0 ? barWindow.s(Math.min(24, v)) : -1;
+    }
+    readonly property bool isCompact: false
+    readonly property bool moduleActive: hasContent
+    readonly property var slotModel: workspacesModel
+    readonly property int workspaceCount: workspacesModel.count
+    readonly property int activeIndex: workspacesModel.activeIndex
+    readonly property int shownCount: visibleCount
+    function s(val) { return barWindow.s(val) }
+    function isOccupied(i) {
+        let dummy = workspacesModel.revision;
+        return i >= 0 && i < workspacesModel.count && workspacesModel.get(i).wsState === "occupied";
+    }
+    function isShown(i) {
+        let dummy = workspacesModel.revision;
+        if (i < 0 || i >= workspacesModel.count) return false;
+        if (!hideEmpty) return true;
+        return i === workspacesModel.activeIndex || workspacesModel.get(i).wsState !== "empty";
+    }
+    function focusWorkspace(i) {
+        if (i < 0 || i >= workspacesModel.count) return;
+        Sounds.playSfx("system/quick_click.wav");
+        Quickshell.execDetached(["busctl", "--user", "call", "io.quickshell.ws", "/ws",
+                                 "io.quickshell.ws", "switch", "i", workspacesModel.get(i).wsId]);
+    }
+    readonly property real contentW: usesMorph ? morphLoader.implicitWidth : wsLayout.implicitWidth
+    readonly property real contentH: usesMorph ? morphLoader.implicitHeight : wsLayout.implicitHeight
+    readonly property real targetWidth: (hasContent && !vertical) ? contentW + barWindow.s(20) : 0
+    readonly property real targetHeight: (hasContent && vertical) ? contentH + barWindow.s(20) : 0
     height: vertical ? targetHeight : (grouped ? barWindow.groupedThick : barWindow.pillThick)
     y: vertical ? targetY : Math.round((parent.height - height) / 2)
     clip: true
@@ -281,15 +317,23 @@ Rectangle {
         }
     }
 
+    Loader {
+        id: morphLoader
+        active: workspacesBox.usesMorph
+        anchors.centerIn: parent
+        sourceComponent: MorphFace { widget: workspacesBox }
+    }
+
     Grid {
         id: wsLayout
+        visible: !workspacesBox.usesMorph
         columns: workspacesBox.vertical ? 1 : (workspacesBox.visibleCount || 1)
         onColumnsChanged: Qt.callLater(wsLayout.forceLayout)
         anchors.centerIn: parent
         spacing: workspacesBox.cellSpacing
 
         Repeater {
-            model: workspacesModel
+            model: workspacesBox.usesMorph ? 0 : workspacesModel
             delegate: Rectangle {
                 id: wsPill
 
@@ -515,35 +559,6 @@ Rectangle {
                     }
                 }
 
-                // shapes: caelestia's trick — the active workspace draws a random
-                // Material shape on every focus change; others stay square/circle.
-                ShapeCanvas {
-                    visible: wsPill.st === "shapes"
-                    anchors.centerIn: parent
-                    readonly property bool isActive: wsPill.isActive
-                    width: isActive ? barWindow.s(24) : (wsPill.stateLabel === "occupied" ? barWindow.s(16) : barWindow.s(11))
-                    height: width
-                    Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutBack } }
-
-                    color: isActive ? mocha.mauve
-                         : (wsPill.stateLabel === "occupied" && workspacesBox.occupiedBg ? workspacesBox.occupiedTint : mocha.overlay0)
-
-                    property var focusShape: MaterialShapes.getCircle()
-                    onIsActiveChanged: if (isActive) rollShape()
-                    Component.onCompleted: if (isActive) rollShape()
-                    function rollShape() {
-                        var pool = [MaterialShapes.getSlanted, MaterialShapes.getOval, MaterialShapes.getPill,
-                                    MaterialShapes.getTriangle, MaterialShapes.getArrow, MaterialShapes.getDiamond,
-                                    MaterialShapes.getPentagon, MaterialShapes.getGem, MaterialShapes.getVerySunny,
-                                    MaterialShapes.getSunny, MaterialShapes.getCookie4Sided, MaterialShapes.getCookie6Sided,
-                                    MaterialShapes.getCookie7Sided, MaterialShapes.getCookie9Sided, MaterialShapes.getCookie12Sided,
-                                    MaterialShapes.getClover4Leaf, MaterialShapes.getSoftBurst, MaterialShapes.getGhostish];
-                        focusShape = pool[Math.floor(Math.random() * pool.length)]();
-                    }
-                    roundedPolygon: isActive ? focusShape
-                                  : (wsPill.stateLabel === "occupied" ? MaterialShapes.getSquare() : MaterialShapes.getCircle())
-                    polygonIsNormalized: true
-                }
                 MouseArea {
                     id: wsPillMouse
                     hoverEnabled: true

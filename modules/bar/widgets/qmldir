@@ -18,3 +18,6 @@ FocusPill 1.0 FocusPill.qml
 InfoPill 1.0 InfoPill.qml
 Vis 1.0 Vis.qml
 SysMon 1.0 SysMon.qml
+MorphFace 1.0 MorphFace.qml
+SteppedMotion 1.0 SteppedMotion.qml
+WorkspaceSlot 1.0 WorkspaceSlot.qml

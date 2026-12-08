@@ -53,7 +53,7 @@ BarModuleCard {
         host: card.host
         label: "Workspace style"
         glyph: "\u{f0139}"
-        desc: "pills are v2's; glyphs puts an icon on each desktop; shapes rolls a Material shape per focus"
+        desc: "pills are v2's; glyphs puts an icon on each desktop; shapes morphs between twelve geometric shapes"
         SettingsChips {
             host: card.host
             options: ["pills", "dots", "squares", "numbers", "glyphs", "shapes", "underline", "pacman"]
