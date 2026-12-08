@@ -635,6 +635,7 @@ Item {
                     }
 
                     ScrollBar.vertical: ScrollBar {
+                        id: notesScroll
                         active: notesListView.moving || notesListView.movingVertically
                         width: root.s(4)
                         policy: ScrollBar.AsNeeded
@@ -642,6 +643,9 @@ Item {
                             implicitWidth: root.s(4)
                             radius: root.s(2)
                             color: root.cSurface2
+                            // A replaced contentItem loses the style's own fade, so it never hid.
+                            opacity: notesScroll.active ? 1 : 0
+                            Behavior on opacity { NumberAnimation { duration: 200 } }
                         }
                     }
 
@@ -1147,6 +1151,7 @@ Item {
                                     clip: true
 
                                     ScrollBar.vertical: ScrollBar {
+                                        id: previewScroll
                                         active: previewFlickable.moving || previewFlickable.movingVertically
                                         width: root.s(4)
                                         policy: ScrollBar.AsNeeded
@@ -1154,6 +1159,8 @@ Item {
                                             implicitWidth: root.s(4)
                                             radius: root.s(2)
                                             color: root.cSurface2
+                                            opacity: previewScroll.active ? 1 : 0
+                                            Behavior on opacity { NumberAnimation { duration: 200 } }
                                         }
                                     }
 
