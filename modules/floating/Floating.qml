@@ -127,7 +127,7 @@ Variants {
             Process {
                 id: fsWatcher
                 running: true
-                command: ["bash", "-c", "F='" + floatingWidget.fsPath + "'; while [ ! -f \"$F\" ]; do sleep 1; done; setpriv --pdeathsig KILL inotifywait -qq -e close_write,modify \"$F\" 2>/dev/null || sleep 2"]
+                command: ["bash", "-c", "F='" + floatingWidget.fsPath + "'; while [ ! -f \"$F\" ]; do sleep 1; done; command -v inotifywait >/dev/null 2>&1 || { sleep 2; exit 0; }; exec setpriv --pdeathsig KILL inotifywait -qq -e close_write,modify \"$F\" 2>/dev/null"]
                 onExited: { fsReader.running = false; fsReader.running = true; fsWatcher.running = false; fsWatcher.running = true; }
             }
 

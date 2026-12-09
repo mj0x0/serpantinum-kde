@@ -429,7 +429,7 @@ Variants {
             }
             Process {
                 id: fsWaiter
-                command: ["bash", "-c", "F=" + paths.runDir + "/fullscreen; while [ ! -f \"$F\" ]; do sleep 1; done; setpriv --pdeathsig KILL inotifywait -qq -e close_write,modify \"$F\""]
+                command: ["bash", "-c", "F=" + paths.runDir + "/fullscreen; while [ ! -f \"$F\" ]; do sleep 1; done; command -v inotifywait >/dev/null 2>&1 || { sleep 3; exit 0; }; exec setpriv --pdeathsig KILL inotifywait -qq -e close_write,modify \"$F\""]
                 onExited: { fsPoller.running = false; fsPoller.running = true; }
             }
 

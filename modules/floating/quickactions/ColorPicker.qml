@@ -132,7 +132,7 @@ Item {
     Process {
         id: lastPickWatcher
         running: true
-        command: ["sh", "-c", "touch '" + root.lastPickPath + "' 2>/dev/null; setpriv --pdeathsig KILL inotifywait -qq -e close_write,modify '" + root.lastPickPath + "' 2>/dev/null || sleep 2"]
+        command: ["sh", "-c", "touch '" + root.lastPickPath + "' 2>/dev/null; command -v inotifywait >/dev/null 2>&1 || { sleep 2; exit 0; }; exec setpriv --pdeathsig KILL inotifywait -qq -e close_write,modify '" + root.lastPickPath + "' 2>/dev/null || sleep 2"]
         onExited: {
             lastPickReader.running = false; lastPickReader.running = true;
             lastPickWatcher.running = false; lastPickWatcher.running = true;

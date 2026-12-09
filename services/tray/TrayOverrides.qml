@@ -113,7 +113,7 @@ Singleton {
     Process {
         id: watcher
         running: true
-        command: ["sh", "-c", "D=\"$HOME/.config/quickshell\"; mkdir -p \"$D\"; setpriv --pdeathsig KILL inotifywait -qq -e close_write,create,moved_to \"$D\" 2>/dev/null || sleep 3"]
+        command: ["sh", "-c", "D=\"$HOME/.config/quickshell\"; mkdir -p \"$D\"; command -v inotifywait >/dev/null 2>&1 || { sleep 3; exit 0; }; exec setpriv --pdeathsig KILL inotifywait -qq -e close_write,create,moved_to \"$D\" 2>/dev/null"]
         onExited: {
             loader.running = false;  loader.running = true;
             watcher.running = false; watcher.running = true;
