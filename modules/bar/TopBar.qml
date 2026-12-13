@@ -70,6 +70,9 @@ Variants {
             Binding { target: BarState; property: "edgeGap"; value: barWindow.barHeight + barWindow.s(20) }
             Binding { target: BarState; property: "solid"; value: barWindow.isSolid }
             Binding { target: BarState; property: "hidden"; value: barWindow.autohide || barWindow.fullscreenActive }
+            // Only the per-screen delegate knows which output carries the published span.
+            Binding { target: BarState; property: "screen"; value: barWindow.screen
+                ? barWindow.screen.width + "x" + barWindow.screen.height + "+" + barWindow.screen.x + "+" + barWindow.screen.y : "" }
             Binding { target: BarState; property: "thickness"; value: barWindow.barHeight }
             Binding { target: BarState; property: "slabThickness"; value: barWindow.barHeight + (barWindow.isFlush ? 0 : barWindow.s(8)) }
             Binding { target: BarState; property: "bandThickness"; value: barWindow.barHeight + (barWindow.isFlush ? barWindow.edgeOverhang : barWindow.s(8)) }

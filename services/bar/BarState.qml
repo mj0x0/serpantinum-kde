@@ -5,10 +5,16 @@ pragma Singleton
 import "../settings"
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
 Singleton {
+    id: root
+
     readonly property string position: "" + ShellSettings.value("bar.position", "top")
     readonly property bool isVertical: position === "left" || position === "right"
+    readonly property string style: "" + ShellSettings.value("bar.style", "modular")
+    // The bar's own screen as "WxH+X+Y"; published by the bar window.
+    property string screen: ""
 
     // Space a popup must leave to clear the bar: thickness + margin + gap.
     // Published scaled by the bar window; 68 matches the old hardcoded offsets.
@@ -42,4 +48,32 @@ Singleton {
     readonly property real bottomGap: position === "bottom" ? edgeGap : 12
     readonly property real leftGap: position === "left" ? edgeGap : 12
     readonly property real rightGap: position === "right" ? edgeGap : 12
+
+    // The KWin task switcher cannot import Quickshell, so the same facts go out as an INI.
+    readonly property string runtimeDir: Quickshell.env("XDG_RUNTIME_DIR") || ""
+    readonly property string ini: "[Bar]\n"
+        + "position=" + position + "\n"
+        + "style=" + style + "\n"
+        + "solid=" + (solid ? 1 : 0) + "\n"
+        + "hidden=" + (hidden ? 1 : 0) + "\n"
+        + "thickness=" + Math.round(thickness) + "\n"
+        + "slab=" + Math.round(slabThickness) + "\n"
+        + "spanStart=" + Math.round(spanStart) + "\n"
+        + "spanEnd=" + Math.round(spanEnd) + "\n"
+        + "endRadius=" + Math.round(endRadius) + "\n"
+        + "[Screen]\ngeometry=" + screen + "\n"
+
+    // Rounded into the string, so sub-pixel binding churn never reaches the disk.
+    onIniChanged: if (runtimeDir !== "") publish.restart()
+    Timer { id: publish; interval: 150; onTriggered: barFile.setText(root.ini) }
+    // The runtime dir outlives us, so say we are gone rather than leave a live-looking bar.
+    Component.onDestruction: if (runtimeDir !== "") barFile.setText("[Bar]\nhidden=1\n")
+
+    FileView {
+        id: barFile
+        path: root.runtimeDir + "/quickshell/bar-state.conf"
+        blockLoading: true
+        atomicWrites: true
+        printErrors: false
+    }
 }
