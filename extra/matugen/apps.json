@@ -20,6 +20,12 @@
       "input_path": "~/.config/matugen/templates/gtk-colors.css",
       "output_path": "~/.config/gtk-4.0/matugen.css",
       "post_hook": "~/.config/matugen/post-hook-scripts/gtk-themes-reload.sh"
+    },
+    {
+      "name": "kwin_switcher",
+      "input_path": "~/.config/matugen/templates/kwin-switcher.conf",
+      "output_path": "~/.local/state/quickshell/generated/kwin-switcher.conf",
+      "post_hook": "~/.config/matugen/post-hook-scripts/kwin-switcher-ui.sh"
     }
   ],
   "apps": [

@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "KWin/WindowSwitcher",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "mj0x0"
+            }
+        ],
+        "Description": "Window switcher in the serpantinum shell's style: live thumbnails on a matugen-coloured card",
+        "Icon": "preferences-system-windows",
+        "Id": "serpantinum-tabbox",
+        "License": "GPL-3.0-or-later",
+        "Name": "Serpantinum",
+        "Version": "1.0.0"
+    }
+}
