@@ -21,6 +21,7 @@ BarModuleCard {
         { mod: "power",   label: "Power",       key: "bar.powerAccent",      def: "" },
         { mod: "tray",    label: "Tray",        key: "bar.trayAccent",       def: "" },
         { mod: "notif",   label: "Bell",        key: "bar.notifAccent",      def: "" },
+        { mod: "wellbeing", label: "Wellbeing", key: "bar.wellbeingAccent",  def: "" },
         { mod: "cpu",     label: "CPU",         key: "bar.sysmonCpuAccent",  def: "mauve",    icon: "\u{f035c}" },
         { mod: "ram",     label: "Memory",      key: "bar.sysmonRamAccent",  def: "sapphire", icon: "\u{f035b}" },
         { mod: "temp",    label: "Temperature", key: "bar.sysmonTempAccent", def: "red",      icon: "\u{f050f}" }
@@ -35,6 +36,7 @@ BarModuleCard {
         case "awake":   return Colors.palette.secondary60;
         case "tray":    return Colors.palette.neutral_variant80;
         case "notif":   return card.host.text;
+        case "wellbeing": return card.host.teal;
         case "power":
             var c = Colors.base16.base0d;
             return Qt.hsla(Math.max(0, c.hslHue), c.hslSaturation, Math.max(c.hslLightness, 0.55), 1);

@@ -2,7 +2,9 @@
 import subprocess
 import sqlite3
 
+import exclusions
 import games
+import weekstart
 import time
 import os
 import socket
@@ -47,8 +49,6 @@ DESKTOP_CACHE_ICON = {}
 CACHE_BUILT = False
 SYSTEM_STATES = {"Desktop", "Locked", "Quickshell", "Unknown"}
 
-# Lock-screen time is wall-clock, not focus: never recorded, and filtered out below.
-EXCL = " AND app_class NOT IN ('Locked')"
 
 def get_xdg_search_dirs():
     search_dirs = []
@@ -229,30 +229,38 @@ class DaemonTracker:
         self.cached_json = None
         self.last_sync = 0
         self.last_date = date.today()
-        
+        # Set by full_sync, which always runs before fast_tick's incremental branch.
+        self.week_start = 1
+        self.excluded = ()
+        self.excl = ""
+        self.excl_params = ()
+
     def full_sync(self, target_date):
         c = self.conn.cursor()
-        
+        # Re-read every sync, so the excluded list goes live within 60s of a settings change.
+        self.excluded = exclusions.excluded_classes()
+        self.excl, self.excl_params = exclusions.clause(self.excluded)
+
         yesterday = target_date - timedelta(days=1)
-        c.execute('SELECT SUM(seconds) FROM focus_log WHERE log_date = ?' + EXCL, (yesterday.isoformat(),))
+        c.execute('SELECT SUM(seconds) FROM focus_log WHERE log_date = ?' + self.excl, (yesterday.isoformat(),) + self.excl_params)
         yesterday_seconds = c.fetchone()[0] or 0
 
-        monday = target_date - timedelta(days=target_date.weekday())
-        sunday = monday + timedelta(days=6)
-        week_range_str = f"{monday.strftime('%b')} {monday.day} - {sunday.strftime('%b')} {sunday.day}"
+        self.week_start = weekstart.week_start_day()
+        week_start, week_end = weekstart.week_bounds(target_date, self.week_start)
+        week_range_str = weekstart.week_range_str(week_start, week_end)
 
         c.execute('''SELECT COUNT(DISTINCT log_date), SUM(seconds) FROM focus_log
-                     WHERE log_date >= ? AND log_date <= ? AND seconds > 0''' + EXCL, (monday.isoformat(), sunday.isoformat()))
+                     WHERE log_date >= ? AND log_date <= ? AND seconds > 0''' + self.excl, (week_start.isoformat(), week_end.isoformat()) + self.excl_params)
         row = c.fetchone()
         days_count = row[0] or 0
         total_week = row[1] or 0
         average_seconds = total_week // days_count if days_count > 0 else 0
         
-        c.execute('SELECT SUM(seconds) FROM focus_log WHERE log_date = ?' + EXCL, (target_date.isoformat(),))
+        c.execute('SELECT SUM(seconds) FROM focus_log WHERE log_date = ?' + self.excl, (target_date.isoformat(),) + self.excl_params)
         total_seconds = c.fetchone()[0] or 0
 
         c.execute('''SELECT app_class, COALESCE(app_title, app_class), SUM(seconds) as secs
-                     FROM focus_log WHERE log_date = ?''' + EXCL + ' GROUP BY app_class ORDER BY secs DESC', (target_date.isoformat(),))
+                     FROM focus_log WHERE log_date = ?''' + self.excl + ' GROUP BY app_class ORDER BY secs DESC', (target_date.isoformat(),) + self.excl_params)
         all_apps = []
         for row in c.fetchall():
             app_class, app_title, secs = row
@@ -262,8 +270,8 @@ class DaemonTracker:
             })
 
         c.execute('''SELECT app_class, COALESCE(app_title, app_class), SUM(seconds) as secs FROM focus_log
-                     WHERE log_date >= ? AND log_date <= ?''' + EXCL + ' GROUP BY app_class ORDER BY secs DESC LIMIT 50',
-                  (monday.isoformat(), sunday.isoformat()))
+                     WHERE log_date >= ? AND log_date <= ?''' + self.excl + ' GROUP BY app_class ORDER BY secs DESC LIMIT 50',
+                  (week_start.isoformat(), week_end.isoformat()) + self.excl_params)
         week_apps_rows = c.fetchall()
         week_apps_total = sum([r[2] for r in week_apps_rows])
         week_apps = []
@@ -274,33 +282,33 @@ class DaemonTracker:
                 "seconds": secs, "percent": round((secs / week_apps_total) * 100, 1) if week_apps_total > 0 else 0
             })
 
-        c.execute('SELECT log_date, SUM(seconds) FROM focus_log WHERE log_date >= ? AND log_date <= ?' + EXCL + ' GROUP BY log_date',
-                 (monday.isoformat(), sunday.isoformat()))
+        c.execute('SELECT log_date, SUM(seconds) FROM focus_log WHERE log_date >= ? AND log_date <= ?' + self.excl + ' GROUP BY log_date',
+                 (week_start.isoformat(), week_end.isoformat()) + self.excl_params)
         week_map = {r[0]: r[1] for r in c.fetchall()}
-        days_str = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+        days_str = weekstart.day_labels(self.week_start)
         week_data = []
         for i in range(7):
-            d_str = (monday + timedelta(days=i)).isoformat()
+            d_str = (week_start + timedelta(days=i)).isoformat()
             week_data.append({"date": d_str, "day": days_str[i], "total": week_map.get(d_str, 0), "is_target": d_str == target_date.isoformat()})
 
         first_day = target_date.replace(day=1)
         _, num_days = calendar.monthrange(target_date.year, target_date.month)
         last_day = target_date.replace(day=num_days)
-        c.execute('SELECT log_date, SUM(seconds) FROM focus_log WHERE log_date >= ? AND log_date <= ?' + EXCL + ' GROUP BY log_date',
-                 (first_day.isoformat(), last_day.isoformat()))
+        c.execute('SELECT log_date, SUM(seconds) FROM focus_log WHERE log_date >= ? AND log_date <= ?' + self.excl + ' GROUP BY log_date',
+                 (first_day.isoformat(), last_day.isoformat()) + self.excl_params)
         month_map = {r[0]: r[1] for r in c.fetchall()}
         
-        month_data = [{"date": "", "total": -1, "is_target": False} for _ in range(first_day.weekday())]
+        month_data = [{"date": "", "total": -1, "is_target": False} for _ in range(weekstart.month_leading_blanks(first_day, self.week_start))]
         for i in range(1, num_days + 1):
             d_str = target_date.replace(day=i).isoformat()
             month_data.append({"date": d_str, "total": month_map.get(d_str, 0), "is_target": d_str == target_date.isoformat()})
 
         hourly_data = [0] * 48
         try:
-            c.execute('SELECT hour, SUM(seconds) FROM focus_hourly WHERE log_date = ?' + EXCL + ' GROUP BY hour', (target_date.isoformat(),))
+            c.execute('SELECT hour, SUM(seconds) FROM focus_hourly WHERE log_date = ?' + self.excl + ' GROUP BY hour', (target_date.isoformat(),) + self.excl_params)
             for hr, secs in c.fetchall():
                 if 0 <= hr <= 23: hourly_data[hr * 2] += secs
-            c.execute('SELECT interval_idx, SUM(seconds) FROM focus_intervals WHERE log_date = ?' + EXCL + ' GROUP BY interval_idx', (target_date.isoformat(),))
+            c.execute('SELECT interval_idx, SUM(seconds) FROM focus_intervals WHERE log_date = ?' + self.excl + ' GROUP BY interval_idx', (target_date.isoformat(),) + self.excl_params)
             for idx, secs in c.fetchall():
                 if 0 <= idx < 96: hourly_data[idx // 2] += secs
         except sqlite3.OperationalError:
@@ -308,18 +316,18 @@ class DaemonTracker:
 
         week_heatmap = [[0]*24 for _ in range(7)]
         try:
-            c.execute('''SELECT log_date, hour, SUM(seconds) FROM focus_hourly WHERE log_date >= ? AND log_date <= ?''' + EXCL + ' GROUP BY log_date, hour',
-                      (monday.isoformat(), sunday.isoformat()))
+            c.execute('''SELECT log_date, hour, SUM(seconds) FROM focus_hourly WHERE log_date >= ? AND log_date <= ?''' + self.excl + ' GROUP BY log_date, hour',
+                      (week_start.isoformat(), week_end.isoformat()) + self.excl_params)
             for ldate, hr, secs in c.fetchall():
-                day_idx = date.fromisoformat(ldate).weekday()
+                day_idx = weekstart.day_index(date.fromisoformat(ldate), self.week_start)
                 if 0 <= hr <= 23: week_heatmap[day_idx][hr] += secs
         except sqlite3.OperationalError:
             pass
 
         minute_data = [0] * 1440
         try:
-            c.execute('''SELECT minute_idx, SUM(seconds) FROM focus_minutes WHERE log_date >= ? AND log_date <= ?''' + EXCL + ' GROUP BY minute_idx',
-                      (monday.isoformat(), sunday.isoformat()))
+            c.execute('''SELECT minute_idx, SUM(seconds) FROM focus_minutes WHERE log_date >= ? AND log_date <= ?''' + self.excl + ' GROUP BY minute_idx',
+                      (week_start.isoformat(), week_end.isoformat()) + self.excl_params)
             for idx, secs in c.fetchall():
                 if 0 <= idx < 1440: minute_data[idx] += secs
         except sqlite3.OperationalError:
@@ -361,11 +369,14 @@ class DaemonTracker:
         if self.cached_json is None or target_date != self.last_date or (time.time() - self.last_sync > 60):
             self.flush()
             self.full_sync(target_date)
+        elif app_class in self.excluded:
+            # Still buffered above, so un-excluding restores the history; just not reported.
+            self.cached_json["current"] = app_title
         else:
             d = self.cached_json
             d["total"] += 1
             d["current"] = app_title
-            
+
             found = False
             for app in d["apps"]:
                 if app["class"] == app_class:
@@ -391,7 +402,7 @@ class DaemonTracker:
             idx = hr * 2 + (1 if now.minute >= 30 else 0)
             if 0 <= idx < 48: d["hourly"][idx] += 1
                 
-            day_idx = now.weekday()
+            day_idx = weekstart.day_index(target_date, self.week_start)
             if 0 <= hr < 24: d["week_heatmap"][day_idx][hr] += 1
                 
         # Conditionally write to tmpfs

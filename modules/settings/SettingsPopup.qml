@@ -27,6 +27,8 @@ Item {
     readonly property color subtext0: _theme.subtext0
     readonly property color overlay0: _theme.overlay0
     readonly property color accent:   _theme.mauve
+    // Wellbeing's stock tint. Deliberately not a pickable role: matugen maps it onto green.
+    readonly property color teal:     _theme.teal
 
     // Accent roles offered as pickable tints.
     readonly property color mauve:    _theme.mauve
@@ -64,6 +66,9 @@ Item {
     property int currentSubTab: 0
     property int expandedTab: -1
 
+    // GuideModal counts itself here; Escape then belongs to the modal, not to us.
+    property int openModalCount: 0
+
     readonly property var tabsModel: [
         { key: "general",       name: "General",           icon: "\u{f0493}", file: "pages/GeneralPage.qml" },
         { key: "appearance",    name: "Appearance",        icon: "\u{f0765}", file: "pages/AppearancePage.qml" },
@@ -86,6 +91,7 @@ Item {
           ] },
         { key: "music",         name: "Music",             icon: "\u{f075a}", separatorBefore: true, file: "pages/MusicPage.qml" },
         { key: "calendar",      name: "Calendar",          icon: "\u{f00ed}", file: "pages/CalendarPage.qml" },
+        { key: "focustime",     name: "Focus time",        icon: "\u{f0109}", file: "pages/FocusTimePage.qml" },
         { key: "weather",       name: "Weather",           icon: "\u{f0590}", file: "pages/WeatherPage.qml" },
         { key: "network",       name: "Network",           icon: "\u{f0317}", file: "pages/NetworkPage.qml" },
         { key: "system",        name: "System",            icon: "\u{f0ad1}", separatorBefore: true, file: "pages/SystemPage.qml" }
@@ -564,6 +570,9 @@ Item {
 
     // The host owns Escape and asks us first; true means it was ours.
     function handleEscape() {
+        if (window.openModalCount > 0) {
+            return true;
+        }
         if (searchActive) {
             if (searchQuery !== "") {
                 searchQuery = "";

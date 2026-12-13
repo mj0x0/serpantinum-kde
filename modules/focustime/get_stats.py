@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 import sqlite3
 
+import exclusions
 import games
+import weekstart
 import json
 import os
 import argparse
@@ -17,9 +19,9 @@ DESKTOP_CACHE_ICON = {}
 CACHE_BUILT = False
 SYSTEM_STATES = {"Desktop", "Locked", "Quickshell", "Unknown"}
 
-# Lock-screen time is wall-clock, not focus, so it is filtered out of every
-# aggregation below - retroactively, since it already lives in the DB.
-EXCLUDED_CLASSES = ("Locked",)
+# Resolved once per run in main(), from exclusions.excluded_classes().
+EXCL_SQL = ""
+EXCL_PARAMS = ()
 
 def get_xdg_search_dirs():
     search_dirs = []
@@ -95,25 +97,35 @@ def get_app_icon(app_class):
     return ""
 
 def build_query(base_query, date_params, app_filter):
-    # Every base_query here has a WHERE clause, so we can always AND on the
-    # exclusion. Placeholders keep it injection-safe.
-    if EXCLUDED_CLASSES:
-        placeholders = ",".join("?" * len(EXCLUDED_CLASSES))
-        base_query = base_query + " AND app_class NOT IN (%s)" % placeholders
-        date_params = date_params + EXCLUDED_CLASSES
+    # An explicit --app is a request for that one app, so it is not also
+    # exclusion-filtered: drilling into an excluded app must not return zeros.
     if app_filter: return base_query + " AND app_class = ?", date_params + (app_filter,)
-    return base_query, date_params
+    return base_query + EXCL_SQL, date_params + EXCL_PARAMS
+
+def list_apps(c):
+    # Every class the DB knows, newest title wins (one class can have several),
+    # unfiltered: the picker needs the full universe to know what is already excluded.
+    c.execute('''SELECT app_class,
+                        (SELECT COALESCE(app_title, app_class) FROM focus_log f2
+                         WHERE f2.app_class = f1.app_class ORDER BY log_date DESC LIMIT 1),
+                        SUM(seconds) AS secs
+                 FROM focus_log f1 GROUP BY app_class ORDER BY secs DESC''')
+    return [{"class": cls, "name": title, "icon": get_app_icon(cls), "seconds": secs}
+            for cls, title, secs in c.fetchall()]
 
 def main():
+    global EXCL_SQL, EXCL_PARAMS
     parser = argparse.ArgumentParser()
     parser.add_argument("date", nargs="?", default=date.today().isoformat())
     parser.add_argument("--app", type=str, default=None, help="Filter stats by app_class")
     parser.add_argument("--db-dir", type=str, default=None, help="Dynamic directory for the database")
+    parser.add_argument("--list-apps", action="store_true", help="Print every known app_class instead of stats")
     args = parser.parse_args()
 
     target_date_str = args.date
     app_filter = args.app
-    
+    EXCL_SQL, EXCL_PARAMS = exclusions.clause(exclusions.excluded_classes())
+
     db_dir = args.db_dir if args.db_dir else os.environ.get("QS_STATE_FOCUSTIME", os.path.expanduser("~/.local/state/quickshell/focustime"))
     db_path = os.path.join(db_dir, "focustime.db")
 
@@ -136,7 +148,7 @@ def main():
         target_date = date.today()
 
     if not os.path.exists(db_path):
-        print(json.dumps({
+        print(json.dumps([] if args.list_apps else {
             "total": 0, "average": 0, "week_range": "", "yesterday": 0, "current": "History", 
             "apps": [], "week_apps": [], "week": [], "month": [], "hourly": [0]*48, "week_heatmap": [[0]*24 for _ in range(7)], "peak_usage_str": "N/A"
         }))
@@ -145,17 +157,21 @@ def main():
     conn = sqlite3.connect(db_path)
     c = conn.cursor()
 
+    if args.list_apps:
+        print(json.dumps(list_apps(c)))
+        return
+
     yesterday = target_date - timedelta(days=1)
     q, p = build_query('SELECT SUM(seconds) FROM focus_log WHERE log_date = ?', (yesterday.isoformat(),), app_filter)
     c.execute(q, p)
     yesterday_seconds = c.fetchone()[0] or 0
 
-    monday = target_date - timedelta(days=target_date.weekday())
-    sunday = monday + timedelta(days=6)
-    week_range_str = f"{monday.strftime('%b')} {monday.day} - {sunday.strftime('%b')} {sunday.day}"
+    ws = weekstart.week_start_day()
+    week_start, week_end = weekstart.week_bounds(target_date, ws)
+    week_range_str = weekstart.week_range_str(week_start, week_end)
 
     q, p = build_query('''SELECT COUNT(DISTINCT log_date), SUM(seconds) FROM focus_log 
-                          WHERE log_date >= ? AND log_date <= ? AND seconds > 0''', (monday.isoformat(), sunday.isoformat()), app_filter)
+                          WHERE log_date >= ? AND log_date <= ? AND seconds > 0''', (week_start.isoformat(), week_end.isoformat()), app_filter)
     c.execute(q, p)
     row = c.fetchone()
     days_count = row[0] or 0
@@ -179,7 +195,7 @@ def main():
         })
 
     q, p = build_query('''SELECT app_class, COALESCE(app_title, app_class), SUM(seconds) as secs 
-                          FROM focus_log WHERE log_date >= ? AND log_date <= ?''', (monday.isoformat(), sunday.isoformat()), app_filter)
+                          FROM focus_log WHERE log_date >= ? AND log_date <= ?''', (week_start.isoformat(), week_end.isoformat()), app_filter)
     c.execute(q + " GROUP BY app_class ORDER BY secs DESC LIMIT 50", p)
     week_apps_rows = c.fetchall()
     week_apps_total = sum([r[2] for r in week_apps_rows])
@@ -193,14 +209,14 @@ def main():
 
     # BULK QUERY FOR WEEK
     q, p = build_query('SELECT log_date, SUM(seconds) FROM focus_log WHERE log_date >= ? AND log_date <= ?', 
-                       (monday.isoformat(), sunday.isoformat()), app_filter)
+                       (week_start.isoformat(), week_end.isoformat()), app_filter)
     c.execute(q + " GROUP BY log_date", p)
     week_map = {r[0]: r[1] for r in c.fetchall()}
     
     week_data = []
-    days_str = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    days_str = weekstart.day_labels(ws)
     for i in range(7):
-        d_str = (monday + timedelta(days=i)).isoformat()
+        d_str = (week_start + timedelta(days=i)).isoformat()
         week_data.append({"date": d_str, "day": days_str[i], "total": week_map.get(d_str, 0), "is_target": d_str == target_date_str})
 
     # BULK QUERY FOR MONTH
@@ -213,7 +229,7 @@ def main():
     c.execute(q + " GROUP BY log_date", p)
     month_map = {r[0]: r[1] for r in c.fetchall()}
     
-    month_data = [{"date": "", "total": -1, "is_target": False} for _ in range(first_day.weekday())]
+    month_data = [{"date": "", "total": -1, "is_target": False} for _ in range(weekstart.month_leading_blanks(first_day, ws))]
     for i in range(1, num_days + 1):
         d_str = target_date.replace(day=i).isoformat()
         month_data.append({"date": d_str, "total": month_map.get(d_str, 0), "is_target": d_str == target_date_str})
@@ -235,10 +251,10 @@ def main():
     week_heatmap = [[0]*24 for _ in range(7)]
     try:
         q, p = build_query('''SELECT log_date, hour, SUM(seconds) FROM focus_hourly 
-                              WHERE log_date >= ? AND log_date <= ?''', (monday.isoformat(), sunday.isoformat()), app_filter)
+                              WHERE log_date >= ? AND log_date <= ?''', (week_start.isoformat(), week_end.isoformat()), app_filter)
         c.execute(q + " GROUP BY log_date, hour", p)
         for ldate, hr, secs in c.fetchall():
-            day_idx = date.fromisoformat(ldate).weekday()
+            day_idx = weekstart.day_index(date.fromisoformat(ldate), ws)
             if 0 <= hr <= 23: week_heatmap[day_idx][hr] += secs
     except sqlite3.OperationalError:
         pass
@@ -246,7 +262,7 @@ def main():
     minute_data = [0] * 1440
     try:
         q, p = build_query('''SELECT minute_idx, SUM(seconds) FROM focus_minutes 
-                              WHERE log_date >= ? AND log_date <= ?''', (monday.isoformat(), sunday.isoformat()), app_filter)
+                              WHERE log_date >= ? AND log_date <= ?''', (week_start.isoformat(), week_end.isoformat()), app_filter)
         c.execute(q + " GROUP BY minute_idx", p)
         for idx, secs in c.fetchall():
             if 0 <= idx < 1440: minute_data[idx] += secs

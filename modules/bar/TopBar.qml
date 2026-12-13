@@ -86,6 +86,7 @@ Variants {
             property string barStyle: "" + ShellSettings.value("bar.style", "modular")
             property string sysmonStyle: "" + ShellSettings.value("bar.sysmonStyle", "pill")
             property string batStyle: "" + ShellSettings.value("bar.batStyle", "classic")
+            property string wellbeingStyle: "" + ShellSettings.value("bar.wellbeingStyle", "pill")
             property string timeStyle: "" + ShellSettings.value("bar.timeStyle", "classic")
             property bool timeShowDate: ShellSettings.value("bar.timeShowDate", true) !== false
             readonly property bool isSolid: barStyle === "solid" || barStyle === "fill" || barStyle === "notched"
@@ -182,6 +183,7 @@ Variants {
                 Region { item: sysmonW;     radius: barWindow.pillRadius; intersection: Intersection.Combine }
                 Region { item: batW;        radius: barWindow.pillRadius; intersection: Intersection.Combine }
                 Region { item: trayPinW;    radius: barWindow.pillRadius; intersection: Intersection.Combine }
+                Region { item: wellbeingW;  radius: barWindow.pillRadius; intersection: Intersection.Combine }
                 Region { item: groupBg0;    radius: barWindow.pillRadius; intersection: Intersection.Combine }
                 Region { item: groupBg1;    radius: barWindow.pillRadius; intersection: Intersection.Combine }
                 Region { item: groupBg2;    radius: barWindow.pillRadius; intersection: Intersection.Combine }
@@ -516,6 +518,7 @@ Variants {
                     case "info": return infoW;           case "vis": return visW;
                     case "sysmon": return sysmonW;   case "bat": return batW;
                     case "traypinned": return trayPinW;
+                    case "wellbeing": return wellbeingW;
                     }
                     return null;
                 }
@@ -945,6 +948,12 @@ Variants {
                     barWindow: barWindow; mocha: mocha; vertical: barContent.vertical
                     placed: barContent.isPlaced("traypinned"); grouped: barContent.isGrouped("traypinned")
                     targetX: barContent.modulePos("traypinned"); targetY: barContent.modulePos("traypinned")
+                }
+                Wellbeing {
+                    id: wellbeingW
+                    barWindow: barWindow; mocha: mocha; vertical: barContent.vertical
+                    placed: barContent.isPlaced("wellbeing"); grouped: barContent.isGrouped("wellbeing")
+                    targetX: barContent.modulePos("wellbeing"); targetY: barContent.modulePos("wellbeing")
                 }
             }
         }

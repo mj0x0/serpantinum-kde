@@ -18,4 +18,5 @@ SettingsPage {
     BarBluetoothCard { host: page.host }
     BarVolumeCard { host: page.host }
     BarKeyboardCard { host: page.host }
+    BarWellbeingCard { host: page.host }
 }

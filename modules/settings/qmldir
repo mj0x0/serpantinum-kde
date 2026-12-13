@@ -24,6 +24,7 @@ BarWorkspacesCard 1.0 BarWorkspacesCard.qml
 BarTimeDateCard 1.0 BarTimeDateCard.qml
 BarSysmonCard 1.0 BarSysmonCard.qml
 BarBatteryCard 1.0 BarBatteryCard.qml
+BarWellbeingCard 1.0 BarWellbeingCard.qml
 BarMediaCard 1.0 BarMediaCard.qml
 BarVisualizerCard 1.0 BarVisualizerCard.qml
 BarNetworkCard 1.0 BarNetworkCard.qml
@@ -44,3 +45,4 @@ SettingsContent 1.0 SettingsContent.qml
 SettingsSearchResults 1.0 SettingsSearchResults.qml
 SettingsWindow 1.0 SettingsWindow.qml
 ThemeWallpaperPreview 1.0 ThemeWallpaperPreview.qml
+FocusTimeAppPicker 1.0 FocusTimeAppPicker.qml

@@ -19,6 +19,7 @@ Item {
     property real tintStrength: 0
     property real shadow: 0
     property real press: 0
+    property bool allowed: true
     property bool forceClear: false
 
     readonly property bool isGlassFill: true

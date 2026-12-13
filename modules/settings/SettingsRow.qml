@@ -9,6 +9,9 @@ Rectangle {
     property string label
     property string desc
     property string glyph: ""
+    // Upstream's reusables/guide/SettingsRow.qml:327: replaces the label column, for a row
+    // that is about one app rather than one setting.
+    property Component customLeftContent: null
     default property alias content: holder.data
 
     // Search: a labelled row registers with the host under tab|subtab|id, and flashes
@@ -233,7 +236,16 @@ Rectangle {
             accentColor: row.host.surface0
             textColor: row.host.text
         }
+        Loader {
+            id: leftCustomLoader
+            active: row.customLeftContent !== null
+            visible: active
+            sourceComponent: row.customLeftContent
+            Layout.fillWidth: true
+            Layout.alignment: Qt.AlignVCenter
+        }
         ColumnLayout {
+            visible: !leftCustomLoader.active
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
             spacing: row.host.s(2)

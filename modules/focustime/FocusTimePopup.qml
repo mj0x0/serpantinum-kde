@@ -53,6 +53,9 @@ Item {
 
     readonly property var monthNames: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
+    // Row order follows calendar.weekStart, so heatmap labels come from the data, never the index.
+    readonly property var dayNamesFull: ({ "Sun": "Sunday", "Mon": "Monday", "Tue": "Tuesday", "Wed": "Wednesday", "Thu": "Thursday", "Fri": "Friday", "Sat": "Saturday" })
+
     // --- STATE & POLLING PATHS ---
     property var globalDate: new Date()
     property var appDate: new Date()
@@ -86,7 +89,20 @@ Item {
     // 48 blocks for 30-minute intervals (2 bars per hour)
     property var hourlyData: new Array(48).fill(0)
     property real maxHourlyTotal: 1
-    
+
+    // Blanks the chart on app/day change so the old bars snap away instead of morphing.
+    property bool hourlyCleared: false
+    property string lastLiveRaw: ""
+
+    function resetHourly() {
+        window.lastLiveRaw = "";
+        window.hourlyCleared = true;
+        window.hourlyData = new Array(48).fill(0);
+        window.maxHourlyTotal = 1;
+    }
+    onSelectedAppClassChanged: resetHourly()
+    onActiveDateChanged: resetHourly()
+
     // Animation properties
     property real animatedTotalSeconds: 0
     Behavior on animatedTotalSeconds {
@@ -253,19 +269,27 @@ Item {
             syncMonthModel();
         }
 
-        window.hourlyData = data.hourly || new Array(48).fill(0);
-        let currentMaxHour = 1;
-        for(let i=0; i<48; i++) {
-            if (window.hourlyData[i] > currentMaxHour) currentMaxHour = window.hourlyData[i];
+        window.hourlyCleared = false;
+        let rawHourly = data.hourly || new Array(48).fill(0);
+        if (window.selectedAppClass !== "" || window.appViewFocus > 0.001) {
+            window.hourlyData = rawHourly;
+            let currentMaxHour = 1;
+            for(let i=0; i<48; i++) {
+                if (rawHourly[i] > currentMaxHour) currentMaxHour = rawHourly[i];
+            }
+            window.maxHourlyTotal = currentMaxHour;
         }
-        window.maxHourlyTotal = currentMaxHour;
     }
 
     // --- DATA FETCHING ROUTING ---
     function requestDataUpdate() {
         if (window.selectedAppClass === "" && getIsoDate(window.activeDate) === getIsoDate(new Date())) {
+            window.liveReadPending = true;
             liveFileReader.running = true;
         } else {
+            // Drops an in-flight global read: our cat has fork latency upstream's FileView has not.
+            window.liveReadPending = false;
+            window.lastLiveRaw = "";
             let cmd = ["python3", window.scriptsDir + "/get_stats.py", getIsoDate(window.activeDate)];
             if (window.selectedAppClass !== "") {
                 cmd.push("--app");
@@ -278,25 +302,33 @@ Item {
         }
     }
 
+    property bool liveReadPending: false
+
     // --- LIVE FILE READER (For Global Today) ---
     Process {
         id: liveFileReader
         command: ["cat", window.stateFilePath]
         stdout: StdioCollector {
             onStreamFinished: {
+                if (!window.liveReadPending) return;
+                window.liveReadPending = false;
                 let raw = this.text.trim();
                 if (raw === "") return;
+                if (!window.isFirstLoad && raw === window.lastLiveRaw) return;
                 try {
                     let data = JSON.parse(raw);
                     window.updateFromData(data);
-                } catch(e) {}
+                    window.lastLiveRaw = raw;
+                } catch(e) {
+                    window.lastLiveRaw = "";
+                }
             }
         }
     }
 
-    Timer { 
-        interval: 1000
-        running: window.isTodaySelected 
+    Timer {
+        interval: window.selectedAppClass === "" ? 1000 : 15000
+        running: window.isTodaySelected
         repeat: true
         onTriggered: window.requestDataUpdate()
     }
@@ -306,6 +338,7 @@ Item {
         id: statsPoller
         stdout: StdioCollector {
             onStreamFinished: {
+                window.lastLiveRaw = "";
                 let raw = this.text.trim();
                 if (raw === "") return;
                 try {
@@ -1155,9 +1188,9 @@ Item {
                                                     height: Math.max(window.s(4), parent.height * (window.hourlyData[index] / Math.max(window.maxHourlyTotal, 1)) * window.introAppBars)
                                                     radius: window.s(2)
                                                     color: window.hourlyData[index] > 0 ? window.blue : window.surface0
-                                                    
-                                                    Behavior on height { 
-                                                        enabled: window.introAppBars === 1.0
+
+                                                    Behavior on height {
+                                                        enabled: window.introAppBars === 1.0 && !window.hourlyCleared
                                                         NumberAnimation { duration: 600; easing.type: Easing.OutQuint } 
                                                     }
                                                     Behavior on color { ColorAnimation { duration: 400 } }
@@ -1244,7 +1277,10 @@ Item {
                                                 transform: Translate { x: window.s(-20) * (1 - introMidLeft) + (dayIndex * window.s(5) * (1 - introMidLeft)) }
 
                                                 Text {
-                                                    text: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][dayIndex]
+                                                    text: {
+                                                        var e = window.weekData[dayIndex];
+                                                        return e ? (window.dayNamesFull[e.day] || e.day || "") : "";
+                                                    }
                                                     font.family: Fonts.ui
                                                     font.weight: Font.Normal
                                                     font.pixelSize: window.s(12)

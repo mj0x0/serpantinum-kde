@@ -27,3 +27,7 @@ SystemUsageGraph 1.0 SystemUsageGraph.qml
 AttachedSurface 1.0 AttachedSurface.qml
 SurfaceBlur 1.0 SurfaceBlur.qml
 AxisFlow 1.0 AxisFlow.qml
+CloseButton 1.0 CloseButton.qml
+StyledScrollBar 1.0 StyledScrollBar.qml
+GuideModal 1.0 GuideModal.qml
+SearchableListPicker 1.0 SearchableListPicker.qml

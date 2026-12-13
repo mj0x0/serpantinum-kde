@@ -5,7 +5,7 @@
 
 var KNOWN = ["actions", "workspaces", "media", "timedate", "weather", "tray",
              "kb", "network", "awake", "power", "bt", "vol", "notif",
-             "focus", "info", "vis", "sysmon", "bat", "traypinned"];
+             "focus", "info", "vis", "sysmon", "bat", "traypinned", "wellbeing"];
 var STATUS_GROUP = ["kb", "network", "awake", "power", "bt", "vol", "notif"];
 
 var INFO = {
@@ -27,7 +27,8 @@ var INFO = {
     vis:        { label: "Visualiser", icon: "\u{f075a}" },
     sysmon:     { label: "System",     icon: "\u{f035b}" },
     bat:        { label: "Battery",    icon: "\u{f0079}" },
-    traypinned: { label: "Pinned tray", icon: "\u{f0403}" }
+    traypinned: { label: "Pinned tray", icon: "\u{f0403}" },
+    wellbeing:  { label: "Wellbeing",  icon: "\u{f0379}" }
 };
 
 function aliasOf(id) {
