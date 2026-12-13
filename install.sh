@@ -302,6 +302,8 @@ copy_shell() {
     cp -a "$RICE/shell.qml" "$RICE/modules" "$RICE/services" "$RICE/helpers" "$RICE/kwin" \
           "$RICE/LICENSE" "$RICE/NOTICE" "$SHELL_DIR/"
     find "$SHELL_DIR" -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null || true
+    # kpackagetool6 owns the tabbox package; KWin only reads its own data dir.
+    rm -rf "$SHELL_DIR/kwin/tabbox"
 }
 
 # Replace the installed shell with this checkout and everything derived from it.
@@ -657,6 +659,23 @@ install_wallpaper() {
     ok "$id installed"
 }
 
+install_tabbox() {
+    head1 "KWin task switcher"
+    local src="$RICE/kwin/tabbox/serpantinum-tabbox"
+    local id=serpantinum-tabbox out
+    if ! command -v kpackagetool6 >/dev/null 2>&1; then
+        warn "kpackagetool6 is missing (package: kpackage) — Alt-Tab stays on the KDE switcher"
+        return 0
+    fi
+    # metadata.json carries a Version, so --upgrade works; --install is the first time.
+    out="$(kpackagetool6 --type KWin/WindowSwitcher --upgrade "$src" 2>&1)" \
+        || out="$(kpackagetool6 --type KWin/WindowSwitcher --install "$src" 2>&1)" \
+        || { warn "installing $id failed — Alt-Tab stays on the KDE switcher: ${out##*$'\n'}"; return 0; }
+    ok "$id installed"
+    # kwinrc alone does not make KWin load it; the KCM is what does.
+    say "      $DIM""Pick it in System Settings -> Window Management -> Task Switcher -> Visualization.""$O"
+}
+
 IMG_EXTS_JS="['.png','.jpg','.jpeg','.webp','.avif','.bmp','.gif','.tif','.tiff','.mp4','.mkv','.mov','.webm']"
 
 # Point every desktop at the plugin, carrying over the image it already shows.
@@ -815,6 +834,7 @@ serpantinum-KDE installer
   ./install.sh core             deps, build and install the shell, no extras
   ./install.sh wallpaper        reinstall the Plasma wallpaper plugin (core installs it)
   ./install.sh matugen          reinstall the templates and the Plasma hook (core installs them)
+  ./install.sh tabbox           reinstall the KWin task switcher (core installs it)
   ./install.sh shortcuts        reinstall the KDE shortcut actions (core installs them)
   ./install.sh update           replace the installed shell with this checkout, nothing else
   ./install.sh extras           the extras menu on its own
@@ -837,7 +857,7 @@ main() {
         check)      check_deps ;;
         deps)       check_deps --offer ;;
         core)       check_deps --offer; install_core; install_shortcuts; install_wallpaper
-                    select_wallpaper_plugin; build_binaries; install_matugen ;;
+                    select_wallpaper_plugin; install_tabbox; build_binaries; install_matugen ;;
         update)     update_shell ;;
         extras)     run_extras_menu ;;
         lockscreen) extra_lockscreen ;;
@@ -846,8 +866,9 @@ main() {
         spicetify)  extra_spicetify ;;
         obsidian)   extra_obsidian "${args[1]:-}" ;;
         matugen)    install_matugen ;;
+        tabbox)     install_tabbox ;;
         "")         check_deps --offer; install_core; install_shortcuts; install_wallpaper
-                    select_wallpaper_plugin; build_binaries; install_matugen; run_extras_menu
+                    select_wallpaper_plugin; install_tabbox; build_binaries; install_matugen; run_extras_menu
                     head1 "Done"
                     say "  Start it now:  qs -n -c $SHELL_NAME"
                     say "  $DIM""It also starts with the session from now on.""$O" ;;
