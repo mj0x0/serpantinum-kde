@@ -95,7 +95,20 @@ Rectangle {
             visible: info.timerOn
             spacing: barWindow.s(6)
             Text { anchors.verticalCenter: parent.verticalCenter; text: TimerState.icon; font.family: "Iosevka Nerd Font"; font.pixelSize: barWindow.s(15); color: info.timerColor; Behavior on color { ColorAnimation { duration: 250 } } }
-            Text { anchors.verticalCenter: parent.verticalCenter; text: TimerState.text; font.family: Fonts.ui; font.pixelSize: barWindow.s(14); font.weight: Font.Bold; color: info.timerColor; Behavior on color { ColorAnimation { duration: 250 } } }
+            // Fonts.ui has no tabular figures, so a width that follows the digits
+            // resizes the pill every tick. Pinned to the widest string of this length.
+            Text {
+                id: timerTxt
+                anchors.verticalCenter: parent.verticalCenter
+                text: TimerState.text
+                width: Math.max(tmZero.width, tmEight.width)
+                horizontalAlignment: Text.AlignHCenter
+                font.family: Fonts.ui; font.pixelSize: barWindow.s(14); font.weight: Font.Bold
+                color: info.timerColor
+                Behavior on color { ColorAnimation { duration: 250 } }
+                TextMetrics { id: tmZero; font: timerTxt.font; text: TimerState.text.replace(/[0-9]/g, "0") }
+                TextMetrics { id: tmEight; font: timerTxt.font; text: TimerState.text.replace(/[0-9]/g, "8") }
+            }
         }
     }
 
@@ -117,8 +130,23 @@ Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: barWindow.s(2)
             Text { anchors.horizontalCenter: parent.horizontalCenter; text: TimerState.icon; font.family: "Iosevka Nerd Font"; font.pixelSize: barWindow.s(15); color: info.timerColor }
-            Text { anchors.horizontalCenter: parent.horizontalCenter; text: TimerState.text.split(":").slice(-2)[0]; font.family: Fonts.ui; font.pixelSize: barWindow.s(11); font.weight: Font.Bold; color: info.timerColor }
-            Text { anchors.horizontalCenter: parent.horizontalCenter; text: TimerState.text.split(":").slice(-1)[0]; font.family: Fonts.ui; font.pixelSize: barWindow.s(11); font.weight: Font.Bold; color: info.timerColor }
+            Text {
+                id: timerMin
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: TimerState.text.split(":").slice(-2)[0]
+                width: Math.max(tmVZero.width, tmVEight.width)
+                horizontalAlignment: Text.AlignHCenter
+                font.family: Fonts.ui; font.pixelSize: barWindow.s(11); font.weight: Font.Bold; color: info.timerColor
+                TextMetrics { id: tmVZero; font: timerMin.font; text: "00" }
+                TextMetrics { id: tmVEight; font: timerMin.font; text: "88" }
+            }
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: TimerState.text.split(":").slice(-1)[0]
+                width: timerMin.width
+                horizontalAlignment: Text.AlignHCenter
+                font.family: Fonts.ui; font.pixelSize: barWindow.s(11); font.weight: Font.Bold; color: info.timerColor
+            }
         }
     }
 }

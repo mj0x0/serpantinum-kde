@@ -78,7 +78,8 @@ Rectangle {
 
     MouseArea { id: clockMouse; anchors.fill: parent; hoverEnabled: true; onClicked: { Sounds.playSfx("system/quick_click.wav"); CalendarState.toggle(); } }
 
-    Text { id: timeMeasure; visible: false; text: barWindow.timeStr; font.family: Fonts.ui; font.pixelSize: barWindow.s(16); font.weight: Font.Black }
+    // Widest string of this length, not the live one, or classic drifts the same way.
+    Text { id: timeMeasure; visible: false; text: barWindow.timeStr.replace(/[0-9]/g, "0"); font.family: Fonts.ui; font.pixelSize: barWindow.s(16); font.weight: Font.Black }
     Text { id: dateMeasure; visible: false; text: barWindow.fullDateStr; font.family: Fonts.ui; font.pixelSize: barWindow.s(11); font.weight: Font.Bold }
 
     // Re-read once a minute via minuteStr, which is enough for the date.
@@ -142,15 +143,21 @@ Rectangle {
         implicitHeight: timedate.timeParts.hasSeconds ? Math.max(matHour.height, matStack.height)
                       : (timedate.timeParts.hasMinutes ? matMinute.y + matMinute.height : matHour.height)
 
+        // Fonts.ui has no tabular figures, so a width that follows the digits moves the
+        // whole bar every tick. Every number here is pinned to the widest of its length.
         Text {
             id: matHour
             x: 0
             anchors.verticalCenter: timedate.timeParts.hasSeconds ? parent.verticalCenter : undefined
             text: timedate.timeParts.hours
+            width: Math.max(hourZero.width, hourEight.width)
+            horizontalAlignment: Text.AlignHCenter
             font.family: Fonts.ui
             font.pixelSize: barWindow.s(timedate.timeParts.hasSeconds ? 22 : 20)
             font.weight: Font.Black; font.bold: true; font.letterSpacing: -0.8
             color: mocha.mauve
+            TextMetrics { id: hourZero; font: matHour.font; text: matHour.text.replace(/[0-9]/g, "0") }
+            TextMetrics { id: hourEight; font: matHour.font; text: matHour.text.replace(/[0-9]/g, "8") }
         }
         Text {
             id: matMinute
@@ -158,9 +165,13 @@ Rectangle {
             x: matHour.width + barWindow.s(1)
             y: barWindow.s(7)
             text: timedate.timeParts.minutes
+            width: Math.max(minZero.width, minEight.width)
+            horizontalAlignment: Text.AlignHCenter
             font.family: Fonts.ui; font.pixelSize: barWindow.s(16)
             font.weight: Font.Black; font.bold: true; font.letterSpacing: -0.5
             color: mocha.text
+            TextMetrics { id: minZero; font: matMinute.font; text: matMinute.text.replace(/[0-9]/g, "0") }
+            TextMetrics { id: minEight; font: matMinute.font; text: matMinute.text.replace(/[0-9]/g, "8") }
         }
         Text {
             id: matAmPm
@@ -181,10 +192,15 @@ Rectangle {
             Row {
                 spacing: barWindow.s(2)
                 Text {
+                    id: stackMin
                     text: timedate.timeParts.minutes
+                    width: Math.max(smZero.width, smEight.width)
+                    horizontalAlignment: Text.AlignHCenter
                     font.family: Fonts.ui; font.pixelSize: barWindow.s(12)
                     font.weight: Font.Black; font.bold: true; font.letterSpacing: -0.4
                     color: mocha.text
+                    TextMetrics { id: smZero; font: stackMin.font; text: stackMin.text.replace(/[0-9]/g, "0") }
+                    TextMetrics { id: smEight; font: stackMin.font; text: stackMin.text.replace(/[0-9]/g, "8") }
                 }
                 Text {
                     visible: timedate.timeParts.ampm !== ""
@@ -197,11 +213,16 @@ Rectangle {
                 }
             }
             Text {
+                id: stackSec
                 x: barWindow.s(2)
                 text: timedate.timeParts.seconds
+                width: Math.max(ssZero.width, ssEight.width)
+                horizontalAlignment: Text.AlignHCenter
                 font.family: Fonts.ui; font.pixelSize: barWindow.s(10)
                 font.weight: Font.Black; font.bold: true; font.letterSpacing: -0.3
                 color: mocha.teal
+                TextMetrics { id: ssZero; font: stackSec.font; text: stackSec.text.replace(/[0-9]/g, "0") }
+                TextMetrics { id: ssEight; font: stackSec.font; text: stackSec.text.replace(/[0-9]/g, "8") }
             }
         }
     }
