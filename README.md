@@ -1,7 +1,23 @@
+<div align="center">
+
 # serpantinum-KDE
 
-A [Quickshell](https://quickshell.org) shell for **KDE Plasma 6 on Wayland** — bar, dock,
-launcher, notifications and the panels below, all coloured from your wallpaper by matugen.
+**A [Quickshell](https://quickshell.org) shell for KDE Plasma 6 on Wayland** <br>
+bar, dock, launcher, notifications and the panels below — all coloured from your wallpaper by matugen
+
+<br>
+
+[![KDE Plasma](https://img.shields.io/badge/KDE%20Plasma-6-1d99f3?style=for-the-badge&labelColor=0e0e11&logo=kdeplasma&logoColor=white)](https://kde.org/plasma-desktop/)
+[![Wayland](https://img.shields.io/badge/Wayland-only-ffbc00?style=for-the-badge&labelColor=0e0e11&logo=wayland&logoColor=white)](https://wayland.freedesktop.org/)
+[![Arch Linux](https://img.shields.io/badge/Arch%20Linux-packaged-1793d1?style=for-the-badge&labelColor=0e0e11&logo=archlinux&logoColor=white)](https://archlinux.org/)
+[![Quickshell](https://img.shields.io/badge/Quickshell-0.3.1%2B-b4a1ff?style=for-the-badge&labelColor=0e0e11&logo=qt&logoColor=white)](https://quickshell.org)
+[![Licence](https://img.shields.io/badge/Licence-AGPL--3.0--or--later-c3423f?style=for-the-badge&labelColor=0e0e11)](LICENSE)
+
+<br>
+
+<img src="docs/screenshots/overview.webp" alt="serpantinum-KDE on the desktop" width="100%">
+
+</div>
 
 ```bash
 ./install.sh
@@ -31,8 +47,121 @@ Plus a Bluetooth panel, a VPN/Wi-Fi network panel, a calendar with KDE's holiday
 clipboard panel, a cheat sheet built from your own KDE shortcuts, and a Settings app for
 all of it.
 
-Upstream has its own lyrics, screenshot overlay, polkit agent, dock and lock screen; ours
-are rebuilt on KDE's backends rather than ported, so they behave differently.
+The rest is ported closely from upstream, often verbatim, down to the same reusable
+controls. Where it differs it is because the backend had to change: the lyrics, screenshot
+overlay, polkit agent, dock and lock screen all sit on KDE's own services rather than the
+ones upstream targets.
+
+## Screenshots
+
+<details>
+<summary><b>Bar, dock and the desktop</b></summary>
+
+The bar on a top or side edge, the dock and its live window thumbnails, the KWin task switcher squared into the bar, and the desktop widgets with their redactor.
+
+<div align="center">
+
+| | |
+|:---:|:---:|
+| <img src="docs/screenshots/bar-plain.webp" alt="The bar, with the dock below"> | <img src="docs/screenshots/bar-osd.webp" alt="Volume, inline in the bar"> |
+| **The bar, with the dock below** | **Volume, inline in the bar** |
+| <img src="docs/screenshots/bar-vertical.webp" alt="On a side edge"> | <img src="docs/screenshots/dock.webp" alt="Dock"> |
+| **On a side edge** | **Dock** |
+| <img src="docs/screenshots/dock-preview.webp" alt="A live window thumbnail"> | <img src="docs/screenshots/task-switcher.webp" alt="Task switcher, attached to the bar"> |
+| **A live window thumbnail** | **Task switcher, attached to the bar** |
+| <img src="docs/screenshots/widgets.webp" alt="Desktop widgets and the redactor"> |  |
+| **Desktop widgets and the redactor** |  |
+
+</div>
+
+</details>
+<details>
+<summary><b>Launcher, panels and Settings</b></summary>
+
+Everything reachable from the bar or a global shortcut. The power panel is our own PowerDevil front end — every app holding the machine awake orbits the profile, and any of them can be revoked. The theme picker previews all 94 palettes across the running shell as the selection moves.
+
+<div align="center">
+
+| | |
+|:---:|:---:|
+| <img src="docs/screenshots/launcher.webp" alt="Launcher"> | <img src="docs/screenshots/dashboard.webp" alt="Calendar, clock and weather"> |
+| **Launcher** | **Calendar, clock and weather** |
+| <img src="docs/screenshots/system-panel.webp" alt="System panel — sliders, toggles, notifications, power"> | <img src="docs/screenshots/volume.webp" alt="Volume panel"> |
+| **System panel — sliders, toggles, notifications, power** | **Volume panel** |
+| <img src="docs/screenshots/power-status.webp" alt="Power panel — the profile at the core, inhibitors orbiting it"> | <img src="docs/screenshots/power-apps.webp" alt="Power panel — block or allow any app that holds the machine awake"> |
+| **Power panel — the profile at the core, inhibitors orbiting it** | **Power panel — block or allow what holds the machine awake** |
+| <img src="docs/screenshots/clipboard.webp" alt="Clipboard"> | <img src="docs/screenshots/focustime.webp" alt="Focus Time"> |
+| **Clipboard** | **Focus Time** |
+| <img src="docs/screenshots/theme-picker.webp" alt="Theme picker, off the bar"> | <img src="docs/screenshots/theme-picker-vertical.webp" alt="Theme picker, off a vertical bar"> |
+| **Theme picker, off the bar** | **Theme picker, off a vertical bar** |
+| <img src="docs/screenshots/cheatsheet.webp" alt="Cheat sheet — the shell's own keys"> | <img src="docs/screenshots/cheatsheet-kde.webp" alt="Cheat sheet — your KDE shortcuts"> |
+| **Cheat sheet — the shell's own keys** | **Cheat sheet — your KDE shortcuts** |
+| <img src="docs/screenshots/settings.webp" alt="Settings"> | <img src="docs/screenshots/kde-shortcuts.webp" alt="Every shell action ships unbound; bind them in System Settings"> |
+| **Settings** | **Every action ships unbound — bind them in System Settings → Keyboard → Shortcuts → Serpantinum** |
+
+</div>
+
+</details>
+<details>
+<summary><b>Wallpaper</b></summary>
+
+Three picker layouts, the Wallhaven browser, and the Plasma wallpaper plugin that backs all of them.
+
+<div align="center">
+
+| | |
+|:---:|:---:|
+| <img src="docs/screenshots/wallpaper-hand.webp" alt="Picker — Hand"> | <img src="docs/screenshots/wallpaper-slices.webp" alt="Picker — Slices"> |
+| **Picker — Hand** | **Picker — Slices** |
+| <img src="docs/screenshots/wallpaper-grid.webp" alt="Picker — Wall"> | <img src="docs/screenshots/wallhaven.webp" alt="Wallhaven browser"> |
+| **Picker — Wall** | **Wallhaven browser** |
+| <img src="docs/screenshots/plasma-plugin.webp" alt="The Plasma wallpaper plugin"> |  |
+| **The Plasma wallpaper plugin** |  |
+
+</div>
+
+</details>
+<details>
+<summary><b>Media, timers and tools</b></summary>
+
+The music popup's three tabs, the mini player under the bar, and the floating sidebar.
+
+<div align="center">
+
+| | |
+|:---:|:---:|
+| <img src="docs/screenshots/music.webp" alt="Music — equalizer"> | <img src="docs/screenshots/music-audio.webp" alt="Music — audio"> |
+| **Music — equalizer** | **Music — audio** |
+| <img src="docs/screenshots/music-lyrics.webp" alt="Music — lyrics"> | <img src="docs/screenshots/miniplayer.webp" alt="Mini player"> |
+| **Music — lyrics** | **Mini player** |
+| <img src="docs/screenshots/timer.webp" alt="Timer, stopwatch and pomodoro"> | <img src="docs/screenshots/sysmon.webp" alt="System monitor"> |
+| **Timer, stopwatch and pomodoro** | **System monitor** |
+| <img src="docs/screenshots/colour-picker.webp" alt="Colour picker"> | <img src="docs/screenshots/screenshot-overlay.webp" alt="Screenshot overlay"> |
+| **Colour picker** | **Screenshot overlay** |
+
+</div>
+
+</details>
+<details>
+<summary><b>In motion</b></summary>
+
+The bar changing style, one radius knob moving every surface at once, and the polkit agent.
+
+<div align="center">
+
+| | |
+|:---:|:---:|
+| <img src="docs/screenshots/vid-bar-styles.webp" alt="Bar styles"> | <img src="docs/screenshots/vid-corner-radius.webp" alt="One radius knob, every surface"> |
+| **Bar styles** | **One radius knob, every surface** |
+| <img src="docs/screenshots/vid-polkit.webp" alt="Authentication prompt"> |  |
+| **Authentication prompt** |  |
+
+</div>
+
+</details>
+
+> The whole shell recolours from your wallpaper, so none of this will look quite like yours.
+
 
 ## Layout
 
