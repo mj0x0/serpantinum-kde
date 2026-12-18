@@ -3,7 +3,8 @@
 # serpantinum-KDE
 
 **A [Quickshell](https://quickshell.org) shell for KDE Plasma 6 on Wayland** <br>
-bar, dock, launcher, notifications and the panels below — all coloured from your wallpaper by matugen
+[serpantinum](https://github.com/ilyamiro/serpantinum) re-built for KDE — bar, dock, launcher,
+notifications and the panels below, all coloured from your wallpaper by matugen
 
 <br>
 
@@ -36,7 +37,7 @@ These have no upstream counterpart, or exist there only in a form KDE cannot use
 | Wallpaper plugin | a real Plasma wallpaper plugin, 47 shader transitions, video wallpapers |
 | Lock screen | a real Plasma greeter package, Classic or Dashboard, picked at install time |
 | Application themes | matugen themes the apps you tick in Settings, nothing you do not |
-| Theme picker | 94 palettes previewed live across the whole running shell as the selection moves; Enter applies, Escape puts it back |
+| Theme picker | 94 palettes previewed live across the whole running shell — and KDE with it — as the selection moves; Enter applies, Escape puts it back |
 | Dock previews | live window thumbnails over KWin's screencast protocol |
 | Wallhaven browser | search, preview and set wallpapers without leaving the shell |
 | KDE Connect | phone battery and signal in the battery panel, with actions |
@@ -78,7 +79,7 @@ The bar on a top or side edge, the dock and its live window thumbnails, the KWin
 <details>
 <summary><b>Launcher, panels and Settings</b></summary>
 
-Everything reachable from the bar or a global shortcut. The power panel is our own PowerDevil front end — every app holding the machine awake orbits the profile, and any of them can be revoked. The theme picker previews all 94 palettes across the running shell as the selection moves.
+Everything reachable from the bar or a global shortcut. The power panel is our own PowerDevil front end — every app holding the machine awake orbits the profile, and any of them can be revoked. The theme picker previews all 94 palettes across the running shell, and KDE with it, as the selection moves.
 
 <div align="center">
 
@@ -145,22 +146,24 @@ The music popup's three tabs, the mini player under the bar, and the floating si
 <details>
 <summary><b>In motion</b></summary>
 
-The bar changing style, one radius knob moving every surface at once, and the polkit agent.
+The bar rebuilt from Settings, one radius knob moving every surface at once, and the polkit agent. Every change lands live — nothing here is a reload.
 
 <div align="center">
 
-| | |
-|:---:|:---:|
-| <img src="docs/screenshots/vid-bar-styles.webp" alt="Bar styles"> | <img src="docs/screenshots/vid-corner-radius.webp" alt="One radius knob, every surface"> |
-| **Bar styles** | **One radius knob, every surface** |
-| <img src="docs/screenshots/vid-polkit.webp" alt="Authentication prompt"> |  |
-| **Authentication prompt** |  |
+| |
+|:---:|
+| <img src="docs/screenshots/vid-bar-styles.webp" alt="The bar rebuilt live from Settings"> |
+| **The bar rebuilt live from Settings — style, then the module layout** |
+| <img src="docs/screenshots/vid-corner-radius.webp" alt="One radius knob, every surface"> |
+| **One radius knob, every surface** |
+| <img src="docs/screenshots/vid-polkit.webp" alt="Authentication prompt"> |
+| **Authentication prompt** |
 
 </div>
 
 </details>
 
-> The whole shell recolours from your wallpaper, so none of this will look quite like yours.
+> The whole shell recolours from your wallpaper, theme or shell settings, so none of the colours here will look quite like yours.
 
 
 ## Layout
