@@ -61,8 +61,10 @@ Item {
 
         Text {
             anchors.centerIn: parent
-            anchors.horizontalCenterOffset: root.centerInk ? root.inkDx : root.iconOffsetX
-            anchors.verticalCenterOffset: root.centerInk ? root.inkDy : root.iconOffsetY
+            // centerInk is the measurement; iconOffsetX/Y stay available on top of it, for a
+            // glyph whose optical centre is not its ink centre.
+            anchors.horizontalCenterOffset: (root.centerInk ? root.inkDx : 0) + root.iconOffsetX
+            anchors.verticalCenterOffset: (root.centerInk ? root.inkDy : 0) + root.iconOffsetY
             text: root.buttonIcon
             font.family: "Iosevka Nerd Font"
             font.pixelSize: root.iconFontSize
