@@ -4,6 +4,7 @@ import "../../services/layout"
 import "../../services/reusables" as V2
 import "../../services/theme"
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 
@@ -45,25 +46,8 @@ PanelWindow {
         id: maskZone
         anchors.verticalCenter: parent.verticalCenter
         height: parent.height
-        width: edgeWindow.shown ? edgeWindow.s(30) : edgeWindow.s(5)
+        width: edgeWindow.shown ? edgeWindow.s(52) : edgeWindow.s(5)
         x: edgeWindow.isLeft ? 0 : parent.width - width
-    }
-
-    BackgroundEffect.blurRegion: Blur.enabled && pillSurface.blurRects.length > 0 ? bodyBlur : null
-    V2.SurfaceBlur { id: bodyBlur; surface: pillSurface }
-
-    V2.AttachedSurface {
-        id: pillSurface
-        kind: "scrollarrow"
-        visible: pill.opacity > 0.001
-        opacity: pill.opacity
-        color: mocha.base
-        edges: [edgeWindow.isLeft ? "left" : "right"]
-        rects: {
-            const r = Radius.outer(edgeWindow.s(10));
-            const q = edgeWindow.isLeft ? [0, r, r, 0] : [r, 0, 0, r];
-            return [{ x: pill.x, y: pill.y, w: pill.width, h: pill.height, r: q }];
-        }
     }
 
     Item {
@@ -72,8 +56,8 @@ PanelWindow {
 
         Item {
             id: pill
-            width: edgeWindow.s(22)
-            height: edgeWindow.s(56)
+            width: edgeWindow.s(44)
+            height: edgeWindow.s(88)
             anchors.verticalCenter: parent.verticalCenter
             x: edgeWindow.isLeft ? slide : parent.width - width - slide
             opacity: edgeWindow.shown ? 1 : 0
@@ -83,11 +67,22 @@ PanelWindow {
             Behavior on slide { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
             Text {
+                id: glyph
                 anchors.centerIn: parent
                 text: edgeWindow.isLeft ? "\u{f0141}" : "\u{f0142}"
                 font.family: Fonts.icons
-                font.pixelSize: edgeWindow.s(16)
-                color: pillTap.pressed ? mocha.mauve : (edgeWindow.revealed ? mocha.text : mocha.subtext1)
+                font.pixelSize: edgeWindow.s(38)
+                color: pillTap.pressed ? mocha.mauve : mocha.text
+                visible: false
+            }
+            // bare glyph on arbitrary wallpaper: shadow carries the contrast
+            MultiEffect {
+                anchors.fill: glyph
+                source: glyph
+                shadowEnabled: true
+                shadowColor: mocha.crust
+                shadowBlur: 0.9
+                shadowOpacity: 0.9
             }
 
             MouseArea {
