@@ -37,7 +37,7 @@ These have no upstream counterpart, or exist there only in a form KDE cannot use
 | Wallpaper plugin | a real Plasma wallpaper plugin, 47 shader transitions, video wallpapers |
 | Lock screen | a real Plasma greeter package, Classic or Dashboard, picked at install time |
 | Application themes | matugen themes the apps you tick in Settings, nothing you do not |
-| Theme picker | 94 palettes previewed live across the whole running shell — and KDE with it — as the selection moves; Enter applies, Escape puts it back |
+| Theme picker | 95 palettes previewed live across the whole running shell — and KDE with it — as the selection moves; Enter applies, Escape puts it back |
 | Dock previews | live window thumbnails over KWin's screencast protocol |
 | Wallhaven browser | search, preview and set wallpapers without leaving the shell |
 | KDE Connect | phone battery and signal in the battery panel, with actions |
@@ -79,7 +79,7 @@ The bar on a top or side edge, the dock and its live window thumbnails, the KWin
 <details>
 <summary><b>Launcher, panels and Settings</b></summary>
 
-Everything reachable from the bar or a global shortcut. The power panel is our own PowerDevil front end — every app holding the machine awake orbits the profile, and any of them can be revoked. The theme picker previews all 94 palettes across the running shell, and KDE with it, as the selection moves.
+Everything reachable from the bar or a global shortcut. The power panel is our own PowerDevil front end — every app holding the machine awake orbits the profile, and any of them can be revoked. The theme picker previews all 95 palettes across the running shell, and KDE with it, as the selection moves.
 
 <div align="center">
 
