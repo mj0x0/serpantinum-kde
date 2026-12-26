@@ -31,6 +31,17 @@ SettingsPage {
     }
     SettingsRow {
         host: page.host
+        label: "Edge scroll arrows"
+        glyph: "\u{f0141}"
+        desc: "On a scrolling-tiled desktop, resting the mouse at a side edge shows a chevron; clicking it focuses the next column"
+        SettingsToggle {
+            host: page.host
+            checked: ShellSettings.value("scrollarrows.enabled", true) !== false
+            onToggled: v => ShellSettings.setValue("scrollarrows.enabled", v)
+        }
+    }
+    SettingsRow {
+        host: page.host
         label: "Super key"
         glyph: "\u{f030c}"
         desc: "Glyph drawn for Meta in the cheat sheet"
