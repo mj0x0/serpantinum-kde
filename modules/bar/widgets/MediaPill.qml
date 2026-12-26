@@ -66,9 +66,7 @@ Rectangle {
     readonly property string miniAccentName: "" + readSetting("mediaAccent", "mauve")
     readonly property color miniAccent: mocha[miniAccentName] !== undefined ? mocha[miniAccentName] : mocha.mauve
 
-    readonly property string softEdgeShader:
-        "file://" + ("" + Quickshell.shellDir).replace(/^file:\/\//, "")
-        + "/assets/shaders/effects/soft_edge_mask.frag.qsb"
+    readonly property url softEdgeShader: Qt.resolvedUrl("assets/shaders/soft_edge_mask.frag.qsb")
 
     // --- media data --------------------------------------------------------
     readonly property bool isPlaying: isPreview || barWindow.musicData.status === "Playing"

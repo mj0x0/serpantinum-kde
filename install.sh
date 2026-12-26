@@ -867,16 +867,8 @@ copy_shell() {
     fi
     mkdir -p "$SHELL_DIR"
     # Runtime only: extra/ and plasma/ are installer input, not part of the shell.
-    # assets/ is newer than some checkouts: missing it costs the ambient media style, not the
-    # install, and aborting here would leave the live tree already moved aside.
-    local tree=("$RICE/shell.qml" "$RICE/modules" "$RICE/services" "$RICE/helpers" "$RICE/kwin"
-                "$RICE/LICENSE" "$RICE/NOTICE")
-    if [ -d "$RICE/assets" ]; then
-        tree+=("$RICE/assets")
-    else
-        warn "no assets/ in this checkout — the ambient media style will not render"
-    fi
-    cp -a "${tree[@]}" "$SHELL_DIR"
+    cp -a "$RICE/shell.qml" "$RICE/modules" "$RICE/services" "$RICE/helpers" "$RICE/kwin" \
+          "$RICE/LICENSE" "$RICE/NOTICE" "$SHELL_DIR"
     if [ -n "$keep" ]; then
         # Kept on failure: the message names it, so it has to still be there to look in.
         if cp -a -- "$keep/." "$SHELL_DIR" 2>/dev/null; then
@@ -1373,9 +1365,9 @@ update_shell() {
 # checkout still land immediately. The alternative — running the checkout directly —
 # costs every IPC shortcut, since no instance answers to that config name then.
 dev_sync() {
-    local src=("$RICE/shell.qml" "$RICE/modules" "$RICE/services" "$RICE/helpers" "$RICE/kwin")
-    [ -d "$RICE/assets" ] && src+=("$RICE/assets")
-    rsync -a --exclude __pycache__ --exclude '.env' --exclude 'tabbox/' "${src[@]}" "$SHELL_DIR/"
+    rsync -a --exclude __pycache__ --exclude '.env' --exclude 'tabbox/' \
+          "$RICE/shell.qml" "$RICE/modules" "$RICE/services" "$RICE/helpers" "$RICE/kwin" \
+          "$SHELL_DIR/"
 }
 
 run_dev() {
@@ -1393,7 +1385,7 @@ run_dev() {
     dev_sync || die "the first sync failed; nothing is watching"
     qs -c "$SHELL_NAME" ipc call topbar forceReload >/dev/null 2>&1 || true
     ok "$(tilde "$RICE") -> $(tilde "$SHELL_DIR"), reloaded"
-    say "  watching shell.qml, modules, services, helpers, kwin, assets — Ctrl-C to stop"
+    say "  watching shell.qml, modules, services, helpers, kwin — Ctrl-C to stop"
     say "      $DIM""Not synced: kwin/tabbox and plasma/ — those need kpackagetool6 and a logout.""$O"
     say "      $DIM""helpers/.env is left alone, and Install in Settings -> Update replaces all of this.""$O"
 
@@ -1402,7 +1394,6 @@ run_dev() {
     while inotifywait -q -r -e close_write,create,delete,move \
             --exclude '(/\.git/|__pycache__|\.swp$|~$|/\.#)' \
             "$RICE/shell.qml" "$RICE/modules" "$RICE/services" "$RICE/helpers" "$RICE/kwin" \
-            "$RICE/assets" \
             >/dev/null 2>&1; do
         sleep 0.3   # one save fires several events; let the burst finish
         if dev_sync; then

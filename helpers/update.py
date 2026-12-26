@@ -59,8 +59,7 @@ SCREENCAST_GRANT = "org.quickshell.serpantinum.desktop"
 KWINSHOT_GRANT = "org.serpantinum.kwinshot.desktop"
 KWINSHOT_GRANT_DEV = "org.serpantinum.kwinshot-dev.desktop"
 
-TREE_ITEMS = ["shell.qml", "modules", "services", "helpers", "kwin", "assets",
-              "LICENSE", "NOTICE"]
+TREE_ITEMS = ["shell.qml", "modules", "services", "helpers", "kwin", "LICENSE", "NOTICE"]
 BINARY_RELS = [os.path.join("helpers", "kholidays", "khdump"),
                os.path.join("helpers", "kwinshot", "kwinshot")]
 OWNED_KINDS = {"shell", "matugen", "desktop", "autostart", "shortcut", "package", "binary"}
@@ -86,7 +85,7 @@ GROUPS = [
     ("grants", "KWin capture grants", ["extra/org.quickshell.serpantinum.desktop",
                                        "extra/org.serpantinum.kwinshot.desktop"]),
     ("binary", "Compiled helpers", ["helpers/kholidays/", "helpers/kwinshot/"]),
-    ("shell", "Shell tree", ["shell.qml", "modules/", "services/", "helpers/", "assets/",
+    ("shell", "Shell tree", ["shell.qml", "modules/", "services/", "helpers/",
                              "kwin/listener.js", "kwin/ws-listener.js", "LICENSE", "NOTICE"]),
     ("extras", "Optional extras (installed by hand)",
      ["extra/spicetify/", "extra/obsidian/", "plasma/serpantinum-kde.shell/",
