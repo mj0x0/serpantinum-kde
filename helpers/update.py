@@ -31,7 +31,7 @@ CONFIG_HOME = os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config")
 DATA_HOME = os.environ.get("XDG_DATA_HOME") or os.path.join(HOME, ".local", "share")
 
 SHELL_NAME = "serpantinum-kde"
-SLUG = "mj0x0/quickshell-rice-mj0x0"
+SLUG = "mj0x0/serpantinum-kde"
 BRANCH = "main"
 # --branch: track something other than what was installed. Meant for testing an update
 # before it reaches main, so apply treats a move onto a different branch as legitimate

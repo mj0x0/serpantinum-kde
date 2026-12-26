@@ -34,9 +34,9 @@ STAMP="$(date +%Y%m%d-%H%M%S)"
 ASSUME_YES=0
 ARGS=()
 
-REPO_SLUG="$(printf '%s' "${REPO_SLUG:-mj0x0/quickshell-rice-mj0x0}" | tr -cd 'A-Za-z0-9._/-')"
+REPO_SLUG="$(printf '%s' "${REPO_SLUG:-mj0x0/serpantinum-kde}" | tr -cd 'A-Za-z0-9._/-')"
 BRANCH="$(printf '%s' "${SERPANTINUM_KDE_BRANCH:-main}" | tr -cd 'A-Za-z0-9._/-')"
-case "$REPO_SLUG" in */*/*|/*|*/) REPO_SLUG=mj0x0/quickshell-rice-mj0x0 ;; */*) ;; *) REPO_SLUG=mj0x0/quickshell-rice-mj0x0 ;; esac
+case "$REPO_SLUG" in */*/*|/*|*/) REPO_SLUG=mj0x0/serpantinum-kde ;; */*) ;; *) REPO_SLUG=mj0x0/serpantinum-kde ;; esac
 [ -n "$BRANCH" ] || BRANCH=main
 
 if [ -t 1 ]; then
@@ -232,8 +232,8 @@ serpantinum-KDE installer
 With no checkout beside it this clones one into ~/.local/share/serpantinum-kde/src and
 re-runs itself from there. On a fresh machine:
 
-  bash -c "$(curl -fsSL https://raw.githubusercontent.com/mj0x0/quickshell-rice-mj0x0/main/install.sh)"
-  fish: bash -c (curl -fsSL https://raw.githubusercontent.com/mj0x0/quickshell-rice-mj0x0/main/install.sh | string collect)
+  bash -c "$(curl -fsSL https://raw.githubusercontent.com/mj0x0/serpantinum-kde/main/install.sh)"
+  fish: bash -c (curl -fsSL https://raw.githubusercontent.com/mj0x0/serpantinum-kde/main/install.sh | string collect)
 
 That form keeps stdin on the terminal. Under `curl ... | bash` stdin is the script itself, so
 pacman, makepkg and the AUR helper are handed /dev/tty instead — and /dev/null when there is no
