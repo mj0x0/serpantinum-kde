@@ -13,6 +13,12 @@ BarModuleCard {
     readonly property var roles: ["text", "mauve", "sapphire", "green", "yellow", "peach", "pink", "red"]
 
     // def "" means the stock colour is not a role; unset keeps it.
+    readonly property bool mediaIsMini: {
+        let v = "" + ShellSettings.value("bar.mediaStyle", "");
+        if (v === "") v = ("" + ShellSettings.value("bar.media.style", "classic")) === "mini" ? "mini" : "classic";
+        return v === "mini";
+    }
+
     readonly property var entries: [
         { mod: "network", label: "Network",     key: "bar.networkAccent",    def: "" },
         { mod: "bt",      label: "Bluetooth",   key: "bar.btAccent",         def: "" },
@@ -22,6 +28,7 @@ BarModuleCard {
         { mod: "tray",    label: "Tray",        key: "bar.trayAccent",       def: "" },
         { mod: "notif",   label: "Bell",        key: "bar.notifAccent",      def: "" },
         { mod: "wellbeing", label: "Wellbeing", key: "bar.wellbeingAccent",  def: "" },
+        { mod: "media",   label: "Media",       key: "bar.mediaAccent",      def: "mauve" },
         { mod: "cpu",     label: "CPU",         key: "bar.sysmonCpuAccent",  def: "mauve",    icon: "\u{f035c}" },
         { mod: "ram",     label: "Memory",      key: "bar.sysmonRamAccent",  def: "sapphire", icon: "\u{f035b}" },
         { mod: "temp",    label: "Temperature", key: "bar.sysmonTempAccent", def: "red",      icon: "\u{f050f}" }
@@ -37,6 +44,7 @@ BarModuleCard {
         case "tray":    return Colors.palette.neutral_variant80;
         case "notif":   return card.host.text;
         case "wellbeing": return card.host.teal;
+        case "media":   return card.host.mauve;
         case "power":
             var c = Colors.base16.base0d;
             return Qt.hsla(Math.max(0, c.hslHue), c.hslSaturation, Math.max(c.hslLightness, 0.55), 1);
@@ -73,6 +81,10 @@ BarModuleCard {
                 id: accentRow
                 required property var modelData
                 host: card.host
+                // Upstream shows the media picker only for mini (BarMediaCard.qml:22
+                // showAccent: isMini) — it is the only body that paints with it.
+                visible: modelData.mod !== "media" || card.mediaIsMini
+                searchable: visible
                 label: modelData.label
                 searchTitle: modelData.label + " accent"
                 settingId: modelData.mod + "_accent"
