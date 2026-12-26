@@ -60,6 +60,10 @@ KWINSHOT_GRANT = "org.serpantinum.kwinshot.desktop"
 KWINSHOT_GRANT_DEV = "org.serpantinum.kwinshot-dev.desktop"
 
 TREE_ITEMS = ["shell.qml", "modules", "services", "helpers", "kwin", "LICENSE", "NOTICE"]
+# Only these prove the clone is really the shell. Everything else in TREE_ITEMS is staged
+# when present and skipped when not, so a release that DROPS a directory stays applicable
+# by the updater shipped before it — otherwise self-update needs a terminal to recover.
+CORE_ITEMS = ["shell.qml", "modules", "services", "helpers"]
 BINARY_RELS = [os.path.join("helpers", "kholidays", "khdump"),
                os.path.join("helpers", "kwinshot", "kwinshot")]
 OWNED_KINDS = {"shell", "matugen", "desktop", "autostart", "shortcut", "package", "binary"}
@@ -594,6 +598,10 @@ def swap_dirs(a, b):
 
 def stage_tree(src, stage):
     os.makedirs(stage)
+    missing = [n for n in CORE_ITEMS if not os.path.exists(os.path.join(src, n))]
+    if missing:
+        raise Handled("the clone is missing %s — it is not a complete checkout"
+                      % ", ".join(missing))
     for name in TREE_ITEMS:
         source = os.path.join(src, name)
         dest = os.path.join(stage, name)
@@ -601,8 +609,6 @@ def stage_tree(src, stage):
             shutil.copytree(source, dest, symlinks=True)
         elif os.path.exists(source):
             shutil.copy2(source, dest)
-        else:
-            raise Handled("the clone is missing %s — it is not a complete checkout" % name)
     for root, dirs, _ in os.walk(stage):
         for name in list(dirs):
             if name == "__pycache__":
