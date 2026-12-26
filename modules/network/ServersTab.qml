@@ -274,6 +274,14 @@ Item {
         tab.armedSlot = "";
         disarm.stop();
     }
+    function restart(svc) {
+        if (!svc || tab.armedSlot !== tab.slotOf(svc) || Date.now() - tab.armedAt < 250)
+            return;
+        disarm.stop();
+        tab.armedSlot = "";
+        Servers.restart(svc.kind, "" + svc.id);
+        Sounds.playSfx("network/power_on.wav");
+    }
 
     function commit(svc) {
         // The tick lands where the pill was just clicked, so a double-click must not reach it.
@@ -526,6 +534,11 @@ Item {
                         glyph: "\u{f0156}"           // md-close
                         tint: tab.popup.overlay0
                         onHit: tab.cancel()
+                    }
+                    PillButton {
+                        glyph: "\u{f0450}"           // md-restart
+                        tint: tab.popup.accent
+                        onHit: tab.restart(node.modelData)
                     }
                     PillButton {
                         glyph: "\u{f012c}"           // md-check

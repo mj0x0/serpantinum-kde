@@ -195,6 +195,7 @@ Singleton {
 
     function stop(kind, id)  { root.act("stop", kind, id); }
     function start(kind, id) { root.act("start", kind, id); }
+    function restart(kind, id) { root.act("restart", kind, id); }
 
     function act(verb, kind, id) {
         var k = "" + (kind || "");

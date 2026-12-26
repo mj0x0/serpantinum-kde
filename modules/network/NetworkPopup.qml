@@ -47,7 +47,7 @@ Item {
         { key: "vpn",      glyph: "\u{f0582}", label: "VPN" },
         { key: "wifi",     glyph: "\u{f05a9}", label: "Wi-Fi" },
         { key: "ethernet", glyph: "\u{f0200}", label: "Ethernet" },
-        { key: "servers",  glyph: "\u{f048d}", label: "Servers" }
+        { key: "servers",  glyph: "\u{f048d}", label: "Services" }
     ]
     readonly property var tabOrder: tabModel.map(function (t) { return t.key; })
     // NetworkState owns the tab: PopupHost rebuilds the popup on every open, so a

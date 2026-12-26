@@ -83,7 +83,7 @@ SettingsPage {
         host: page.host
         label: "Docker containers"
         glyph: "\u{f0868}"
-        desc: "Shown in the Servers tab with the ports they publish. Off skips Docker altogether"
+        desc: "Shown in the Services tab with the ports they publish. Off skips Docker altogether"
         SettingsToggle {
             host: page.host
             checked: ShellSettings.value("servers.docker", true) !== false
@@ -94,7 +94,7 @@ SettingsPage {
         host: page.host
         label: "Services"
         glyph: "\u{f048b}"
-        desc: "systemd units the Servers tab watches and can stop. A port is only "
+        desc: "systemd units the Services tab watches, and can stop or restart. A port is only "
             + "needed when it cannot be read off the listening socket"
     }
 

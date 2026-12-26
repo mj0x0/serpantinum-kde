@@ -595,7 +595,10 @@ def action_argv(verb, kind, ident):
         return ["systemctl", "--user", verb, "--", ident]
     if kind == "system":
         # Straight to systemd; polkit asks the session agent. Never sudo or pkexec.
-        method = "StopUnit" if verb == "stop" else "StartUnit"
+        method = {"stop": "StopUnit", "start": "StartUnit",
+                  "restart": "RestartUnit"}.get(verb)
+        if method is None:
+            return None
         return ["gdbus", "call", "--system", "--interactive", "--timeout", "120",
                 "--dest", SYSTEMD_DEST, "--object-path", SYSTEMD_PATH,
                 "--method", "%s.%s" % (SYSTEMD_IFACE, method), "--", ident, "replace"]
@@ -632,7 +635,7 @@ def main():
     if not args or args[0] == "list":
         print(json.dumps({"servers": collect()}))
         return 0
-    if args[0] in ("stop", "start") and len(args) == 3:
+    if args[0] in ("stop", "start", "restart") and len(args) == 3:
         return act(args[0], args[1], args[2], dry)
     print("\n".join(__doc__.splitlines()[:5]), file=sys.stderr)
     return 2

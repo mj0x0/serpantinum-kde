@@ -78,7 +78,7 @@ var groups = [
             { chords: ["1"], label: "VPN tab", condition: "Unless a password or text field in the open tab has the keyboard" },
             { chords: ["2"], label: "Wi-Fi tab", condition: "Unless a password or text field in the open tab has the keyboard" },
             { chords: ["3"], label: "Ethernet tab", condition: "Unless a password or text field in the open tab has the keyboard" },
-            { chords: ["4"], label: "Servers tab", condition: "Unless a password or text field in the open tab has the keyboard" },
+            { chords: ["4"], label: "Services tab", condition: "Unless a password or text field in the open tab has the keyboard" },
             { chords: ["Tab"], label: "Next tab", condition: "Unless a password or text field in the open tab has the keyboard" },
             { chords: ["Shift + Tab"], label: "Previous tab", condition: "Unless a password or text field in the open tab has the keyboard" }
         ]
