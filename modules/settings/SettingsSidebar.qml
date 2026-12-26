@@ -3,6 +3,7 @@
 
 import "../../services/layout"
 import "../../services/reusables" as V2
+import "../../services/update"
 import QtQuick
 import QtQuick.Layouts
 
@@ -184,6 +185,18 @@ Rectangle {
                                     Layout.fillWidth: true
                                     Layout.alignment: Qt.AlignVCenter
                                     elide: Text.ElideRight
+                                    Behavior on color { ColorAnimation { duration: 90 } }
+                                }
+
+                                // Kept well inside headerH: the active-row highlight is placed
+                                // from fixed constants, not from this row's measured height.
+                                Rectangle {
+                                    visible: tabDelegate.modelData.key === "update" && Updater.badgeVisible
+                                    Layout.alignment: Qt.AlignVCenter
+                                    Layout.preferredWidth: popup.s(8)
+                                    Layout.preferredHeight: popup.s(8)
+                                    radius: popup.s(4)
+                                    color: header.active ? popup.crust : popup.accent
                                     Behavior on color { ColorAnimation { duration: 90 } }
                                 }
 

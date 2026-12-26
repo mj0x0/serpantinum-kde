@@ -94,7 +94,8 @@ Item {
         { key: "focustime",     name: "Focus time",        icon: "\u{f0109}", file: "pages/FocusTimePage.qml" },
         { key: "weather",       name: "Weather",           icon: "\u{f0590}", file: "pages/WeatherPage.qml" },
         { key: "network",       name: "Network",           icon: "\u{f0317}", file: "pages/NetworkPage.qml" },
-        { key: "system",        name: "System",            icon: "\u{f0ad1}", separatorBefore: true, file: "pages/SystemPage.qml" }
+        { key: "system",        name: "System",            icon: "\u{f0ad1}", separatorBefore: true, file: "pages/SystemPage.qml" },
+        { key: "update",        name: "Update",            icon: "\u{f06b0}", file: "pages/UpdatePage.qml" }
     ]
 
     readonly property var currentTabModel: tabsModel[currentTab] || null

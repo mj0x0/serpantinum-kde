@@ -17,3 +17,4 @@ WeatherPage 1.0 WeatherPage.qml
 NetworkPage 1.0 NetworkPage.qml
 SystemPage 1.0 SystemPage.qml
 FocusTimePage 1.0 FocusTimePage.qml
+UpdatePage 1.0 UpdatePage.qml
