@@ -31,6 +31,17 @@ SettingsPage {
     }
     SettingsRow {
         host: page.host
+        label: "Close panels when you click away"
+        glyph: "\u{f0cfb}"
+        desc: "off, the window under an open panel keeps scrolling and clicking; Escape closes the panel"
+        SettingsToggle {
+            host: page.host
+            checked: ShellSettings.value("ui.closeOnClickAway", false) === true
+            onToggled: v => ShellSettings.setValue("ui.closeOnClickAway", v)
+        }
+    }
+    SettingsRow {
+        host: page.host
         label: "Super key"
         glyph: "\u{f030c}"
         desc: "Glyph drawn for Meta in the cheat sheet"

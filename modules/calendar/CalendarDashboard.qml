@@ -18,7 +18,6 @@ import Quickshell.Io
 Item {
     id: window
     visible: true
-    focus: true
 
     property bool _destroyed: false
     Component.onDestruction: _destroyed = true
@@ -164,7 +163,6 @@ Item {
     function restartOpen() {
         resetState();
         syncClockParts();
-        forceActiveFocus();
         window.gridDay = DateTime.now.getDate();
         window.syncToday();
         updateCalendarGrid();

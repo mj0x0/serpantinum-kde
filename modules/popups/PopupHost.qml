@@ -5,6 +5,7 @@
 import "../../services/bar"
 import "../../services/layout"
 import "../../services/reusables"
+import "../../services/settings"
 import "../../services/theme"
 import "../bluetooth"
 import "../music"
@@ -34,15 +35,31 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayershell.Overlay
     WlrLayershell.namespace: "quickshell-popups"
-    WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: !shown ? WlrKeyboardFocus.None
+        : passThroughFor(Popups.current) ? WlrKeyboardFocus.OnDemand
+        : WlrKeyboardFocus.Exclusive
     color: "transparent"
 
-    // The bar's strip keeps its clicks, except where the card covers it.
-    mask: Region {
+    // Click-away on: the window spans the screen (minus the bar's strip) so a click anywhere
+    // outside dismisses the card. Off: an ondemand card takes only its own pixels, so the
+    // window under it keeps scrolling and clicking and only Escape closes the card.
+    readonly property bool closeOnClickAway: ShellSettings.value("ui.closeOnClickAway", false) === true
+    function passThroughFor(name) {
+        return !host.closeOnClickAway && Registry.focusOf(name) === "ondemand";
+    }
+    readonly property bool passThrough: shown && passThroughFor(Popups.current)
+
+    Region {
+        id: cardOnly
+        item: box
+    }
+    Region {
+        id: screenWide
         item: barHole
         intersection: Intersection.Xor
         Region { item: box; intersection: Intersection.Subtract }
     }
+    mask: host.passThrough ? cardOnly : screenWide
 
     Scaler { id: scaler; currentWidth: Screen.width; currentHeight: Screen.height }
     function s(v) { return scaler.s(v); }
@@ -217,7 +234,10 @@ PanelWindow {
         Popups.current = name;
         Popups.arg = arg;
         if (old) old.destroy();
-        item.forceActiveFocus();
+        // An ondemand card is handed the keyboard by a click, not by opening: grabbing it
+        // here would undo the layer-shell policy the registry asked for.
+        if (!passThroughFor(name))
+            item.forceActiveFocus();
 
         if (fromHidden && !selfAnim) Qt.callLater(function () {
             if (gen === generation && Popups.current === name) morph = true;

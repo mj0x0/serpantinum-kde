@@ -4,16 +4,18 @@
 // the component to build, and an anchor per bar position. A popup may override the
 // size with targetMasterWidth/Height on its root. attach: hangs flush off a notched bar.
 var table = {
-    calendar:    { w: 1450, h: 510, attach: true, comp: "../calendar/CalendarPopup.qml",
+    // focus "ondemand": the card takes keys only once you interact with it, so opening it
+    // does not pull the keyboard out of the window you were typing in. Absent = exclusive.
+    calendar:    { w: 1450, h: 510, attach: true, focus: "ondemand", comp: "../calendar/CalendarPopup.qml",
                    pos: { top: "top-center", bottom: "bottom-center", left: "left-center", right: "right-center" } },
     // The other calendar style (Settings -> Calendar -> Style), upstream's bar-attached dashboard.
-    calendarDash: { w: 1080, h: 420, attach: true, comp: "../calendar/CalendarDashboard.qml",
+    calendarDash: { w: 1080, h: 420, attach: true, focus: "ondemand", comp: "../calendar/CalendarDashboard.qml",
                    pos: { top: "top-center", bottom: "bottom-center", left: "left-center", right: "right-center" } },
-    music:       { w: 700,  h: 650, attach: true, comp: "../music/MusicPopup.qml",         pos: nearIcon() },
-    network:     { w: 860,  h: 620, attach: true, comp: "../network/NetworkPopup.qml",     pos: nearIcon() },
-    bluetooth:   { w: 860,  h: 620, attach: true, comp: "../bluetooth/BluetoothPopup.qml", pos: nearIcon() },
+    music:       { w: 700,  h: 650, attach: true, focus: "ondemand", comp: "../music/MusicPopup.qml",         pos: nearIcon() },
+    network:     { w: 860,  h: 620, attach: true, focus: "ondemand", comp: "../network/NetworkPopup.qml",     pos: nearIcon() },
+    bluetooth:   { w: 860,  h: 620, attach: true, focus: "ondemand", comp: "../bluetooth/BluetoothPopup.qml", pos: nearIcon() },
     power:       { w: 860,  h: 620, attach: true, comp: "../power/PowerPopup.qml",         pos: nearIcon() },
-    volume:      { w: 450,  h: 700, attach: true, comp: "../volume/VolumePopup.qml",       pos: nearIcon() },
+    volume:      { w: 450,  h: 700, attach: true, focus: "ondemand", comp: "../volume/VolumePopup.qml",       pos: nearIcon() },
     // v2's System Panel: a full-height sheet on the right, or the left when the bar is there.
     notifcenter: { w: 500,  h: "fill", comp: "../notifcenter/SystemPanel.qml",
                    pos: { top: "right-edge", bottom: "right-edge", left: "right-edge", right: "left-edge" } },
@@ -27,6 +29,7 @@ function centered() { return { top: "center", bottom: "center", left: "center", 
 function get(name) { return table[name] || null; }
 function names() { return Object.keys(table); }
 function attaches(name) { var t = table[name]; return !!(t && t.attach); }
+function focusOf(name) { var t = table[name]; return (t && t.focus) || "exclusive"; }
 
 // anchor + bar position -> x/y. g = clearance per screen edge (the bar's edge clears the bar),
 // icon = the bar pill's centre for near-icon, s = the ui scaler.
