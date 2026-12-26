@@ -58,7 +58,7 @@ These have no upstream counterpart, or exist there only in a form KDE cannot use
 | | |
 |---|---|
 | Wallpaper plugin | a real Plasma wallpaper plugin, 47 shader transitions, video wallpapers |
-| Lock screen | a real Plasma greeter package, Classic or Dashboard, picked at install time |
+| Lock screen | a real Plasma greeter package, installed and selected for you |
 | Application themes | matugen themes the apps you tick in Settings, nothing you do not |
 | Theme picker | 95 palettes previewed live across the whole running shell — and KDE with it — as the selection moves; Enter applies, Escape puts it back |
 | Dock previews | live window thumbnails over KWin's screencast protocol |
