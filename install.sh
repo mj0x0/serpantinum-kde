@@ -55,22 +55,17 @@ tilde() { case "$1" in "$HOME"/*) printf '~/%s\n' "${1#"$HOME"/}" ;; *) printf '
 # Each of these is said once where it happens, then again at the end: by then the run has
 # scrolled far past it, and a user who misses them thinks the install half-failed.
 NEEDS_LOGOUT=()
-NEEDS_RESTART=()
-note_logout()  { NEEDS_LOGOUT+=("$1"); }
-note_restart() { NEEDS_RESTART+=("$1"); }
+note_logout() { NEEDS_LOGOUT+=("$1"); }
 
 print_followup() {
-    if [ "${#NEEDS_RESTART[@]}" -gt 0 ]; then
-        head1 "The shell has to be started fresh"
-        say "  These only take effect in a shell started after this run:"
-        printf '      %s\n' "${NEEDS_RESTART[@]}"
-        say "  $DIM""Already running one?  qs -c $SHELL_NAME kill; qs -n -d -c $SHELL_NAME""$O"
-    fi
-    if [ "${#NEEDS_LOGOUT[@]}" -gt 0 ]; then
-        head1 "Log out and back in"
-        say "  These are installed and on disk. Nothing is wrong — this session simply cannot"
-        say "  pick them up, because each is read once when the session starts:"
-        printf '      %s\n' "${NEEDS_LOGOUT[@]}"
+    [ "${#NEEDS_LOGOUT[@]}" -gt 0 ] || return 0
+    head1 "Log out and back in"
+    say "  Needed for:"
+    printf '      %s\n' "${NEEDS_LOGOUT[@]}"
+    say ""
+    if ask "Log out now?" n; then
+        qdbus6 org.kde.Shutdown /Shutdown logout >/dev/null 2>&1 \
+            || warn "could not ask Plasma to log out — use the application menu"
     fi
 }
 
@@ -158,7 +153,7 @@ refresh_src() {
     [ -z "$dirty" ] || die "$(tilde "$SRC_DIR") has local changes, and nothing here will force over them:
 $dirty
   Commit them, drop them, or move that directory aside, then run this again."
-    git -C "$SRC_DIR" fetch --filter=blob:none origin "$BRANCH" \
+    git -C "$SRC_DIR" fetch --quiet --filter=blob:none origin "$BRANCH" \
         || die "could not fetch $BRANCH from https://github.com/$REPO_SLUG.git"
     # An apply leaves the clone detached, so this is the one command left that could
     # orphan a commit — and --quiet would swallow git's own warning about it.
@@ -196,20 +191,16 @@ bootstrap_src() {   # no checkout beside this script: clone one and run its inst
     # re-execs into the same test forever, fetching every time.
     [ -z "${SERPANTINUM_KDE_BOOTSTRAP:-}" ] \
         || die "$(tilde "$SRC_DIR") was cloned and re-run already, and it still has no shell.qml, modules/ and services/ at its root — that clone is not serpantinum-KDE. Check REPO_SLUG and SERPANTINUM_KDE_BRANCH, or move that directory aside and run this again."
-    head1 "Bootstrap"
     ensure_git
     mkdir -p "$HOME_SRC"
     if [ -d "$SRC_DIR/.git" ]; then
         refresh_src
-        ok "refreshed $(tilde "$SRC_DIR") ($BRANCH)"
     elif [ -e "$SRC_DIR" ]; then
         die "$(tilde "$SRC_DIR") exists and is not a git clone — move it aside and run this again"
     else
-        say "  cloning $REPO_SLUG ($BRANCH)"
-        git clone --filter=blob:none --branch "$BRANCH" \
+        git clone --quiet --filter=blob:none --branch "$BRANCH" \
             "https://github.com/$REPO_SLUG.git" "$SRC_DIR" \
             || die "could not clone https://github.com/$REPO_SLUG.git"
-        ok "source -> $(tilde "$SRC_DIR")"
     fi
     [ -f "$SRC_DIR/install.sh" ] \
         || die "$(tilde "$SRC_DIR")/install.sh is missing — that clone is not serpantinum-KDE"
@@ -223,7 +214,7 @@ usage() {
 serpantinum-KDE installer
 
   ./install.sh                  everything: deps, shell, wallpaper, switcher, matugen,
-                                lock screen, Spicetify and the Obsidian dashboard
+                                lock screen
   ./install.sh check            list what is missing, change nothing
   ./install.sh deps             install what is missing (pacman, plus an AUR helper)
   ./install.sh core             deps, build and install the shell, no extras
@@ -234,7 +225,7 @@ serpantinum-KDE installer
   ./install.sh update           replace the installed shell and everything derived from it
   ./install.sh migrate          adopt an older or hand-made install, after reporting what it found
   ./install.sh dev              sync this checkout into the install on every save, and reload
-  ./install.sh <one> [arg]      redo one piece: lockscreen | spicetify | obsidian [vault]
+  ./install.sh lockscreen       reinstall the Plasma lock screen (the install does it)
   -y                            take the default answer to every question
   -h, --help                    this text, before anything is cloned
 
@@ -825,17 +816,14 @@ write_kwinshot_grant() {   # write_kwinshot_grant <basename> <absolute exe>
 install_kwinshot_grant() {
     resolve_paths
     write_kwinshot_grant "$KWINSHOT_GRANT" "$SHELL_DIR/helpers/kwinshot/kwinshot" || return 0
-    local covers="$SHELL_NAME"
     # Tracks the checkout's copy instead of being written blind: a grant naming a binary
     # that is not there is inert and says nothing about why.
     if [ "$RICE_P" != "$SHELL_DIR_P" ] && [ -x "$RICE/helpers/kwinshot/kwinshot" ]; then
         write_kwinshot_grant "$KWINSHOT_GRANT_DEV" "$RICE/helpers/kwinshot/kwinshot"
-        covers="$covers + this checkout"
     else
         rm -f "$APPS/$KWINSHOT_GRANT_DEV"
     fi
     command -v kbuildsycoca6 >/dev/null 2>&1 && kbuildsycoca6 >/dev/null 2>&1 || true
-    ok "ScreenShot2 grant -> $(tilde "$APPS") ($covers)"
 }
 
 # A grant must not outlive the binary it names, or it is inert and unexplained.
@@ -903,8 +891,7 @@ install_screencast_grant() {
                    "$APPS/org.quickshell.serpantinum.desktop"
     command -v kbuildsycoca6 >/dev/null 2>&1 && kbuildsycoca6 >/dev/null 2>&1 || true
     record desktop "$APPS/org.quickshell.serpantinum.desktop"
-    ok "screencast grant -> $(tilde "$APPS") (restart Quickshell before the dock previews work)"
-    note_restart "the screencast grant — KWin caches the verdict per connection, so dock previews need a fresh one"
+    note_logout "the dock previews"
 }
 
 install_core() {
@@ -915,21 +902,17 @@ install_core() {
     [ -e "$default_cfg" ] && warn "$default_cfg exists — Quickshell ignores named configs while it does"
 
     copy_shell
-    ok "shell -> $(tilde "$SHELL_DIR")  (run it with: qs -c $SHELL_NAME)"
-
     install_screencast_grant
 
     # Without this every colour resolves to "transparent" and the shell renders invisible.
     local colors="$HOME/.local/state/quickshell/generated/colors.json"
-    if [ -s "$colors" ]; then
-        skip "colours already generated, left alone"
-    else
+    if [ ! -s "$colors" ]; then
         install -Dm644 "$RICE/extra/default-colors.json" "$colors"
         record seed "$colors"
-        ok "seed palette -> $(tilde "$colors") (replaced by your first theme generation)"
     fi
 
     write_autostart_set
+    ok "installed -> $(tilde "$SHELL_DIR")"
 }
 
 write_autostart_set() {
@@ -940,7 +923,6 @@ write_autostart_set() {
         "$SHELL_DIR/modules/focustime/launch_daemon.sh"
     write_autostart cliphist-store "cliphist clipboard capture" \
         "$SHELL_DIR/helpers/cliphist-daemon.sh"
-    ok "autostart entries -> $(tilde "$AUTOSTART")"
 }
 
 write_autostart() {   # write_autostart <basename> <name> <exec>
@@ -1023,7 +1005,7 @@ PY
     fi
     ok "$n actions -> $(tilde "$file"), none of them bound"
     say "      $DIM""Bind them in System Settings -> Shortcuts -> Applications, group \"Serpantinum\".""$O"
-    note_logout "the $n Serpantinum shortcut actions — kglobalacceld scans that directory once at login"
+    note_logout "the global shortcuts"
 }
 
 # Deletes come from the manifest's own record of what we shipped last time, never from a
@@ -1097,14 +1079,12 @@ extra_lockscreen() {
     cp -a "$stock" "$dest"
     cp "$ours/metadata.json" "$dest/"
     cp -a "$ours/contents/lockscreen/." "$dest/contents/lockscreen/"
-    ok "Dashboard package -> $(tilde "$dest")"
     record extra "$dest"
     EXTRAS_DONE+=(lockscreen)
 
     kwriteconfig6 --file plasmashellrc --group Shell --key ShellPackage serpantinum-kde.shell
-    ok "plasmashellrc [Shell] ShellPackage=serpantinum-kde.shell"
-    note_logout "the lock screen package — ksmserver reads ShellPackage at session start"
-    say "      $DIM""Re-run after a plasma-desktop update to rebase on the new stock files.""$O"
+    note_logout "the lock screen"
+    ok "installed and selected -> $(tilde "$dest")"
 }
 
 # ── wallpaper plugin ─────────────────────────────────────────────────────────
@@ -1180,7 +1160,7 @@ install_tabbox() {
     ok "$id installed"
     # kwinrc alone does not make KWin load it; the KCM is what does.
     say "      $DIM""Pick it in System Settings -> Window Management -> Task Switcher -> Visualization.""$O"
-    note_logout "the Serpantinum task switcher — KWin caches the switcher for the whole session"
+    note_logout "the task switcher"
 }
 
 IMG_EXTS_JS="['.png','.jpg','.jpeg','.webp','.avif','.bmp','.gif','.tif','.tiff','.mp4','.mkv','.mov','.webm']"
@@ -1199,10 +1179,6 @@ select_wallpaper_plugin() {
         warn "plasmashell is not answering — pick it by hand in Configure Desktop and Wallpaper"
         return 0
     fi
-    ask "Use it on every screen now?" y || {
-        skip "left alone — Wallpaper type: Serpantinum, whenever you want it"
-        return 0
-    }
 
     script="$(KEEP="$keep" python3 -c 'import json, os, sys
 keep = os.environ.get("KEEP", "")
@@ -1240,101 +1216,10 @@ for (var i = 0; i < ds.length; i++)
     else
         warn "plasmashell refused the switch — pick it in Configure Desktop and Wallpaper"
     fi
-    note_logout "the Plasma wallpaper plugin — plasmashell caches it for the session (a black desktop means exactly this)"
+    note_logout "the wallpaper plugin"
 }
 
-extra_spicetify() {
-    head1 "Spicetify theme"
-    command -v spicetify >/dev/null 2>&1 || { warn "spicetify is not installed"; return 0; }
-    local dest="$HOME/.config/spicetify/Themes/Text"
-    mkdir -p "$dest"
-    backup_user "$dest/user.css"
-    cp "$RICE/extra/spicetify/Themes/Text/user.css" "$dest/user.css"
-    [ -f "$dest/color.ini" ] || cp "$RICE/extra/spicetify/Themes/Text/color.ini" "$dest/color.ini"
-    record extra "$dest/user.css"
-    EXTRAS_DONE+=(spicetify)
-    ok "Text theme -> $(tilde "$dest")"
-    spicetify config current_theme Text color_scheme "" inject_css 1 replace_colors 1 >/dev/null
-    if spicetify apply >/dev/null 2>&1; then
-        ok "applied"
-    else
-        warn "spicetify apply failed; run it yourself once Spotify is closed"
-    fi
-}
 
-extra_obsidian() {
-    head1 "Obsidian dashboard"
-    local vault="${1:-}"
-    # Obsidian's own registry rather than a question. Several vaults: the one last opened.
-    [ -n "$vault" ] || vault="$(python3 - <<'PY'
-import json, os
-try:
-    v = json.load(open(os.path.expanduser("~/.config/obsidian/obsidian.json")))["vaults"]
-except Exception:
-    raise SystemExit
-best = sorted(v.values(), key=lambda x: x.get("ts") or 0)
-if best:
-    print(best[-1].get("path") or "")
-PY
-)"
-    [ -n "$vault" ] || { skip "no Obsidian vault registered — run ./install.sh obsidian <vault> to add it"; return 0; }
-    vault="${vault/#\~/$HOME}"
-    [ -d "$vault/.obsidian" ] || { warn "$vault is not an Obsidian vault"; return 0; }
-
-    backup_user "$vault/Dashboard.md"
-    cp "$RICE/extra/obsidian/Dashboard.md" "$vault/Dashboard.md"
-    mkdir -p "$vault/.obsidian/snippets"
-    cp "$RICE/extra/obsidian/snippets/"*.css "$vault/.obsidian/snippets/"
-    record extra "$vault/Dashboard.md"
-    # Named one by one: matugen.css lives in that directory too and is generated, not shipped.
-    local snip
-    for snip in "$RICE/extra/obsidian/snippets/"*.css; do
-        record extra "$vault/.obsidian/snippets/$(basename -- "$snip")"
-    done
-    EXTRAS_DONE+=(obsidian)
-    ok "Dashboard.md and its snippets -> $(tilde "$vault")"
-
-    local writer="$SHELL_DIR/helpers/settings-write.py"
-    local settings="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/settings.json"
-    if [ ! -f "$writer" ]; then
-        skip "shell not installed — tick Obsidian in Settings -> Appearance -> Application themes and set the vault to $vault"
-    elif python3 - "$settings" "$vault" <<'PY' | python3 "$writer"; then
-import json, os, sys
-
-path, vault = sys.argv[1], os.path.abspath(sys.argv[2])
-home = os.path.expanduser("~")
-if vault == home or vault.startswith(home + os.sep):
-    vault = "~" + vault[len(home):]
-try:
-    with open(path, encoding="utf-8") as fh:
-        s = json.load(fh)
-except FileNotFoundError:
-    s = {}
-except (OSError, ValueError) as e:
-    sys.exit(f"settings.json unreadable: {e}")
-if not isinstance(s, dict):
-    s = {}
-a = s.get("appearance")
-if not isinstance(a, dict):
-    a = s["appearance"] = {}
-apps = a.get("apps") if isinstance(a.get("apps"), list) else []
-if "obsidian" not in apps:
-    apps.append("obsidian")
-a["apps"] = apps
-paths = a.get("appPaths") if isinstance(a.get("appPaths"), dict) else {}
-paths["obsidian"] = vault
-a["appPaths"] = paths
-json.dump(s, sys.stdout)
-PY
-        ok "Obsidian ticked in Application themes, matugen.css renders into this vault"
-    else
-        warn "could not update settings.json — tick Obsidian in Settings -> Appearance -> Application themes"
-    fi
-
-    say "      $DIM""Needs the Dataview plugin with JS queries enabled.""$O"
-    say "      $DIM""Enable dashboard.css, dashboard-fullwidth.css and matugen.css in Appearance -> CSS snippets.""$O"
-    say "      $DIM""The weather card asks for its own OpenWeather key, in the card.""$O"
-}
 
 # ── migrate ──────────────────────────────────────────────────────────────────
 # Adopt an install this script did not write: report everything first, change nothing
@@ -1442,6 +1327,7 @@ run_migrate() {
     if [ ${#autos[@]} -gt 0 ] && [ "$changed" = 0 ] && ask "Rewrite those autostart entries?" n; then
         write_autostart_set
         changed=1
+        ok "autostart now starts the installed shell"
     fi
     if [ $(( ${#stale[@]} + ${#piles[@]} )) -gt 0 ] \
        && ask "Delete the files and backup directories listed above?" n; then
@@ -1470,7 +1356,7 @@ update_shell() {
     install_matugen
     install_shortcuts
     write_manifest
-    note_restart "the shell tree itself — popup QML is loaded by URL, so a running shell keeps the old copy"
+    note_logout "the new shell code"
 }
 
 # ── dev loop ─────────────────────────────────────────────────────────────────
@@ -1532,16 +1418,11 @@ main() {
         lockscreen) extra_lockscreen ;;
         wallpaper)  install_wallpaper; select_wallpaper_plugin ;;
         shortcuts)  install_shortcuts ;;
-        spicetify)  extra_spicetify ;;
-        obsidian)   extra_obsidian "${ARGS[1]:-}" ;;
         matugen)    install_matugen ;;
         tabbox)     install_tabbox ;;
         "")         check_deps --offer; install_core; install_shortcuts; install_wallpaper
                     select_wallpaper_plugin; install_tabbox; build_binaries; install_matugen
-                    extra_lockscreen; extra_spicetify; extra_obsidian; write_manifest
-                    head1 "Done"
-                    say "  Start it now:  qs -n -c $SHELL_NAME"
-                    say "  $DIM""It also starts with the session from now on.""$O" ;;
+                    extra_lockscreen; write_manifest ;;
         *)          usage; exit 1 ;;
     esac
     print_followup
