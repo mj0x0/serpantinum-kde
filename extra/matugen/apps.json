@@ -159,14 +159,14 @@
         "spotify-launcher",
         "spicetify-cli"
       ],
-      "note": "Run ./install.sh spicetify once.",
+      "note": "Installs and selects the Text theme for you.",
       "path": null,
       "templates": [
         {
           "name": "spicetify_colorini",
           "input_path": "~/.config/matugen/templates/spicetify_text.ini",
           "output_path": "~/.config/spicetify/Themes/Text/color.ini",
-          "post_hook": "spicetify apply"
+          "post_hook": "~/.config/matugen/post-hook-scripts/spicetify-theme.sh"
         }
       ]
     },
