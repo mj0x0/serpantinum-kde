@@ -53,6 +53,12 @@ reload the shell and look at it:
 qs ipc -p ~/.config/quickshell/serpantinum-kde/shell.qml call topbar forceReload
 ```
 
+Or let it happen on every save. `./install.sh dev` syncs this checkout into the installed
+tree and reloads, so the shell keeps running as `qs -c serpantinum-kde` — which is what the
+global shortcuts name, and what Settings → Update needs. Running the checkout directly with
+`qs -p` works too, but then no instance answers to that config name and every IPC shortcut
+silently does nothing. Leave the dev loop in its own terminal; Ctrl-C stops it.
+
 ## Commits and PRs
 
 Short subject lines. A body is welcome whenever there is something worth saying — the why, a

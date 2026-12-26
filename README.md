@@ -21,11 +21,34 @@ notifications and the panels below, all coloured from your wallpaper by matugen
 </div>
 
 ```bash
-./install.sh
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/mj0x0/quickshell-rice-mj0x0/main/install.sh)"
 ```
+
+No clone needed — the script fetches one into `~/.local/share/serpantinum-kde/src` and runs from
+there. Use that exact form rather than `curl … | bash`: it keeps your terminal on stdin, which is
+what lets the installer ask you anything. From a checkout, `./install.sh` does the same thing.
 
 Needs Quickshell 0.3.1 or newer and a Plasma 6 Wayland session. The installer checks every
 dependency and offers to install what is missing, then starts it with `qs -n -c serpantinum-kde`.
+
+**Log out and back in afterwards.** The shell itself starts straight away, but four pieces are
+read once when the session begins and cannot appear before then: the global shortcut actions, the
+task switcher, the Plasma wallpaper plugin and the lock screen. A black desktop right after
+installing means exactly this, and nothing worse. The installer lists them again when it finishes.
+
+**Upgrading from an older install?** Run `migrate` first. It finds stale files from previous
+versions, autostart entries that no longer point at the installed shell, and old backup
+directories — then reports all of it and changes nothing until you agree:
+
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/mj0x0/quickshell-rice-mj0x0/main/install.sh)" _ migrate
+```
+
+The `_` stands in for `$0`; anything after it is passed to the installer. From a checkout it is
+just `./install.sh migrate`. Run the plain installer afterwards.
+
+**Updating** is **Settings → Update**: it lists the commits since the one you installed and
+applies them without a terminal unless the update needs new packages.
 
 ## Not a 1:1 port
 
